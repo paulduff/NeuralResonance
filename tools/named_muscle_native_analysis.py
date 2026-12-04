@@ -29,17 +29,28 @@ def compare(package):
     cfg=read(package/'configuration.json');limits=cfg['NamedNativeLimits'];identity=module('named_geometry_identity',ROOT/'tools/native_geometry_identity.py')
     input=read(package/'anatomical-input/binding-input.json');original=json.loads(input['originalNativeEndpointJson'])
     old_geometry=json.loads(original['geometryJson']);old_canonical,old_objects,_,_=identity.geometry_identity(original['geometryJson'])
-    mapped=read(package/'frame-review/mapped-lower-leg-paths.json');paths=sorted([r['path'] for r in mapped['paths']],key=lambda p:p['MuscleId'])
+    combined=cfg.get('HipNativeMappingStudy',False)
+    mapped=read(package/('combined-mapping.json' if combined else 'frame-review/mapped-lower-leg-paths.json'))
+    paths=sorted([r['path'] for r in mapped['paths']],key=lambda p:p['MuscleId'])
+    muscle_count,point_count,case_count=(24,74,26) if combined else (10,44,12)
+    assert len(paths)==muscle_count and sum(len(p['Anchors']) for p in paths)==point_count
+    if combined:
+        assert mapped['version']=='declared-hip-and-lower-leg-paths-v1' and mapped['hipMuscles']==14 and mapped['lowerLegMuscles']==10
+        hip=read(package/'hip-review/mapped-hip-paths.json');lower=read(package/'hip-review/mapped-lower-leg-paths.json')
+        assert paths==sorted([r['Path'] for r in hip['paths']]+[r['path'] for r in lower['paths']],key=lambda p:p['MuscleId'])
     expected_cases=[('quiet','',0)]+[(p['MuscleId'],p['MuscleId'],0) for p in paths]+[('quiet-inspected','',2)]
     capture=package/'native'; protocol=read(capture/'protocol.json'); result=read(capture/'result.json')
     assert [(c['name'],c['muscle'],c['inspectionsPerEndpoint']) for c in protocol['cases']]==expected_cases
     assert protocol['prescribedTensionNewtons']==40 and protocol['passivePreludeSteps']==1
-    assert result['completed'] and [result[k] for k in ('nativeCases','physicsSteps','physicalEndpoints','headReceipts','extraInspections')]==[12,96,108,324,18]
+    if combined:
+        assert protocol['version']==result['version']=='native-hip-and-lower-leg-paths-v1'
+        assert not protocol['neuronalSourceExecuted'] and not protocol['muscleCellExecuted']
+    assert result['completed'] and [result[k] for k in ('nativeCases','physicsSteps','physicalEndpoints','headReceipts','extraInspections')]==[case_count,case_count*8,case_count*9,case_count*27,18]
     summaries=[];all_ack={};force_rows=[];max_point_error=0.;max_length_error=0.
     for name,selected,inspect in expected_cases:
         folder=capture/name;wire=folder/'tendon-bridge';c=read(folder/'input.json');c_text=(folder/'input.json').read_text(encoding='utf-8-sig')
         assert c==read(wire/'configuration.json') and c['protocol']=='named-avatar-tendon-wire-v1' and c['mechanicsMode']=='no-joint-friction'
-        assert c['passivePreludeSteps']==1 and len(c['declarations'])==10
+        assert c['passivePreludeSteps']==1 and len(c['declarations'])==muscle_count
         for d,p in zip(c['declarations'],paths,strict=True):
             assert d['muscleId']==p['MuscleId'] and d['provenance']==p['Provenance'] and len(d['anchors'])==len(p['Anchors'])
             for a,b in zip(d['anchors'],p['Anchors'],strict=True):
@@ -84,7 +95,7 @@ def compare(package):
             elif op=='step':
                 assert q['effortId'] not in efforts and r['lastAppliedEffortId']==q['effortId'];efforts.add(q['effortId'])
                 assert [(t['muscleId'],real(t['axialNewtons'])) for t in q['tensions']]==[(p['MuscleId'],40. if p['MuscleId']==selected else 0.) for p in paths]
-                apps=json.loads(r['applicationsJson'])['points'];assert len(apps)==44
+                apps=json.loads(r['applicationsJson'])['points'];assert len(apps)==point_count
                 states={s['id']:s for s in json.loads(previous['stateJson'])['links']};index=0
                 for p,measurement in zip(paths,previous['paths'],strict=True):
                     count=len(p['Anchors']);points=apps[index:index+count];index+=count
@@ -124,14 +135,27 @@ def compare(package):
         state=json.loads(all_ack[p['MuscleId']][-1]['stateJson'])['links'];assert [r['id'] for r in state]==[r['id'] for r in quiet_end]
         maximum=max(abs(real(x)-real(y)) for a,b in zip(state,quiet_end,strict=True) for x,y in zip(a['jointPositionBits'],b['jointPositionBits'],strict=True))
         responses.append(dict(muscle=p['MuscleId'],maximumJointResponseRadians=maximum,observed=maximum>limits['responseRadians']))
-    assert len(force_rows)==3696
-    analysis=dict(completed=True,nativeAccountingPassed=True,namedMuscles=10,points=44,physicsSteps=96,headReceipts=324,
+    assert len(force_rows)==point_count*7*case_count
+    analysis=dict(completed=True,nativeAccountingPassed=True,namedMuscles=muscle_count,points=point_count,physicsSteps=case_count*8,headReceipts=case_count*27,
         originalQuietMotionExact=True,inspectionMotionExact=True,maximumPointErrorMeters=max_point_error,maximumLengthErrorMeters=max_length_error,
         maximumForceErrorNewtons=max(r['errorNewtons'] for r in force_rows),responses=responses,allNamedPathsResponded=all(r['observed'] for r in responses),
         limits=limits,footScaleIsDeclaredShinRatio=True,anatomicalFitQualified=False,independentCoupledTrajectoryQualified=False,
         neuronalSourceExecuted=False,muscleCellExecuted=False,avatarStandingQualified=False,cases=summaries)
+    if combined:
+        for row in lower['paths']:
+            name=row['path']['MuscleId'];original_rows=rows(package/'original-lower-leg-native/native'/name/'acknowledged.jsonl')
+            assert [r['stateJson'] for r in all_ack[name]]==[r['stateJson'] for r in original_rows],('Original lower-leg motion changed',name)
+        analysis['originalLowerLegMotionExact']=True
+        hip_responses=[]
+        for record in hip['paths']:
+            muscle=record['Path']['MuscleId'];target='left_thigh' if muscle.endswith('_l') else 'right_thigh'
+            state=json.loads(all_ack[muscle][-1]['stateJson'])['links']
+            active=next(r for r in state if r['id']==target);baseline=next(r for r in quiet_end if r['id']==target)
+            delta=[real(a)-real(b) for a,b in zip(active['jointPositionBits'],baseline['jointPositionBits'],strict=True)]
+            hip_responses.append(dict(muscle=muscle,childJoint=target,jointCoordinateChangesRadians=delta,maximumAbsoluteChangeRadians=max(map(abs,delta)),diagnosticOnly=True))
+        analysis.update(hipMuscles=14,lowerLegMuscles=10,hipJointResponses=hip_responses)
     for name,value in [('named-native-analysis.json',analysis),('named-native-force-checks.json',force_rows)]:
         with (package/name).open('x',encoding='utf-8') as stream:json.dump(value,stream,indent=2,allow_nan=False);stream.write('\n')
     assert analysis['allNamedPathsResponded'],'Some named paths lack the prospectively declared response; preserve results and bounds.'
-    print('12 actual Unity cases / 96 physical steps: ten named muscle paths, 44 attachments and 3,696 point forces reconciled. Original quiet motion retained. Standing and neuronal authority remain unqualified.',flush=True)
+    print(f'{case_count} actual Unity cases / {case_count*8} physical steps: {muscle_count} named paths, {point_count} attachments and {len(force_rows)} point forces reconciled. Original quiet motion retained; standing remains unqualified.',flush=True)
     return analysis

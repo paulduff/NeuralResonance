@@ -1,3 +1,22 @@
+HIP MAPPING REVIEWED; ACTUAL HIP FORCE CANDIDATE PREPARED — 4 December:
+Paul reported b2ee23 complete. All 44 cases and 30 hip/44 lower-leg independent
+coordinate checks passed. Both 3,013-file copies (146,153,723 bytes each), 2,403
+Git files, binaries/runtime verified. Lower-leg mapped output exactly matches
+581e1f. Largest hip error 2.1922760854683048e-17 m against original 1e-12 m bound.
+Seven-file review plus manifest D:-backed; no models/tests/references rerun.
+260ae9 remains the ONLY pending completion report; no outcome inspected.
+New native hip candidate combines 14 hip + 10 unchanged lower-leg paths, all
+74 anchors. Existing qualified 998900 player/host/wire preserved; no rebuild.
+28 unchanged host controls, then quiet + 24 separate 40 N cases + inspected
+quiet: 26 native cases / 208 steps / 13,468 point-force applications. Every
+original lower-leg driven trajectory and original quiet must stay exact.
+Shared old case mechanics unchanged; helper access/opt-in visibility only.
+Hip joint response is diagnostic; no neural or muscle-cell input, no standing
+claim. Force/coordinate/response limits unchanged. Candidate compiled/static
+inventory prepared; native study NOT launched yet. Freeze/backup/launch next.
+See docs/DNNE_Native_Hip_Forces_2026-12-04.md. Goal active/incomplete.
+This supersedes the pending b2ee23/two-report wording below.
+
 HIP MAPPING WINDOW LAUNCHED; TWO COMPLETION REPORTS PENDING — 4 December:
 1. native-active-feedback-20261204-260ae9: original full-population/sensory/Unity
    retry, task DNNE-Active-Feedback-97001e4ffc72. No outcome inspected.

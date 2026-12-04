@@ -14,7 +14,7 @@ internal static class NamedMuscleNativeStudy
 {
     internal const string Version="native-named-lower-leg-study-v1";
     private const int FinalStep=8;
-    private sealed record Condition(string Name,string Muscle,int InspectionsPerEndpoint);
+    internal sealed record Condition(string Name,string Muscle,int InspectionsPerEndpoint);
     internal static void Run(string player,string mappingFile,string inputFile,string output)
     {
         Require(new[]{player,mappingFile,inputFile,output}.All(Path.IsPathFullyQualified) && File.Exists(player) &&
@@ -36,9 +36,9 @@ internal static class NamedMuscleNativeStudy
         Write(Path.Combine(output,"result.json"),new{Version,Completed=true,NativeCases=12,PhysicsSteps=96,PhysicalEndpoints=108,HeadReceipts=324,
             ExtraInspections=18,IndependentSavedComparisonRequired=true,NeuronalSourceExecuted=false,MuscleCellExecuted=false,AvatarStandingQualified=false});
     }
-    private static void RunCase(string player,string output,JsonElement[] paths,JsonElement original,JsonElement originalGeometry,Condition condition)
+    internal static void RunCase(string player,string output,JsonElement[] paths,JsonElement original,JsonElement originalGeometry,Condition condition,bool visible=false)
     {
-        Console.WriteLine("ACTUAL NAMED LOWER-LEG PATH "+condition.Name);string directory=Path.Combine(output,condition.Name);Directory.CreateDirectory(directory);
+        Console.WriteLine("ACTUAL NAMED MUSCLE PATH "+condition.Name);string directory=Path.Combine(output,condition.Name);Directory.CreateDirectory(directory);
         Guid session=Guid.NewGuid();
         var config=new Wire.Configuration{protocol=Wire.NamedMuscleProtocol,sessionId=session.ToString("N"),
             stepSeconds=(double)originalGeometry.GetProperty("stepSeconds").GetSingle(),passivePreludeSteps=1,mechanicsMode="no-joint-friction",
@@ -47,8 +47,9 @@ internal static class NamedMuscleNativeStudy
                     x=a.GetProperty("LocalPositionMeters").GetProperty("X").GetDouble(),y=a.GetProperty("LocalPositionMeters").GetProperty("Y").GetDouble(),
                     z=a.GetProperty("LocalPositionMeters").GetProperty("Z").GetDouble()}).ToArray()}).ToArray()};
         Wire.Validate(config);string configPath=Path.Combine(directory,"input.json");Write(configPath,config);
-        var start=new ProcessStartInfo(player){UseShellExecute=false,CreateNoWindow=true,WindowStyle=ProcessWindowStyle.Hidden,WorkingDirectory=Path.GetDirectoryName(player)};
-        foreach(string a in new[]{"-batchmode","-nographics","-logFile",Path.Combine(directory,"player.log"),"--neuronal-muscle-qualify","1",
+        var start=new ProcessStartInfo(player){UseShellExecute=false,CreateNoWindow=!visible,WindowStyle=visible?ProcessWindowStyle.Normal:ProcessWindowStyle.Hidden,WorkingDirectory=Path.GetDirectoryName(player)};
+        if(!visible){start.ArgumentList.Add("-batchmode");start.ArgumentList.Add("-nographics");}
+        foreach(string a in new[]{"-logFile",Path.Combine(directory,"player.log"),"--neuronal-muscle-qualify","1",
             "--tendon-bridge",session.ToString("N"),"--tendon-config",configPath,"--output",directory})start.ArgumentList.Add(a);
         using var process=Process.Start(start)??throw new InvalidOperationException("Named muscle player did not start.");
         NativeArticulatedBody? body=null;NativeArticulatedHeadInput? head=null;int endpoints=0,inspections=0;

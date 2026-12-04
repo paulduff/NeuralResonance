@@ -110,3 +110,13 @@ The next candidate combines these controls with the optional axon-bouton work
 described in `DNNE_Descending_Axon_Branches_2026-12-04.md`: 415 cases, comprising
 17 new owner/arbor controls and 398 retained regressions. No new run is launched
 at this authoring checkpoint.
+
+## Corrected combined launch
+
+Frozen pushed revision `1b6689f` was launched as
+`D:/DNNE-build-work/native-feedback-20261204-6d9bfa`, task
+`DNNE-Native-Feedback-fb710eccf0d2`. Both data-only preflights passed and the
+initial D: copy verified 2,390 files plus manifest. The window runs all 415
+controls and their saved-evidence analyses. No postlaunch status, process, log
+or result was inspected. Exactly one operator completion report is pending.
+Original `ac5cba` and its FAILED status remain preserved.

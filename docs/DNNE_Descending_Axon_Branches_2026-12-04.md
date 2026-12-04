@@ -67,3 +67,13 @@ active hair/cleft/calyx/cable states, observed head samples and original sensory
 clocks must be used. Anatomical mapping, independent coupled accuracy, effective
 recruitment, actual Unity feedback and standing remain open. This change removes
 a connection restriction; it does not implement a standing intention.
+
+## Corrected combined launch
+
+Frozen pushed revision `1b6689f` was launched as
+`D:/DNNE-build-work/native-feedback-20261204-6d9bfa`, task
+`DNNE-Native-Feedback-fb710eccf0d2`. Both data-only preflights passed and the
+initial D: copy verified 2,390 files plus manifest. The window runs all 415
+controls and their saved-evidence analyses. No postlaunch status, process, log
+or result was inspected. Exactly one operator completion report is pending.
+Original `ac5cba` and its FAILED status remain preserved.

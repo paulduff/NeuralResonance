@@ -1,3 +1,26 @@
+CORRECTED FEEDBACK/AXON WINDOW LAUNCHED — 4 December, pushed `1b6689f`:
+`D:/DNNE-build-work/native-feedback-20261204-6d9bfa`, independent visible task
+`DNNE-Native-Feedback-fb710eccf0d2`. Working/frozen data-only preflights pass;
+initial D: copies verified (2,390 files plus manifest). Exactly ONE completion
+report pending: 6d9bfa. No postlaunch process/status/log/result inspected.
+415 cases: corrected step-loss, separate inspection-loss, six optional axon-
+branch controls and retained feedback/motor/sensory regressions. All tests run
+only in the window. Author assemblies compile, zero warnings/errors; inventory
+and syntax pass. Source uses original neuronal firing and per-bouton identity;
+294 distinct motor owners can be declared explicitly, without omitting units.
+The 294-cell case proves only fresh connection ownership, not full population
+trajectories or anatomy. Native fixture is a prescribed peer with passive sensory
+controls. Actual Unity/active-sensory feedback and standing remain unqualified.
+Original ac5cba stays FAILED (407/408; incorrect lost-reply injection point).
+Its full copies and limited saved-prefix review are verified/D:-backed. No
+runtime fault handling or original acceptance bound was relaxed.
+Next after review: retain every original slow parameter row, bind each to its
+own motor cell and named native muscle path, and connect the preserved active
+sensory model at the actual head/body epoch. No invented sensory/motor spikes.
+See docs/DNNE_Descending_Axon_Branches_2026-12-04.md and
+docs/DNNE_Native_Feedback_Ownership_2026-12-04.md. Goal active/incomplete.
+This supersedes zero-pending/unlaunched below. No live monitoring.
+
 FEEDBACK FAILURE REVIEWED; CORRECTED JOIN/AXON CANDIDATE PREPARED — 4 December:
 Paul reported ac5cba FAILED. Both 2,983-file copies, Git archive, binaries and
 runtime verified. 407/408 passed; sole failure armed lost-reply before the

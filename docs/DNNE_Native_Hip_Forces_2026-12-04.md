@@ -70,3 +70,52 @@ frozen runner. It opens the preserved Unity player visibly after the 28 host
 controls pass. No postlaunch process, status, log or result was inspected.
 Both this study and feedback `260ae9` await Paul's completion report. The
 completed coordinate study `b2ee23` is fully reviewed, not pending.
+
+## Completed native result
+
+Paul reported `db1842` complete. All 28 native-host component cases passed.
+The 26 actual Unity cases retained 208 physical steps, 234 endpoints and 702
+original head receipts. All 24 named paths, 74 attachments and 13,468 point-force
+records (including inactive paths) reconcile against the original bounds.
+The two saved analyses reproduce exactly from their original request/reply,
+body, path, application and head records; no model or test was rerun in review.
+
+| Recorded discrepancy | Largest value | Original allowance |
+|---|---:|---:|
+| Native attachment position | 2.23747767446e-07 m | 2e-6 m |
+| Path length | 1.11022302463e-16 m | 2e-12 m |
+| Requested point force | 2.13162820728e-14 N | 1e-10 N |
+
+Original quiet motion and all ten earlier driven lower-leg trajectories remain
+exact. The extra inspections also leave the quiet trajectory and applications
+unchanged. All 24 paths meet the existing any-joint response criterion; that
+criterion must not be described as correct anatomical action of a particular
+muscle. The separately recorded, intended hip-joint changes for all fourteen
+hip paths have maximum absolute coordinate differences from quiet between
+0.000909651280381 and 0.00193932116963
+radians (about 0.0521–0.1111
+degrees). These short-interval responses remain diagnostic.
+
+The frozen source is `4ba25aacb077934032507e4f4f146e561996ab65`. Both complete working and D: copies
+contain 4,071 files and 505,056,235 bytes each;
+2,408 archived Git files, all 144 reused player files, executed
+probe/test binaries and selected managed-runtime records verified. Manifest:
+`E319BAF607B9FC1B5DEEDED49C3B3EC7505466A6530EDFBF11C8164D469B06D7`. The seven-file review plus manifest is preserved in
+`artifacts/native-hip-muscles-20261204-db1842-review` and its matching
+`D:/DNNE-desktop-runs/UnityWorld` directory.
+
+`analysis.json` describes only the 28 component tests and records no native
+execution for that stage. The separate native result, native analyses and final
+window status establish actual Unity execution. These scopes are not conflicting.
+
+This accepts native mechanical delivery for the declared fixed hip paths.
+It does not establish anatomical fit, physiological force capacity, hip motor
+recruitment, coupled muscle accuracy, standing or recovery. Tension was prescribed
+at 40 N for one selected path at a time; neuronal sources and muscle cells did
+not supply it. Existing knee routing findings and original failures are unchanged.
+
+The remaining feedback window `260ae9` reported an analysis-stage failure but
+Paul confirmed it was still completing its backup. Its capture remains untouched
+until his final footer report. No third experiment was launched during this review.
+The gravity-input authoring investigation continues independently; no new gravity
+receptor or standing controller has been selected.

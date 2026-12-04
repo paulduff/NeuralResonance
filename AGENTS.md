@@ -1,3 +1,17 @@
+NATIVE HIP FORCES REVIEWED — 4 December:
+db1842 completed and verified: 28 managed cases; 26 Unity cases, 208 steps,
+24 paths / 74 anchors / 13,468 point-force records. Both saved analyses reproduce
+exactly. Original quiet and all ten earlier driven lower-leg trajectories exact.
+Both 4,071-file copies, archived source, reused player and executed
+binaries/runtime verified. Seven-file review plus manifest D:-verified.
+Native force delivery passes within its declared scope; prescribed 40 N inputs
+do not qualify muscle-cell coupling, anatomical fit, recruitment or standing.
+Only active-feedback 260ae9 remains pending: Paul reported native-analysis.log
+failed, but explicitly confirmed backup STILL RUNNING. Do not inspect until
+the final completion/backup footer is reported. No postlaunch access to it.
+Gravity-input source investigation started; no runtime edit or third launch.
+Goal active/incomplete. See docs/DNNE_Native_Hip_Forces_2026-12-04.md.
+
 STANDING PATH SOURCE AUDIT — 4 December:
 Existing stand channel/righting and reduced otolith mechanisms are present.
 Current detailed native experiment selects two right-canal reference cells,

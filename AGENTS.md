@@ -1,3 +1,20 @@
+EVENING STOP REQUESTED; SOURCE AND MIXED CHECKS REVIEWED — 4 December:
+Paul requested note-up, commit/push and stopping until tomorrow. Pause the goal
+after checkpoint/push/backup; launch nothing else. Full goal remains incomplete.
+407464: all 138 exact cases passed and fully reviewed; duplicate footer noted.
+bfd603: all 261 exact cases passed, including six original-canal comparisons;
+both complete copies, source/binaries/runtime and five-file D:-backed review
+verified. Mixed contacts pass declared fixture scope; standing unqualified.
+91eb8e saved Unity reanalysis has NO completion report and remains unmonitored.
+Latest user says "260ae9 is still running", despite its earlier FAILED footer.
+Window identity is unresolved: leave it alone, clarify on resumption; do not
+restart/terminate or silently treat a shell/path as live/terminal process proof.
+No outgoing mixed projection edit made; only source inspection. Next extend
+CanalNucleusProjection's actual source handoff to mixed owners, preserving
+original event identity, recipient acknowledgements and existing canal output.
+See docs/DNNE_Vestibular_Evening_Checkpoint_2026-12-04.md.
+This supersedes the two-pending/unreviewed mixed checkpoint below.
+
 MIXED VESTIBULAR WINDOW LAUNCHED — 4 December:
 Exactly TWO completion reports pending, both unmonitored:
 1. native-feedback-reanalysis-20261204-91eb8e (saved actual Unity accounting).

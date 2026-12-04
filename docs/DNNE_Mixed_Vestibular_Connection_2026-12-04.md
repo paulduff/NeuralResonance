@@ -93,3 +93,26 @@ successfully. No postlaunch process, status, log or result was inspected.
 This mixed-source suite and saved Unity reanalysis `91eb8e` are now the two
 outstanding completion reports. Wait for Paul's final footer before reviewing
 either outcome. The goal remains active and incomplete.
+
+## Completed component review and evening stop
+
+Paul reported the final `bfd603` footer. All 261 exact cases passed: 17 new
+mixed/reference controls and 244 retained cases, including six comparisons
+against the preserved original canal owner. The frozen TRX reader reproduced
+the saved analysis exactly; no model or test was rerun for review.
+
+Both 3,020-file copies (142,100,177 bytes each),
+all 2,427 archived Git files, executed binaries and managed
+runtime identities were verified. Manifest:
+`127B9BDC8794176D36F4A03FA67DC639ACB19EED18F49AFE033C8549E6A7D469`.
+The five-file review plus manifest is D:-verified under
+`D:/DNNE-desktop-runs/UnityWorld/vestibular-convergence-20261204-bfd603-review`.
+
+These checks support mixed-source delivery and retained original canal
+behaviour in the declared fixtures. Physiological firing, independent coupled
+accuracy, mixed native integration and standing remain unqualified.
+
+Paul requested the evening checkpoint and stop. No further experiment was
+launched. The outgoing mixed nucleus-to-descending adapter was inspected only;
+no further implementation was made. See the evening checkpoint for the
+remaining window identity uncertainty and next steps.

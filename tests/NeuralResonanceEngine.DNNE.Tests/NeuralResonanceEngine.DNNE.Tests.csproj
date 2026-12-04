@@ -26,6 +26,8 @@
     <Compile Include="..\..\tools\NativeMotorBridgeProbe\RubralMotorCircuit.cs" Link="RubralMotorCircuit.cs" />
     <Compile Include="..\..\tools\NativeMotorBridgeProbe\CanalAfferentNucleusConnection.cs" Link="CanalAfferentNucleusConnection.cs" />
     <Compile Include="..\..\tools\NativeMotorBridgeProbe\CanalConvergenceConnection.cs" Link="CanalConvergenceConnection.cs" />
+    <Compile Include="..\..\tools\NativeMotorBridgeProbe\OwnedVestibularAfferentSource.cs" Link="OwnedVestibularAfferentSource.cs" />
+    <Compile Include="..\..\tools\NativeMotorBridgeProbe\VestibularConvergenceConnection.cs" Link="VestibularConvergenceConnection.cs" />
     <Compile Include="..\..\tools\NativeMotorBridgeProbe\CanalNucleusProjection.cs" Link="CanalNucleusProjection.cs" />
     <Compile Include="..\..\tools\NativeMotorBridgeProbe\VestibularProjectionReceiver.cs" Link="VestibularProjectionReceiver.cs" />
     <Compile Include="..\..\tools\NativeMotorBridgeProbe\RecipientNucleusProjection.cs" Link="RecipientNucleusProjection.cs" />

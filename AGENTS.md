@@ -1,3 +1,36 @@
+OTOLITH SOURCE REVIEWED; MIXED CONNECTION READY — 4 December:
+407464 completed: all 138 exact cases passed (20 new/118 retained), saved
+analysis reproduced exactly. Both 3,011-file copies, 141,527,852 bytes
+each, 2,419 archived Git files, executed binaries/runtime verified.
+Five-file review plus manifest D:-backed; no model/test rerun during review.
+Source component passes declared input/ownership scope; no physiological
+calibration, native integration, continuous-input accuracy or standing claim.
+Mixed connection author builds pass; 261 prospective cases prepared, including
+six original-canal equivalence cases. Candidate NOT frozen or launched yet.
+Next commit/push, freeze/backup and launch the visible mixed receiving suite.
+Exactly ONE completion report pending: saved Unity reanalysis 91eb8e; Paul
+explicitly says only 407464 has finished. 91eb8e remains unmonitored.
+Original 260ae9 remains FAILED. Full goal active/incomplete.
+See docs/DNNE_Otolith_Afferent_Connection_2026-12-04.md and
+docs/DNNE_Mixed_Vestibular_Connection_2026-12-04.md.
+This supersedes the two-pending/unreviewed source checkpoint below.
+
+MIXED VESTIBULAR RECEIVING CONNECTION PREPARED — 4 December:
+Shared source/nucleus owner now accepts actual canal and otolith owners.
+Original canal facade/API/schema retained; neuronal/learning/mechanical kernels
+unchanged. Native loop remains canal-only; no mixed descending/native selection.
+Full test and native-host author builds pass (0 warnings/errors). Prospective
+suite: 17 new mixed/reference cases + 244 retained = 261. Six compare original
+dd7ec7a canal owner and revised facade exactly. Static inventory/reference and
+Python/PowerShell parsing checked. No new test/model executed.
+Tools vestibular_convergence_study.py/start-vestibular-convergence-window.ps1
+prepared but NOT frozen/launched. Review 407464 before launching joined checks.
+Exactly TWO completion reports pending, unmonitored: 91eb8e saved Unity analysis
+and 407464 otolith component. Completion question sent; no answer yet.
+Original 260ae9 remains FAILED. Goal active/incomplete; source physiology,
+coupled accuracy, anatomical mapping, live neuronal control and standing open.
+See docs/DNNE_Mixed_Vestibular_Connection_2026-12-04.md.
+
 OTOLITH COMPONENT WINDOW LAUNCHED — 4 December:
 Exactly TWO completion reports pending, both unmonitored:
 1. native-feedback-reanalysis-20261204-91eb8e: saved 260ae9 reader/accounting.

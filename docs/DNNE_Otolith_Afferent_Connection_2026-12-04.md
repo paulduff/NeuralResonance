@@ -83,3 +83,27 @@ was started successfully for
 No postlaunch process, status, log or result was inspected. The new component
 study and saved feedback reanalysis `91eb8e` are the two outstanding completion
 reports. Wait for Paul's final footer before inspecting either outcome.
+
+## Completed source-component review
+
+Paul reported the final completion footer. All 138 cases passed: 20 new
+otolith/source controls and 118 retained regressions, with exact saved method
+multiplicities. The frozen saved-analysis reader reproduced `analysis.json`
+exactly without executing a model or test again.
+
+Both complete copies were verified: 3,011 files and
+141,527,852 bytes each, plus their common manifest
+`050F00D57F4CF071DDD7912E7EB95A1CF60D0D4EFBBCF8FAA66956A0EACAC737`. All 2,419 archived Git files,
+executed binaries and selected runtime identities were checked. The five-file
+review plus manifest is preserved and D:-verified at
+`D:/DNNE-desktop-runs/UnityWorld/otolith-afferent-20261204-407464-review`.
+
+This supports the declared measured gravity/acceleration input, unchanged
+initial state, actual sensory equation input and event/packet ownership within
+the tested fixtures. It does not establish physiological otolith firing,
+continuous-input accuracy, native integration or Avatar standing. No claim is
+made that diagnostic gains are anatomically calibrated.
+
+The source component is ready for the prepared mixed canal/otolith receiving
+tests. Only saved Unity reanalysis `91eb8e` still awaits a completion report;
+it remains unmonitored.

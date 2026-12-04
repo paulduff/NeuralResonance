@@ -17,7 +17,7 @@ CASES=old.CASES;LIMITS=old.LIMITS
 
 def analyse_loads(package,level):
     cfg=read(package/'configuration.json');assert cfg['Limits']==LIMITS
-    assert level in ('legacy','n1','n2','n4')
+    assert level in cfg['Levels'] and level in ('legacy','n1','n2','n4','n8','n16')
     refined=level!='legacy';subdivisions=int(level[1:]) if refined else 1
     pose='bent-knees' if refined else 'original'
     native=package/'native'/level

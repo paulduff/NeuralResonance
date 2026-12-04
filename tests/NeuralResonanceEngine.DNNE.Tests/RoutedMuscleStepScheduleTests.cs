@@ -9,6 +9,8 @@ public sealed class RoutedMuscleStepScheduleTests
     [InlineData("1",1,true)]
     [InlineData("2",2,true)]
     [InlineData("4",4,true)]
+    [InlineData("8",8,true)]
+    [InlineData("16",16,true)]
     public void EverySubdivisionPreservesElapsedTimeAndOriginalForceSwitches(string? selection,int subdivisions,bool observations)
     {
         var baseline=new RoutedMuscleStepSchedule(null);var candidate=new RoutedMuscleStepSchedule(selection);
@@ -27,7 +29,7 @@ public sealed class RoutedMuscleStepScheduleTests
     [Theory]
     [InlineData("0")]
     [InlineData("3")]
-    [InlineData("8")]
+    [InlineData("32")]
     [InlineData("2.0")]
     [InlineData(" 2")]
     public void UnsupportedOrAmbiguousSelectionsCannotChangeThePhysicsSchedule(string value)
@@ -35,7 +37,7 @@ public sealed class RoutedMuscleStepScheduleTests
     [Fact]
     public void PhysicalAndLoadedIndicesCannotExtendTheDeclaredExperiment()
     {
-        foreach(string value in new[]{"1","2","4"})
+        foreach(string value in new[]{"1","2","4","8","16"})
         {
             var schedule=new RoutedMuscleStepSchedule(value);
             Assert.Throws<ArgumentOutOfRangeException>(()=>schedule.PulseInterval(-1));

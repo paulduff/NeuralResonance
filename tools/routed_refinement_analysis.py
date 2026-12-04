@@ -11,6 +11,7 @@ def module(name,path):
 load=module('refined_native_loads',ROOT/'tools/routed_refinement_loads.py')
 spatial=module('refined_spatial_reference',ROOT/'tools/routed_spatial_reference.py')
 read,write,real,vec,f32=load.read,load.write,load.real,load.vec,load.f32
+matrix=module('refinement_analysis_protocol',ROOT/'tools/routed_refinement_protocol.py').matrix
 
 def slope(a,b,dt):
     if not math.isfinite(dt) or dt<=0 or len(a)!=len(b) or not a:raise ValueError('Require matching finite coordinates and positive elapsed time.')
@@ -32,21 +33,23 @@ def observation_content(text):
     result['contactsJson']=contacts
     return result
 
-def replay(package,level,pose):
+def replay(package,level,pose,subdivisions=1,capture="capture"):
     for name in load.CASES:
-        original=package/'capture/native'/pose/name;current=package/'native'/level/name
+        original=package/capture/'native'/pose/name;current=package/'native'/level/name
         a=read(original/'routed-native-result.json');b=read(current/'routed-native-result.json')
         assert a['posture']==b['posture'] and a['fixtures']==b['fixtures'] and a['mechanicsJson']==b['mechanicsJson']
-        for i in range(9):
+        for i in range(8*subdivisions+1):
             old=read(original/f'endpoint-{i:02}.json');new=read(current/f'endpoint-{i:02}.json')
             assert old['step']==new['step'] and load.clean_state(json.loads(old['stateJson']))==load.clean_state(json.loads(new['stateJson']))
             # Body/contact timestampMs is explicitly wall-clock metadata in
             # SensoryFrames.cs. Retain it, but compare all physical fields and
             # physical step identities exactly across separate executions.
             assert observation_content(old['observationsJson'])==observation_content(new['observationsJson'])
-        for i in range(7):
+        for i in range(7*subdivisions):
             a=read(original/f'step-{i:02}.json');b=read(current/f'step-{i:02}.json')
             for key in ('paths','rejectedPaths','lateRejectedWithoutMutation','replayRejectedWithoutMutation'):assert a.get(key)==b.get(key),(level,name,i,key)
+            if subdivisions>1:
+                for key in ('afterPaths','postStepObservationUnchanged','pulseInterval','declaredStartSecondsBits','declaredEndSecondsBits'):assert a[key]==b[key],(level,name,i,key)
             old=json.loads(a['loadJson']);new=json.loads(b['loadJson'])
             for key in ('points','torques','requestedPowerBits','nativeBoundaryPowerBits'):assert old[key]==new[key]
     return True
@@ -70,16 +73,22 @@ def temporal_rows(samples,dt,subdivisions,**where):
 
 def compare(package):
     cfg=read(package/'configuration.json');assert cfg['Limits']==load.LIMITS
+    plan=matrix(cfg['FinerRefinement']);assert all(cfg[k]==v for k,v in plan.items())
+    levels=['n'+str(n) for n in cfg['Subdivisions']]
     assert read(package/'refinement-controls.json')==dict(testsRun=6,passed=True,modelsExecuted=False)
     assert read(package/'spatial-controls.json')['testsRun']==12 and read(package/'spatial-controls.json')['passed']
-    accounting=[load.analyse_loads(package,level) for level in ('legacy','n1','n2','n4')]
-    replay_legacy=replay(package,'legacy','original');replay_bent=replay(package,'n1','bent-knees')
+    accounting=[load.analyse_loads(package,level) for level in cfg['Levels']]
+    replay_legacy=replay_bent=prior_finest=None
+    if cfg['FinerRefinement']:
+        prior_finest=replay(package,'n4','n4',4,'refinement-capture');replay_pass=prior_finest
+    else:
+        replay_legacy=replay(package,'legacy','original');replay_bent=replay(package,'n1','bent-knees');replay_pass=replay_legacy and replay_bent
     references=[];checks=[];powers=[];temporal=[];matched=[];endpoints={}
-    for subdivisions in (1,2,4):
+    for subdivisions in cfg['Subdivisions']:
         level='n'+str(subdivisions);dt=f32(.005)/subdivisions;endpoints[level]={}
         for name in load.CASES:
             folder=package/'native'/level/name;report=read(folder/'routed-native-result.json');fixtures={f['muscleId']:f for f in report['fixtures']}
-            baseline=read(package/'native/n1'/name/'routed-native-result.json')
+            baseline=read(package/'native'/levels[0]/name/'routed-native-result.json')
             for key in ('posture','fixtures','mechanicsJson'):
                 assert report[key]==baseline[key],(level,name,key,'Only the declared timestep may change.')
             samples={k:[] for k in fixtures};pointwise={}
@@ -113,9 +122,9 @@ def compare(package):
                 temporal.extend(temporal_rows(values,dt,subdivisions,level=level,case=name,muscle=muscle))
             endpoints[level][name]=[json.loads(read(folder/f'endpoint-{i*subdivisions:02}.json')['stateJson']) for i in range(9)]
             print('NATIVE SPATIAL/TEMPORAL '+level+' '+name,flush=True)
-    assert len(checks)==len(references)==1372 and len(powers)==343 and len(matched)==336 and len(temporal)==644
+    assert len(checks)==len(references)==cfg['ExpectedSpatialPaths'] and len(powers)==cfg['ExpectedPowerRecords'] and len(matched)==336 and len(temporal)==cfg['ExpectedTemporalRows']
     resolution=[]
-    for level in ('n1','n2','n4'):
+    for level in levels:
         rows=[r for r in matched if r['level']==level]
         resolution.append(dict(level=level,matchedPathRecords=len(rows),
             maximumIdealHingeRateError=max(abs(r['originalIdealHingeError']) for r in rows),
@@ -123,7 +132,7 @@ def compare(package):
             maximumInsertionClosureSpeed=max(norm(r['diagnostics']['insertionVelocityClosureError']) for r in rows),
             maximumTransverseAngularSpeed=max(r['diagnostics']['transverseAngularSpeed'] for r in rows)))
     differences=[]
-    for coarse,fine in (('n1','n2'),('n2','n4')):
+    for coarse,fine in zip(levels[:-1],levels[1:],strict=True):
         rows=[]
         for name in load.CASES:
             for time,(a,b) in enumerate(zip(endpoints[coarse][name],endpoints[fine][name],strict=True)):
@@ -136,11 +145,12 @@ def compare(package):
         differences.append(dict(coarse=coarse,fine=fine,samples=rows,
             maximumPositionDifference=max(r['positionDifferenceMeters'] for r in rows),maximumJointDifference=max(r['maximumJointDifferenceRadians'] for r in rows)))
     force_pass=all(r['forceAccountingPassed'] for r in accounting);spatial_pass=all(r['passed'] for r in checks+powers)
-    finest=next(r for r in accounting if r['level']=='n4')
-    result=dict(completed=True,acquisitionAndAccountingPassed=force_pass and spatial_pass and replay_legacy and replay_bent,
+    finest=next(r for r in accounting if r['level']==levels[-1])
+    result=dict(completed=True,acquisitionAndAccountingPassed=force_pass and spatial_pass and replay_pass,
         forceAccountingPassed=force_pass,spatialCriteriaPassed=spatial_pass,originalLegacyReplayExact=replay_legacy,originalBentReplayExact=replay_bent,
-        oneFactorInitialPoseGeometryAndMechanicsPreserved=True,
-        nativeCases=28,physicalSteps=448,pointForces=3920,constraintMoments=1568,spatialPathRecords=1372,powerRecords=343,
+        oneFactorInitialPoseGeometryAndMechanicsPreserved=True,priorFinestReplayExact=prior_finest,
+        nativeCases=cfg['ExpectedNativeCases'],physicalSteps=cfg['ExpectedPhysicalSteps'],pointForces=cfg['ExpectedPointForces'],
+        constraintMoments=cfg['ExpectedConstraintMoments'],spatialPathRecords=cfg['ExpectedSpatialPaths'],powerRecords=cfg['ExpectedPowerRecords'],
         loadAnalyses=accounting,matchedResolution=resolution,temporalSamples=temporal,trajectoryDifferences=differences,
         finestIdealHingeBoundsPassed=finest['idealHingeCriteriaPassed'],
         matchedIdealResidualDecreases=resolution[1]['rmsIdealHingeRateError']<resolution[0]['rmsIdealHingeRateError'] and resolution[2]['rmsIdealHingeRateError']<resolution[1]['rmsIdealHingeRateError'],

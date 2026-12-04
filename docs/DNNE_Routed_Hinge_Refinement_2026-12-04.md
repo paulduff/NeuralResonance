@@ -97,3 +97,44 @@ Exactly two reports are now pending: this `f7e53f` comparison and recurrent
 brainstem/motor `2dd271`. No postlaunch process, status, log or result has been
 inspected for either. Wait for Paul's final completion/failure footers before
 reviewing. The launch is not a test pass. Goal remains active and incomplete.
+
+## Completed refinement review
+
+Paul reported `f7e53f` complete. Both 4,976-file copies and 2,349 Git files
+were verified. All 13 saved analysis outputs reproduced exactly without a
+new physics or neuronal run. Eleven managed, 18 analytic and eight asset
+controls passed. All 28 native cases completed: 448 steps, 3,920 point forces
+and 1,568 constraint moments. Both original poses replay exactly, and all
+1,372 spatial paths / 343 power checks pass. The six-file review is D:-verified.
+
+At common physical times, maximum ideal-hinge rate error fell from
+1.1567284392839747e-4 to 2.665976533322567e-5 to 5.807595486712058e-6 m/s
+for subdivisions 1, 2 and 4: a 19.9175-fold reduction overall. RMS error fell
+18.0816-fold. Maximum neighboring-resolution position differences fell from
+0.495824 mm to 0.247770 mm. This demonstrates timestep sensitivity. The
+finest run still fails the original 2e-6 m/s rate and 1e-4 W ideal power limits;
+its largest pre-step power discrepancy is 3.6105347356274464e-4 W.
+
+Central-difference consistency also improves but remains unresolved. The
+largest finest-step coordinate-rate discrepancy is 0.0231000 rad/s; position
+and velocity have native float precision and force switches are retained.
+A useful convergence trend is not independent coupled trajectory accuracy.
+The original c63ffb failure remains FAILED and standing remains unqualified.
+
+## Prospective finer comparison
+
+The explicit `prepare --finer` mode freezes only N=4, 8 and 16: 21 cases,
+1,568 physical steps, 13,720 point forces and 5,488 constraint moments. It
+replays all seven completed N=4 cases exactly against preserved f7e53f records,
+including the after-step paths. It then halves the step twice more without
+changing pulse times, duration, geometry, mechanics or any numerical bound.
+The independent calculation covers 5,488 spatial paths and 1,372 powers;
+336 common-time paths and 2,702 finite-difference rows remain explicit.
+
+Only the diagnostic schedule gains N=8/16. Its rejection control now rejects
+N=32; both new settings are checked at every old force boundary. The visible
+window requires 13 managed cases (12 schedule plus the manifest), the same
+18 analytic controls and eight asset checks, followed by its separate Unity
+build and capture. No source from either completed study is overwritten.
+Success must still report the original finest ideal bounds separately from
+successful acquisition and accounting. No live standing policy is changed.

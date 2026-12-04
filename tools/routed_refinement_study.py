@@ -16,23 +16,26 @@ ROOT=Path(__file__).resolve().parents[1]
 BASE='a982b7d'
 ORIGINAL=Path('D:/DNNE-build-work/native-routed-motion-20261204-c63ffb')
 SPATIAL=Path('D:/DNNE-build-work/routed-spatial-20261204-f3f458')
+REFINEMENT=Path('D:/DNNE-build-work/routed-refinement-20261204-f7e53f')
 def module(name,path):
     s=importlib.util.spec_from_file_location(name,path);m=importlib.util.module_from_spec(s);s.loader.exec_module(m);return m
 old=module('refinement_original_package',ROOT/'tools/native_routed_study.py')
 h=old.h;read,write,digest=old.read,old.write,old.digest
 epoch=module('refinement_managed_runtime',ROOT/'tools/fresh_motor_epoch_study.py')
 sp=module('refinement_numerical_runtime',ROOT/'tools/routed_spatial_study.py')
-COUNTS=dict(RoutedMuscleStepScheduleTests=10,SolutionManifestTests=1);h.COUNTS=COUNTS
+matrix=module('refinement_protocol',ROOT/'tools/routed_refinement_protocol.py').matrix
+COUNTS=dict(RoutedMuscleStepScheduleTests=12,SolutionManifestTests=1);h.COUNTS=COUNTS
 CHANGED=sorted(['UnityWorld/Assets/NRE/Runtime/'+n for n in ('RoutedMuscleNativeQualification.cs','WorldController.cs','RoutedMuscleStepSchedule.cs','RoutedMuscleStepSchedule.cs.meta')]+[
     'tests/NeuralResonanceEngine.DNNE.Tests/NeuralResonanceEngine.DNNE.Tests.csproj','tests/NeuralResonanceEngine.DNNE.Tests/RoutedMuscleStepScheduleTests.cs'])
 
-def prepare():
+def prepare(finer=False):
+    plan=matrix(finer)
     assert not h.git('status','--porcelain'),'Commit clean source first.'
     revision=h.git('rev-parse','HEAD');assert revision==h.git('rev-parse','origin/main'),'Push first.'
     changed=sorted(h.git('diff','--name-only',BASE,revision,'--','src','Structures','ControlProgram','Protocol','Shared.Contracts','UnityWorld','tests','tools/NativeMotorBridgeProbe').splitlines())
     assert changed==CHANGED,changed
-    methods=h.inventory();assert sum(methods.values())==11
-    name='routed-refinement-'+datetime.now(timezone.utc).strftime('%Y%m%d')+'-'+uuid.uuid4().hex[:6]
+    methods=h.inventory();assert sum(methods.values())==13
+    name=('routed-finer-' if finer else 'routed-refinement-')+datetime.now(timezone.utc).strftime('%Y%m%d')+'-'+uuid.uuid4().hex[:6]
     package=Path('D:/DNNE-build-work')/name;backup=Path('D:/DNNE-desktop-runs/UnityWorld')/name
     assert not package.exists() and not backup.exists();package.mkdir()
     subprocess.run(['git','archive','--format=zip','--output='+str(package/'source.zip'),revision],cwd=ROOT,check=True)
@@ -57,19 +60,23 @@ def prepare():
     protect(ORIGINAL,package/'capture',names)
     protect(SPATIAL,package/'spatial-reference-source',['source/tools/routed_spatial_reference.py','spatial-controls.json'])
     protect(ROOT/'artifacts/cylinder-reference-dependency-20261123',package/'reference-dependency',['mpmath-1.3.0-py3-none-any.whl','pypi-1.3.0.json','provenance.json'])
+    if finer:
+        review=ROOT/'artifacts/routed-refinement-20261204-f7e53f-review'
+        protect(review,package/'refinement-review',[e['Path'].replace('\\','/') for e in read(review/'backup-manifest.json')['Files']])
+        replay=['source.zip','configuration.json','window-status.json','analysis.json']
+        replay += [e['Path'].replace('\\','/') for e in read(REFINEMENT/'backup-manifest.json')['Files'] if e['Path'].replace('\\','/').startswith('native/n4/') and e['Path'].endswith('.json')]
+        protect(REFINEMENT,package/'refinement-capture',replay)
     shutil.copyfile(package/'source/tools/backup-unity-run.ps1',package/'backup-run.ps1')
     python=Path(sys.executable);dotnet=Path(shutil.which('dotnet'));unity=Path('C:/Program Files/Unity/Hub/Editor/6000.3.19f1/Editor/Unity.exe')
     write(package/'configuration.json',dict(Revision=revision,BaseRevision=h.git('rev-parse',BASE),ChangedModelAndTestFiles=changed,
-        NoLiveMonitoring=True,RoutedRefinementStudy=True,PrescribedForces=True,BackupDestination=str(backup),
+        NoLiveMonitoring=True,RoutedRefinementStudy=True,FinerRefinement=finer,PrescribedForces=True,BackupDestination=str(backup),
         PythonExecutable=str(python),PythonExecutableSha256=digest(python),PythonRuntime=h.python_runtime(),NumericalRuntime=sp.numerical_runtime(),
         DotnetExecutable=str(dotnet),DotnetExecutableSha256=digest(dotnet),UnityExecutable=str(unity),UnityExecutableSha256=digest(unity),UnityVersion='6000.3.19f1',
         UnityBuildWorkspace=str(package.with_name(name+'-unity-build')),
         PackageFiles=[dict(Path=p.relative_to(package).as_posix(),Sha256=digest(p)) for p in sorted(package.rglob('*')) if p.is_file()],
-        ExpectedTestCases=11,ExpectedTestMethods=methods,TestFilter='|'.join('FullyQualifiedName~'+c for c in COUNTS),
+        ExpectedTestCases=13,ExpectedTestMethods=methods,TestFilter='|'.join('FullyQualifiedName~'+c for c in COUNTS),
         ExpectedAnalysisControls=6,ExpectedSpatialControls=12,AvatarBuildInputChecks=8,ReusedGeometryCases=169,
-        Cases=old.CASES,Levels=['legacy','n1','n2','n4'],Subdivisions=[1,2,4],Limits=old.LIMITS,
-        ExpectedNativeCases=28,ExpectedPhysicalSteps=448,ExpectedPointForces=3920,ExpectedConstraintMoments=1568,
-        ExpectedSpatialPaths=1372,ExpectedPowerRecords=343,OriginalFailedStudy=str(ORIGINAL),OriginalBoundsChanged=False,
+        Cases=old.CASES,Limits=old.LIMITS,OriginalFailedStudy=str(ORIGINAL),OriginalBoundsChanged=False,**plan,
         ExactReplayExclusions=['native process instance identifiers','bodyJson.timestampMs wall clock','contactsJson[].timestampMs wall clock'],
         LiveBrainAccessed=False,OldSavesLoaded=False,IndependentCoupledAccuracyQualified=False,AnatomicalCalibrationQualified=False,NeuronalAuthorityQualified=False,StandingQualified=False))
     preflight(package);print(str(package),flush=True)
@@ -77,9 +84,9 @@ def prepare():
 def preflight(package):
     cfg=read(package/'configuration.json')
     assert cfg['RoutedRefinementStudy'] and cfg['NoLiveMonitoring'] and cfg['PrescribedForces']
-    assert cfg['ChangedModelAndTestFiles']==CHANGED and cfg['Cases']==old.CASES and cfg['Levels']==['legacy','n1','n2','n4'] and cfg['Subdivisions']==[1,2,4]
-    assert cfg['Limits']==old.LIMITS and cfg['ExpectedTestCases']==11 and cfg['ExpectedTestMethods']==h.inventory()
-    assert [cfg[k] for k in ('ExpectedNativeCases','ExpectedPhysicalSteps','ExpectedPointForces','ExpectedConstraintMoments','ExpectedSpatialPaths','ExpectedPowerRecords')]==[28,448,3920,1568,1372,343]
+    assert cfg['ChangedModelAndTestFiles']==CHANGED and cfg['Cases']==old.CASES
+    plan=matrix(cfg['FinerRefinement']);assert all(cfg[k]==v for k,v in plan.items())
+    assert cfg['Limits']==old.LIMITS and cfg['ExpectedTestCases']==13 and cfg['ExpectedTestMethods']==h.inventory()
     assert [cfg[k] for k in ('ExpectedAnalysisControls','ExpectedSpatialControls','AvatarBuildInputChecks','ReusedGeometryCases')]==[6,12,8,169]
     for key in ('OriginalBoundsChanged','LiveBrainAccessed','OldSavesLoaded','IndependentCoupledAccuracyQualified','AnatomicalCalibrationQualified','NeuronalAuthorityQualified','StandingQualified'):assert cfg[key] is False
     for e in cfg['PackageFiles']:assert digest(package/e['Path'])==e['Sha256'],e['Path']
@@ -96,6 +103,11 @@ def preflight(package):
     assert old.metadata.avatar_assets(package/'source/UnityWorld')==read(package/'unity-avatar-inputs.json')
     assert read(package/'failure-review/review.json')['originalFailurePreserved'] and read(package/'capture/window-status.json')['Status']=='FAILED'
     proof=read(package/'spatial-review/review.json');assert proof['operatorReportedCompletion'] and proof['savedArithmeticReproducedExactly'] and proof['passedSpatialPaths']==196 and proof['passedPowerRecords']==98
+    if cfg['FinerRefinement']:
+        prior=read(package/'refinement-review/review.json')
+        assert prior['operatorReportedCompletion'] and prior['savedArithmeticReproducedExactly'] and prior['nativeCases']==28 and prior['forceAccountingPassed']
+        assert prior['originalBothPosesReplayExact'] and prior['originalFailurePreserved'] and prior['finestOriginalIdealHingeBoundsPassed'] is False
+        assert read(package/'refinement-capture/window-status.json')['Status']=='DIAGNOSTICS_COMPLETE'
     geometry=read(package/'geometry-review/review.json');assert geometry['operatorReportedCompletion'] and geometry['routedAssemblyChecksPassed'] and geometry['passedManagedTests']==169
     assert (ROOT/'tools/routed_spatial_reference.py').read_text(encoding='utf-8-sig')==(package/'spatial-reference-source/source/tools/routed_spatial_reference.py').read_text(encoding='utf-8-sig')
     for script,target in [('prepare-unity-routed-path.py','RoutedMusclePathGeometry.cs'),('prepare-unity-cylinder-paths.py','CylinderMusclePathGeometry.cs'),('prepare-unity-patellar-path.py','PatellarPathGeometry.cs')]:
@@ -109,8 +121,8 @@ def check_tests(package):
     for row in rows:
         assert row.attrib['outcome']=='Passed',row.attrib
         method=definitions[row.attrib['testId']];actual[method['className'].split(',')[0]+'.'+method['name']]+=1
-    assert len(rows)==11 and dict(actual)==cfg['ExpectedTestMethods']==h.inventory()
-    write(package/'schedule-controls.json',dict(passed=True,testCases=11,exactMethodMultiplicity=True,modelsExecuted=False))
+    assert len(rows)==13 and dict(actual)==cfg['ExpectedTestMethods']==h.inventory()
+    write(package/'schedule-controls.json',dict(passed=True,testCases=13,exactMethodMultiplicity=True,modelsExecuted=False))
 
 def controls(package):
     module('refinement_controls',ROOT/'tools/routed_refinement_controls.py').controls(package)
@@ -120,6 +132,7 @@ def analyse(package):
     module('refinement_analysis',ROOT/'tools/routed_refinement_analysis.py').compare(package)
 if __name__=='__main__':
     if not __debug__:raise RuntimeError('Assertions must remain enabled.')
-    p=argparse.ArgumentParser();p.add_argument('stage',choices=['prepare','preflight','runtime','check-tests','controls','analyse']);p.add_argument('package',nargs='?',type=Path);a=p.parse_args()
-    if a.stage=='prepare':prepare()
+    p=argparse.ArgumentParser();p.add_argument('stage',choices=['prepare','preflight','runtime','check-tests','controls','analyse']);p.add_argument('package',nargs='?',type=Path);p.add_argument('--finer',action='store_true');a=p.parse_args()
+    if a.finer and a.stage!='prepare':p.error('--finer is only an explicit preparation choice; execution uses the frozen configuration.')
+    if a.stage=='prepare':prepare(a.finer)
     else:dict(preflight=preflight,runtime=epoch.runtime,**{'check-tests':check_tests},controls=controls,analyse=analyse)[a.stage](a.package.resolve())

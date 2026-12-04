@@ -1,3 +1,20 @@
+BOTH WINDOWS REVIEWED; FINER HINGE CANDIDATE PREPARED — 4 December:
+Paul reported 2dd271 and f7e53f complete. Both original/backup inventories and
+saved arithmetic verified. Recurrent: all 219 checks, 527 actual RF events
+delivered to two detailed motor cells, one real motor emission each; driven
+muscle output was NOT attached. Three-file review D:-verified. Refinement:
+all 28 native captures/accounting pass; maximum matched hinge rate error drops
+19.9175-fold with smaller steps but N=4 still fails original ideal bounds.
+Six-file review D:-verified; c63ffb remains FAILED. ZERO reports pending.
+Prepared --finer mode: N=4/8/16, seven conditions each, exact original N=4
+replay, original limits unchanged, 13 managed +18 analytic +8 asset controls.
+Not frozen/launched yet. Next neuronal integration must connect original motor
+emissions to Avatar's actual axon/muscle/body owners, retaining quiet/cut/retry
+controls and existing biological equations. Standing/physiology remain open.
+See docs/DNNE_Routed_Hinge_Refinement_2026-12-04.md and
+docs/DNNE_Recurrent_Motor_Branch_2026-12-04.md. Goal active/incomplete.
+This supersedes two-pending status below. No live monitoring.
+
 NATIVE HINGE REFINEMENT LAUNCHED — 4 December, frozen at pushed `ee8c0a0`:
 `D:/DNNE-build-work/routed-refinement-20261204-f7e53f`, visible independent task
 `DNNE-Routed-Refinement-a55541d4d961`. Working/frozen data-only preflights pass;

@@ -4,7 +4,8 @@ $ErrorActionPreference='Stop'
 $package=(Resolve-Path -LiteralPath $PackageDirectory).Path
 $configuration=Get-Content -LiteralPath (Join-Path $package 'configuration.json') -Raw | ConvertFrom-Json
 if(-not $configuration.NoLiveMonitoring -or -not $configuration.RoutedRefinementStudy -or $configuration.Cases.Count -ne 7){throw 'Unexpected native routed protocol.'}
-if($configuration.Levels.Count -ne 4 -or $configuration.ExpectedTestCases -ne 11){throw 'Unexpected refinement matrix.'}
+$expectedLevels=if($configuration.FinerRefinement){3}else{4}
+if($configuration.Levels.Count -ne $expectedLevels -or $configuration.ExpectedTestCases -ne 13){throw 'Unexpected refinement matrix.'}
 function Sha([string]$Path){(Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash}
 function Assert-Package {
  foreach($entry in $configuration.PackageFiles){if((Sha (Join-Path $package $entry.Path)) -ne $entry.Sha256){throw ('Frozen input changed: '+$entry.Path)}}
@@ -66,9 +67,9 @@ $statusPath=Join-Path $package 'window-status.json';$transcribing=$false;$player
 if(Test-Path -LiteralPath $statusPath){throw 'Refusing to overwrite an earlier run.'}
 try {
  Start-Transcript -Path (Join-Path $package 'powershell.log') | Out-Null;$transcribing=$true
- $Host.UI.RawUI.WindowTitle='DNNE native hinge motion - 1 / 2 / 4 subdivisions'
+ $Host.UI.RawUI.WindowTitle='DNNE native hinge motion - '+($configuration.Subdivisions -join ' / ')+' subdivisions'
  Write-Host ('Results: '+$package) -ForegroundColor Cyan
- Write-Host '28 native cases / 448 physical steps; identical force pulse times and duration. Original failure and numerical bounds retained. This window stays open after backup.'
+ Write-Host ($configuration.ExpectedNativeCases.ToString()+' native cases / '+$configuration.ExpectedPhysicalSteps.ToString()+' physical steps; identical force pulse times and duration. Original failure and bounds retained. This window stays open after backup.')
  $status | ConvertTo-Json | Set-Content -LiteralPath $statusPath -Encoding UTF8
  Assert-Package;Stage 'preflight'
  Invoke-Logged $configuration.DotnetExecutable @('--info') 'dotnet-info.log'
@@ -86,7 +87,7 @@ try {
  $testOutput=Join-Path $package 'test-results';[IO.Directory]::CreateDirectory($testOutput) | Out-Null
  $status['TestExecutionAttempted']=$true
  Invoke-Logged $configuration.DotnetExecutable @('vstest',$assembly,('/TestCaseFilter:'+$configuration.TestFilter),('/ResultsDirectory:'+$testOutput),'/Logger:trx;LogFileName=focused.trx') 'focused-tests.log'
- Stage 'check-tests';$status['PassedManagedChecks']=11
+ Stage 'check-tests';$status['PassedManagedChecks']=13
  Stage 'controls';$status['PassedAnalyticControls']=18
  Invoke-Logged $configuration.PythonExecutable @('-I','-B',(Join-Path $package 'source/tools/test_unity_avatar_inputs.py')) 'avatar-input-controls.log'
  if(-not (Select-String -LiteralPath (Join-Path $package 'avatar-input-controls.log') -Pattern '^Ran 8 tests in ' -Quiet)){throw 'Required eight Avatar build-input controls incomplete.'}

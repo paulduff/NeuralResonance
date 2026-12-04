@@ -117,3 +117,26 @@ Independent visible task: `DNNE-Recurrent-Motor-b8d076717d8f`.
 One outcome is pending. No postlaunch process, status, log or output was read.
 Wait for Paul's final footer before inspecting the result. The goal remains
 active and incomplete; this launch does not qualify motor firing or standing.
+
+## Completed result review
+
+Paul reported `recurrent-motor-20261204-2dd271` complete. Both 2,940-file
+copies, 2,340 Git files, executed binaries and managed runtime were verified.
+All 219 checks passed and saved accounting reproduced exactly without a model
+or test rerun. The three-file review has its own verified D: backup.
+
+The prescribed upstream input caused the actual recurrent RF cells to emit
+527 original events into the detailed motor pool: 262 reached motor-0 and
+265 reached motor-1, with all admitted events delivered. Each of the two
+five-compartment motor cells emitted one spike, at neural times
+1026.3194890586221 and 1026.3046149167842 ms. Each emitted timestamp equals
+its recorded membrane crossing, and source identities remain original. Both
+cells advanced to 1042 ms with no fault, through 672 retained samples.
+
+The driven experiment did not attach muscle output. The separate body-receipt
+test was quiet. This proves the declared isolated RF-to-motor contact path can
+produce motor spikes under its prescribed upstream fixture; it does not yet
+demonstrate physiological recruitment, muscle response, live brain authority
+or standing. Next integration should preserve these actual emissions through
+the existing axon and causal muscle/body owners, with quiet/cut/retry controls.
+No synthetic motor commands should substitute for these neuronal events.

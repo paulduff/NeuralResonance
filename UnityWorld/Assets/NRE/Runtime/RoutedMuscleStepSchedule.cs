@@ -22,7 +22,9 @@ namespace Nre.UnityWorld
                 case null:case "1":Substeps=1;break;
                 case "2":Substeps=2;break;
                 case "4":Substeps=4;break;
-                default:throw new ArgumentException("Routed refinement explicitly supports only 1, 2 or 4 substeps.");
+                case "8":Substeps=8;break;
+                case "16":Substeps=16;break;
+                default:throw new ArgumentException("Routed refinement explicitly supports only 1, 2, 4, 8 or 16 substeps.");
             }
         }
         internal int PulseInterval(int loadedStep)

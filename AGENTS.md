@@ -1,4 +1,15 @@
 # Avatar and environment work
+SAVED SPATIAL DIAGNOSIS LAUNCHED — 4 December, frozen at pushed `b1fb205`:
+`D:/DNNE-build-work/routed-spatial-20261204-f3f458`, visible independent task
+`DNNE-Routed-Spatial-6ee3b5d60de0`. Working/frozen data-only preflights pass;
+initial D: copies verified (2,706 files plus manifest). Exactly ONE report
+pending: `f3f458`. No postlaunch process/status/log/output inspected. Twelve
+analytic controls then 196 saved spatial paths / 98 power records at 80/110
+digits. No Unity/body rerun. Original c63ffb failure and ideal-hinge bounds
+remain intact; do not treat a spatial pass as native kinematic closure or
+standing. Goal active/incomplete. See docs/DNNE_Routed_Spatial_Diagnosis_2026-12-04.md.
+This supersedes zero-pending below. Wait for Paul's final footer.
+
 MOVING-KNEE FAILURE REVIEWED; SAVED-SPATIAL DIAGNOSIS READY — 4 December:
 Paul reported `c63ffb` FAILED. Both 3,200-file copies verified; all 14 native
 cases exited zero. Original seven replay exactly. Bent load analysis fails

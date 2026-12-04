@@ -108,3 +108,16 @@ Sources, same previously pinned core revision:
 - https://github.com/opensim-org/opensim-core/blob/c00135abd92d4d7ac155d1e604dfa1612493ea3c/OpenSim/Simulation/Model/GeometryPath.cpp
 - https://github.com/opensim-org/opensim-core/blob/c00135abd92d4d7ac155d1e604dfa1612493ea3c/OpenSim/Simulation/Wrap/WrapCylinder.cpp
 - https://github.com/opensim-org/opensim-core/blob/c00135abd92d4d7ac155d1e604dfa1612493ea3c/OpenSim/Simulation/Wrap/PathWrap.cpp
+
+## Launched
+
+Frozen pushed revision: `b1fb205`.
+Results: `D:/DNNE-build-work/routed-spatial-20261204-f3f458`.
+Protected copy: `D:/DNNE-desktop-runs/UnityWorld/routed-spatial-20261204-f3f458`.
+Independent visible task: `DNNE-Routed-Spatial-6ee3b5d60de0`.
+
+Both working and frozen data-only preflights passed; the initial backup has
+2,706 verified files plus manifest. Exactly ONE report is pending (`f3f458`).
+No postlaunch process, status, logs or outputs have been inspected. Wait for
+Paul's final footer; do not rerun or infer completion. The earlier native
+`c63ffb` remains FAILED and preserved. Goal active/incomplete.

@@ -1,3 +1,27 @@
+ACTUAL UNITY FAILURE REVIEWED; LOSSLESS EVIDENCE RETRY PREPARED — 4 December:
+Paul reported ca873d FAILED. Both 3,294-file copies (493,137,899 bytes each),
+2,389 Git files, runtime/binaries and all three saved component analyses exact.
+All 58 cases passed. Both actual Unity bodies reached physical step 2; the
+first returned canonical feedback strings had 197,008,950/191,967,360 chars.
+Outer JSON logging exceeded the string-token limit; failure capture repeated
+it and left truncated files. No complete feedback frame was saved, no closed
+interval or full-loop accuracy is established. Original failure remains FAILED.
+Six-file review plus manifest D:-backed. ZERO completion reports pending.
+NativeEvidenceTextArchive stores large original strings as exact UTF-8 gzip
+blobs with SHA256/byte/UTF16 lengths and strict independent reconstruction.
+No owner, equation, clock, population, geometry or accuracy limit changed.
+Original primary failure is flushed before optional detailed capture.
+64 prospective component cases (original 58 plus six archive controls), then
+the same two actual Unity cases. Eight independent corrupt-data rejections
+precede the native stage. Oversized control exceeds the original failed size.
+Author builds/static scope ready; new tests/retry NOT yet launched. Freeze,
+verify initial backup, then run visible PowerShell without monitoring.
+Standing and physiological control remain unqualified. Goal active/incomplete.
+Hip mapping audit found preserved fixed gluteus medius/minimus/piriformis paths
+available for later extension; no anatomy edits or extra experiment made.
+See docs/DNNE_Active_Feedback_Logging_Repair_2026-12-04.md.
+This supersedes the pending ca873d wording below.
+
 ACTUAL UNITY FEEDBACK WINDOW LAUNCHED — 4 December, pushed 03aed0b:
 `D:/DNNE-build-work/native-active-feedback-20261204-ca873d`, independent visible
 task `DNNE-Active-Feedback-574c27b68766`. Working/frozen data-only preflights

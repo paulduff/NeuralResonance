@@ -71,6 +71,7 @@ internal static class NativeActiveFeedbackStudy
     {
         Console.WriteLine("NATIVE ACTIVE FULL-POPULATION FEEDBACK "+condition.Name);
         string folder=Path.Combine(output,condition.Name);Directory.CreateDirectory(folder);Guid session=Guid.NewGuid();
+        var textArchive=new NativeEvidenceTextArchive(folder,Json);
         var config=new Wire.Configuration{protocol=Wire.NamedMuscleProtocol,sessionId=session.ToString("N"),
             stepSeconds=(double)originalGeometry.GetProperty("stepSeconds").GetSingle(),passivePreludeSteps=1,mechanicsMode="no-joint-friction",
             declarations=paths.Select(p=>new Wire.Declaration{muscleId=p.GetProperty("MuscleId").GetString()!,provenance=p.GetProperty("Provenance").GetString()!,
@@ -90,6 +91,8 @@ internal static class NativeActiveFeedbackStudy
         using var nativeRows=Lines(Path.Combine(folder,"acknowledged.jsonl"));
         using var headRows=Lines(Path.Combine(folder,"heads.jsonl"));
         using var frames=Lines(Path.Combine(folder,"feedback.jsonl.gz"),true);
+        void Save(string path,object value)=>Write(path,value,textArchive.Options);
+        string SavedJson(object value)=>JsonSerializer.Serialize(value,textArchive.Options);
         try
         {
             body=new(File.ReadAllText(configPath),new FileArticulatedTendonExchange(Path.Combine(folder,"tendon-bridge"),process));
@@ -106,7 +109,7 @@ internal static class NativeActiveFeedbackStudy
                 MotoneuronReferenceParameters.CatLowThreshold,-65,.125,.003125,1,MotorReceptorKind.AmpaReference,50,.125,2.0625);
             var plan=NativeFeedbackPopulation.FromPreservedInput(population,session,"isolated-native-feedback-motor",assumptions);
             plan.ValidatePassiveEndpoint(attachment.Frame);
-            Write(Path.Combine(folder,"population-plan.json"),new{plan.CanonicalJson,plan.Fingerprint});keepalive.InspectIfDue();
+            Save(Path.Combine(folder,"population-plan.json"),new{plan.CanonicalJson,plan.Fingerprint});keepalive.InspectIfDue();
             var sensoryClock=new AvatarCanalAfferentClock(clock,262144,condition.SensorySteps);
             Guid originalId=sensory.GetProperty("bundle").GetProperty("attachment").GetProperty("hairCellId").GetGuid();
             var identities=new[]{new NativeActiveCanalSource.Identity(originalId,"isolated-native-canal-afferent",originalId.ToString("D")),
@@ -122,7 +125,7 @@ internal static class NativeActiveFeedbackStudy
             keepalive.InspectIfDue();
             loop=new(body,head,attachment,connection,circuit,"L",plan.Muscles,condition.MuscleSubsteps,keepalive:keepalive);
             loop.InitializePaused();
-            Write(Path.Combine(folder,"initial.json"),new{Clock=clock,Condition=condition,Attachment=attachment,
+            Save(Path.Combine(folder,"initial.json"),new{Clock=clock,Condition=condition,Attachment=attachment,
                 OriginalInitializationEvidence=body.InitializationEvidenceJson,PlanFingerprint=plan.Fingerprint,KeepaliveFingerprint=keepalive.Fingerprint,
                 Sources=sources.Select(s=>new{s.Source.Source,s.Source.Fingerprint,Cell=s.Cell.Capture(),s.Field,s.Attachment}).ToArray(),
                 Loop=loop.Capture(),Muscles=loop.CaptureMuscles(),WorldStartsPaused=true});
@@ -130,7 +133,7 @@ internal static class NativeActiveFeedbackStudy
             loop.Resume();
             while(closed<intervals)
             {
-                var frame=loop.PublishNext();frames.WriteLine(Serialize(frame));publications++;
+                var frame=loop.PublishNext();frames.WriteLine(SavedJson(frame));publications++;
                 Require(ReferenceEquals(frame,loop.PublishNext()),"A repeated outer publication must retain the same frame without advancing owners.");
                 loop.Acknowledge(frame.Sha256);loop.Acknowledge(frame.Sha256);
                 if(frame.IntervalComplete)
@@ -140,27 +143,39 @@ internal static class NativeActiveFeedbackStudy
                 }
                 else if(publications%4==0)Console.WriteLine("NATIVE ACTIVE FEEDBACK "+condition.Name+" interval "+(closed+1)+"; publication "+publications);
             }
-            loop.Pause();var final=loop.Capture();Write(Path.Combine(folder,"final.json"),new{Loop=final,Motor=circuit.Motor!.Capture(),
+            loop.Pause();var final=loop.Capture();Save(Path.Combine(folder,"final.json"),new{Loop=final,Motor=circuit.Motor!.Capture(),
                 Sensory=connection.Capture(),Sources=sources.Select(s=>s.Cell.Capture()).ToArray(),keepalive.InspectionCount});
             Require(final.Failure is null&&final.Pending is null&&closed==intervals&&endpoints==intervals+2&&
                 sources.All(s=>s.Source.Capture().CompletedSteps==(long)intervals*condition.SensorySteps&&
                     s.Source.Capture().AcknowledgedSteps==s.Source.Capture().CompletedSteps),"Original source/body intervals are incomplete.");
             body.Stop();Require(process.WaitForExit(30000)&&process.ExitCode==0,"Native player did not stop cleanly.");
-            Write(Path.Combine(folder,"result.json"),new{Version,Completed=true,Condition=condition,PhysicalIntervals=closed,Endpoints=endpoints,
+            Save(Path.Combine(folder,"result.json"),new{Version,Completed=true,Condition=condition,PhysicalIntervals=closed,Endpoints=endpoints,
                 Publications=publications,SensorySteps=(long)intervals*condition.SensorySteps*2,keepalive.InspectionCount,
                 OriginalNeuronalEventsSuppliedByFixture=false,TendonForcesSuppliedByFixture=false,ActualUnityExecuted=true,
                 IndependentCoupledAccuracyQualified=false,PhysiologicalControlQualified=false,StandingQualified=false});
             ArticulatedHeadFrame Record()
             {
                 nativeRows.WriteLine(JsonSerializer.Serialize(body.Last,NativeArticulatedBody.Json));var sample=head.ReadAcknowledgedEndpoint();
-                headRows.WriteLine(Serialize(sample));Require(sample.PhysicsStep==endpoints&&sample.Samples.Count==3,"Native head endpoint ownership differs.");endpoints++;return sample;
+                headRows.WriteLine(SavedJson(sample));Require(sample.PhysicsStep==endpoints&&sample.Samples.Count==3,"Native head endpoint ownership differs.");endpoints++;return sample;
             }
         }
         catch(Exception error)
         {
-            Write(Path.Combine(folder,"failure.json"),new{Error=error.ToString(),LastAcknowledgedJson=body is null?null:JsonSerializer.Serialize(body.Last,NativeArticulatedBody.Json),
-                LastHead=head?.Last,Loop=loop?.Capture(),Sensory=connection?.Capture(),Motor=circuit?.Motor?.Capture(),
-                Sources=sources.Select(s=>s.Cell.Capture()).ToArray(),KeepaliveFailure=keepalive?.Failure,publications,endpoints,closed,CommandResent=false});throw;
+            // Flush the original error before evaluating a possibly incomplete
+            // owner capture. A secondary evidence error must not hide its cause.
+            Write(Path.Combine(folder,"failure-error.json"),new{Error=error.ToString(),publications,endpoints,closed,CommandResent=false});
+            try
+            {
+                Save(Path.Combine(folder,"failure.json"),new{Error=error.ToString(),LastAcknowledgedJson=body is null?null:JsonSerializer.Serialize(body.Last,NativeArticulatedBody.Json),
+                    LastHead=head?.Last,Loop=loop?.Capture(),Sensory=connection?.Capture(),Motor=circuit?.Motor?.Capture(),
+                    Sources=sources.Select(s=>s.Cell.Capture()).ToArray(),KeepaliveFailure=keepalive?.Failure,publications,endpoints,closed,CommandResent=false});
+            }
+            catch(Exception captureError)
+            {
+                Write(Path.Combine(folder,"failure-capture-error.json"),new{OriginalError=error.ToString(),CaptureError=captureError.ToString()});
+                Console.Error.WriteLine("Additional evidence capture failed: "+captureError);
+            }
+            throw;
         }
         finally
         {
@@ -178,7 +193,7 @@ internal static class NativeActiveFeedbackStudy
         Stream stream=new FileStream(path,FileMode.CreateNew,FileAccess.Write,FileShare.Read);
         if(gzip)stream=new GZipStream(stream,CompressionLevel.Fastest);return new(stream,new UTF8Encoding(false,true)){AutoFlush=true};
     }
-    private static void Write(string path,object value)
-    {using var file=new FileStream(path,FileMode.CreateNew,FileAccess.Write,FileShare.Read);JsonSerializer.Serialize(file,value,Json);}
+    private static void Write(string path,object value,JsonSerializerOptions? options=null)
+    {using var file=new FileStream(path,FileMode.CreateNew,FileAccess.Write,FileShare.Read);JsonSerializer.Serialize(file,value,options??Json);}
     private static void Require(bool value,string message){if(!value)throw new InvalidOperationException(message);}
 }

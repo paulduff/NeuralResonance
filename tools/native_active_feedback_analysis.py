@@ -12,6 +12,7 @@ def module(name,path):
     spec=importlib.util.spec_from_file_location(name,path);m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m);return m
 n=module('active_feedback_native_arithmetic',ROOT/'tools/named_muscle_native_analysis.py')
 identity=module('active_feedback_geometry',ROOT/'tools/native_geometry_identity.py')
+archive=module('active_feedback_archive',ROOT/'tools/native_evidence_text_archive.py')
 read=n.read
 def rows(path):
     with (gzip.open(path,'rt',encoding='utf-8-sig') if path.suffix=='.gz' else path.open(encoding='utf-8-sig')) as stream:
@@ -25,18 +26,19 @@ def fold(value):
     return value
 
 def case(package,condition,paths,limits):
-    folder=package/'native'/condition['name'];initial=read(folder/'initial.json');final=read(folder/'final.json');result=read(folder/'result.json')
+    folder=package/'native'/condition['name'];saved=archive.Reader(folder)
+    initial=saved.read(folder/'initial.json');final=saved.read(folder/'final.json');result=saved.read(folder/'result.json')
     assert result['completed'] and result['condition']==condition and result['physicalIntervals']==8
     assert initial['worldStartsPaused'] and initial['condition']==condition
     assert not any(result[k] for k in ('originalNeuronalEventsSuppliedByFixture','tendonForcesSuppliedByFixture','independentCoupledAccuracyQualified','physiologicalControlQualified','standingQualified'))
-    plan=checked(read(folder/'population-plan.json'));assert len(plan['Bindings'])==294
+    plan=checked(saved.read(folder/'population-plan.json'));assert len(plan['Bindings'])==294
     original_initial=json.loads(initial['loop']['retainedEvidenceJson'])
     assert not original_initial['MotorState']['Body']['Running']
     assert len(initial['sources'])==2 and all(s['cell']['completedSteps']==0 for s in initial['sources'])
     owners={b['Motor']['Instance']:b for b in plan['Bindings']};assert len(owners)==294
     observed={};packet_events={};published={};delivered={};steps=Counter();packet_steps=Counter();closed=[];sequence=0;active_input=None;previous_more=False;batch_count=0
     last_head={};packet_sequences=Counter();packet_receipts=0
-    for row in rows(folder/'feedback.jsonl.gz'):
+    for row in saved.rows(folder/'feedback.jsonl.gz'):
         sequence+=1;assert row['sequence']==sequence
         f=checked(row);assert f['Failure'] is None and f['CompletedIntervals']==len(closed)
         head=f['ObservedHead'];native=json.loads(f['NativeReplyJson']);physical=len(closed)+2
@@ -120,16 +122,18 @@ def case(package,condition,paths,limits):
     for key,event in published.items():assert fold(event)==fold(original[key])
     expected_due={key for key,event in published.items() if event['FiredAtNeuralMs']-1000+2.0625<=closed[-1]['After']['PhysicalTimeMs']}
     assert expected_due==delivered.keys()
-    wire=wire_case(package,folder,initial,closed,paths,limits)
+    archive_proof=saved.verify_all()
+    wire=wire_case(package,folder,initial,closed,paths,limits,saved)
+    wire['textArchive']=archive_proof
     return dict(name=condition['name'],feedbackFrames=sequence,sensorySteps=sum(steps.values()),observedSensoryEvents=len(observed),
         projectedPacketReceipts=packet_receipts,originalMotorEvents=len(published),motorBatches=batch_count,deliveredMotorEvents=len(delivered),
         maximumActiveForceNewtons=max(m['Forces']['ActiveFiberForceNewtons'] for s in closed for m in s['Muscles'].values()),**wire)
 
-def wire_case(package,folder,initial,closed,paths,limits):
+def wire_case(package,folder,initial,closed,paths,limits,saved):
     wire=folder/'tendon-bridge';config=read(folder/'input.json');text=(folder/'input.json').read_text(encoding='utf-8-sig')
     assert config==read(wire/'configuration.json') and config['protocol']=='named-avatar-tendon-wire-v1'
     assert config['mechanicsMode']=='no-joint-friction' and config['passivePreludeSteps']==1
-    ack=list(rows(folder/'acknowledged.jsonl'));heads=list(rows(folder/'heads.jsonl'));assert len(ack)==len(heads)==10
+    ack=list(rows(folder/'acknowledged.jsonl'));heads=list(saved.rows(folder/'heads.jsonl'));assert len(ack)==len(heads)==10
     previous=read(wire/'hello.json');assert previous==ack[0];dt=n.real(config['stepSeconds'])*1000;assert dt==4.999999888241291
     raw=previous['geometryJson'];geometry=json.loads(raw);assert n.sha(raw)==previous['bodyFingerprint']
     token='"version":"declared-named-avatar-tendon-paths-v1"';assert raw.count(token)==1

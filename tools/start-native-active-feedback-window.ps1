@@ -3,7 +3,7 @@ $ErrorActionPreference='Stop'
 . (Join-Path $PSScriptRoot '_start-dnne-project.ps1')
 $package=(Resolve-Path -LiteralPath $PackageDirectory).Path
 $configuration=Get-Content -LiteralPath (Join-Path $package 'configuration.json') -Raw | ConvertFrom-Json
-if(-not $configuration.NativeActiveFeedbackStudy -or -not $configuration.NoLiveMonitoring -or $configuration.ExpectedTestCases -ne 58){throw 'Unexpected combined feedback protocol.'}
+if(-not $configuration.NativeActiveFeedbackStudy -or -not $configuration.NoLiveMonitoring -or $configuration.ExpectedTestCases -ne 64){throw 'Unexpected combined feedback protocol.'}
 function Sha([string]$Path){(Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash}
 function Assert-Package {
  foreach($entry in $configuration.PackageFiles){if((Sha (Join-Path $package $entry.Path)) -ne $entry.Sha256){throw ('Frozen input changed: '+$entry.Path)}}
@@ -52,9 +52,9 @@ if(Test-Path -LiteralPath $statusPath){throw 'Refusing to overwrite an earlier r
 function Save-Status([string]$Name){$status['Stage']=$Name;$status | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath $statusPath -Encoding UTF8}
 try{
  Start-Transcript -Path (Join-Path $package 'powershell.log') | Out-Null;$transcribing=$true
- $Host.UI.RawUI.WindowTitle='DNNE actual active Unity feedback - 58 controls'
+ $Host.UI.RawUI.WindowTitle='DNNE actual active Unity feedback - 64 controls'
  Write-Host ('Results: '+$package) -ForegroundColor Cyan
- Write-Host '58 component controls, then two actual Unity feedback cases with 294 motor cells and 147 slow units per TA. No standing or physiological qualification.'
+ Write-Host '64 component controls, then two actual Unity feedback cases with 294 motor cells and 147 slow units per TA. No standing or physiological qualification.'
  Write-Host 'All original sensory packets must complete before the next body step. This window stays open after its final backup.'
  Save-Status 'preflight';Assert-Package;Stage 'preflight'
  Invoke-Logged $configuration.DotnetExecutable @('--info') 'dotnet-info.log'
@@ -80,11 +80,12 @@ try{
  $env:NRE_DESCENDING_ARBOR_EVIDENCE_DIR=Join-Path $package 'arbor-evidence'
  $env:NRE_NATIVE_FEEDBACK_SETUP_EVIDENCE_DIR=Join-Path $package 'setup-evidence'
  $env:NRE_NATIVE_KEEPALIVE_EVIDENCE_DIR=Join-Path $package 'keepalive-evidence'
+ $env:NRE_NATIVE_TEXT_ARCHIVE_EVIDENCE_DIR=Join-Path $package 'text-archive-evidence'
  $testOutput=Join-Path $package 'test-results';[IO.Directory]::CreateDirectory($testOutput) | Out-Null
  $status.TestExecutionAttempted=$true;Save-Status 'focused-tests'
  Invoke-Logged $configuration.DotnetExecutable @('vstest',$assembly,('/TestCaseFilter:'+$configuration.TestFilter),('/ResultsDirectory:'+$testOutput),'/Logger:trx;LogFileName=focused.trx') 'focused-tests.log'
  Save-Status 'saved-accounting';Stage 'check-tests'
- $status.ComponentChecksPassed=$true;$status['PassedTests']=58
+ $status.ComponentChecksPassed=$true;$status['PassedTests']=64
  $player=Join-Path $package $configuration.PlayerRelativePath
  $mode=if($configuration.VisibleNativePlayer){'visible'}else{'headless'}
  Write-Host 'Starting the actual paused Unity body and original active neuronal/muscle owners. Each physical step waits for its sensory and motor interval.' -ForegroundColor Cyan

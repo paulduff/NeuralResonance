@@ -24,7 +24,7 @@ public sealed class ReticulospinalMotorBranchTests
         new("isolated-recurrent-motor-"+i,"motor-"+i,StableNeuralIdentity.Create("recurrent-motor-axon",i),StableNeuralIdentity.Create("recurrent-motor-nmj",i)),
         MotoneuronReferenceParameters.CatLowThreshold,Enumerable.Range(0,256).Where(n=>n%2==i).Select(n=>
             new ReticulospinalMotorContact(n,"dendrite-"+n,1,MotorReceptorKind.AmpaReference,50,.125)).ToArray())).ToArray();
-    private static ReticulospinalMotorBranch Branch()=>new(Session,Pool,Cells());
+    internal static ReticulospinalMotorBranch Branch()=>new(Session,Pool,Cells());
     private static SynapticConnection[] Catalog(StructureId structure)
     {
         var directory=new DirectoryInfo(AppContext.BaseDirectory);
@@ -41,7 +41,7 @@ public sealed class ReticulospinalMotorBranchTests
         Directory.CreateDirectory(root);using var file=new FileStream(Path.Combine(root,name+".json"),FileMode.CreateNew);
         JsonSerializer.Serialize(file,value,Options);
     }
-    private sealed class Fixture : IDisposable
+    internal sealed class Fixture : IDisposable
     {
         internal readonly ReticulospinalCircuit Circuit;
         internal readonly VestibularProjectionOutbox Input;

@@ -162,3 +162,38 @@ muscle population or substitute a firing-rate command. `NativeArticulatedBody`
 already supplies acknowledged full-body geometry and a passive initial
 attachment; its original head samples can feed the sensory owners later.
 The complete neuronal/sensory/native standing loop remains unfinished.
+
+## Completed finer result
+
+Paul reported 9daba5 complete. Both 8,678-file copies and 2,352 frozen Git
+files were verified; eleven saved analysis outputs reproduce exactly without
+new physics or neuronal execution. Thirteen managed, eighteen analytic and
+eight asset controls passed. The 21 native cases contain 1,568 physical steps,
+13,720 point forces and 5,488 constraint moments. All 5,488 spatial paths and
+1,372 power checks pass, and the earlier N=4 capture replays exactly.
+
+N=8 passes all original instantaneous ideal-hinge checks. N=16 has one failure:
+the right-driven case, step 59, left-analytic-knee rate error is
+2.063054889082927e-6 m/s against the unchanged 2e-6 limit. The maximum powers
+are 8.464258969209659e-5 W (N=8) and 5.706995079535204e-5 W (N=16), both below
+the unchanged 1e-4 W bound. N=4 retains 330 failures. Force accounting passes
+at every resolution.
+
+At common times RMS ideal rate error decreases from 3.4755120303961508e-6 to
+8.107827217932095e-7 to 2.911621248362208e-7 m/s. The maximum does not decrease
+monotonically. Neighboring-resolution maximum position difference increases
+from 0.143635 mm to 0.246242 mm, both on the left foot in the right-driven
+case at interval 8. Maximum joint difference increases from 0.000754423 to
+0.002284482 radians. These observations do not establish trajectory convergence
+or justify selecting whichever resolution happens to pass. No automatic N=32
+run or relaxed limit is selected. Native hinge consistency and independent
+coupled accuracy remain unqualified; original c63ffb remains FAILED.
+
+Review: artifacts/routed-finer-20261204-9daba5-review (six files); corresponding
+D: backup is preserved separately. No experiment reports remain pending.
+The next independent work joins actual recurrent motor output to Avatar's
+existing axon, muscle and body owners, with explicit source and body receipts.
+This is a causal integration step, not a standing controller or physiological
+recruitment claim. The standing intention belongs in DNNE; Avatar executes
+motor output and returns sensation. Current prescribed-input fixtures do not
+provide an active standing intention or close that sensory feedback loop.

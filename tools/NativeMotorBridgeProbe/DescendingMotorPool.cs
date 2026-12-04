@@ -51,6 +51,11 @@ internal sealed class DescendingMotorPool
     private string? _failure,_lastReleased;
     private DescendingMotorFrame? _pending;
     internal string Fingerprint { get; }
+    // Read-only owner observations; no neuronal evolution or source release.
+    internal bool HasCompletedWork { get { Healthy(); return _pending is not null || _admissions.Count>0 || CanAdvance(); } }
+    internal IReadOnlyList<ReceptorMotorIdentity> OutputIdentities
+    { get { Owner(); return Array.AsReadOnly(_cells.Select(c=>c.Definition.Identity).ToArray()); } }
+
 
     internal DescendingMotorPool(Guid session,string instance,IReadOnlyList<DescendingMotorCell> cells,
         IReadOnlyList<VestibularProjectionInput> inputs)

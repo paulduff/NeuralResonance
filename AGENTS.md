@@ -1,3 +1,17 @@
+FINER HINGE REVIEWED — 4 December:
+Paul reported 9daba5 complete. Both 8,678-file copies and frozen Git identities
+verified; eleven saved analyses reproduce exactly. All force/spatial accounting
+passes; N=4 replays exactly. N=8 passes original instantaneous hinge bounds,
+but N=16 has one rate failure (2.063055e-6 versus 2e-6 m/s); whole-body
+trajectory differences are not monotonically decreasing. Do not promote N=8
+as converged or automatically shrink again. Original c63ffb remains FAILED.
+Six-file review preserved separately. ZERO experiment reports pending.
+Next: actual recurrent motor emissions into Avatar axon/muscle/body owners,
+initially a reduced component fixture, with original neuronal/muscle equations.
+Standing intention belongs in DNNE; these tests have no active standing goal.
+Goal active/incomplete. No live monitoring. See
+docs/DNNE_Routed_Hinge_Refinement_2026-12-04.md. This supersedes pending below.
+
 FINER NATIVE HINGE WINDOW LAUNCHED — 4 December, frozen at pushed `780e6c8`:
 `D:/DNNE-build-work/routed-finer-20261204-9daba5`, visible independent task
 `DNNE-Routed-Refinement-8765305da5d0`. Working/frozen data-only preflights pass;

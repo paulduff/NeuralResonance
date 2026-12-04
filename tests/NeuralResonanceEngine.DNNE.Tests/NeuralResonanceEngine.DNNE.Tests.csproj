@@ -31,6 +31,7 @@
     <Compile Include="..\..\tools\NativeMotorBridgeProbe\RecipientNucleusProjection.cs" Link="RecipientNucleusProjection.cs" />
     <Compile Include="..\..\tools\NativeMotorBridgeProbe\ReticulospinalCircuit.cs" Link="ReticulospinalCircuit.cs" />
     <Compile Include="..\..\tools\NativeMotorBridgeProbe\ReticulospinalMotorBranch.cs" Link="ReticulospinalMotorBranch.cs" />
+    <Compile Include="..\..\tools\NativeMotorBridgeProbe\RecurrentMotorBodyConnection.cs" Link="RecurrentMotorBodyConnection.cs" />
     <Compile Include="..\..\tools\NativeMotorBridgeProbe\DescendingMotorPool.cs" Link="DescendingMotorPool.cs" />
     <Compile Include="..\..\tools\NativeMotorBridgeProbe\PrescribedHeadTurn.cs" Link="PrescribedHeadTurn.cs" />
     <Compile Include="..\..\tools\MotoneuronReferenceProbe\ClockAudit.cs" Link="MotorClockAudit.cs" />

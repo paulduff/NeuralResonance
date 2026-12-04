@@ -1,0 +1,72 @@
+# Measured head input to the existing otolith and sensory cell
+
+The current detailed Unity feedback experiment supplies two canal sources. It
+does not connect the existing gravity/linear-acceleration mechanism to its
+sensory cells. This optional component closes that source-side gap; it is not
+selected by the native feedback loop or by the editor yet.
+
+## Implementation and retained assumptions
+
+`AvatarOtolithAfferentInput` composes the existing skull measurements,
+`AvatarVestibularBundleInput` reduced otolith mechanics, actual joint hair-cell,
+cleft, calyx and axon dynamics, and the original event observer/packet source.
+World gravity minus acceleration is resolved in the measured skull frame.
+Both original head endpoints and the supplied complete initial neuronal state
+are retained. No neuron is evaluated during attachment, no initial equilibrium
+is fitted, and no spike rate or corrective muscle command is fabricated.
+
+The original reduced otolith has an 80 ms relaxation. Its previous physical
+input is held over each interval; the previous projected displacement is then
+held over the contained sensory steps. This declared approximation and delay
+need a later continuous-input accuracy comparison. The historically named
+`AvatarCanalAfferentClock` supplies checked integer clock subdivisions only.
+Every projection coefficient and offset must be explicitly supplied with its
+provenance; there is no newly chosen physiological default.
+
+The component owns skull and mechanical state, preserves original sensory
+time/event identities, applies packet backpressure and requires acknowledged
+source intervals before accepting another physical endpoint. Invalid inputs
+leave the accepted prefix alone. A failure after partial acceptance retains
+the actual skull, mechanical and neuronal state and faults that epoch.
+
+No existing biological equation, learning rule, body geometry, native player,
+live selection or old save changes. The only existing test edit exposes the
+unchanged `CanalAfferentInputTests.Model` fixture to the new tests.
+
+## Prospective validation
+
+Twenty new cases cover original-state preservation, signed tilt, translation,
+invalid attachments, input availability, held-input delay, packet retry and
+partition invariance, thread ownership, external advancement, and failures
+after accepted mechanical/neuronal work. One case drives the existing active
+sensory equations both through the connection and directly with the same
+displacement, requiring identical complete state and a differing MET charge
+from the zero-displacement control. This establishes wiring equivalence only.
+
+The membrane fixtures and projection gains are declared diagnostic values,
+not fitted anatomy or demonstrated afferent physiology. The packet-event
+controls use the existing passive membrane fixture. The active cell check
+does not require or claim physiological firing.
+
+The study also retains 118 existing skull, mechanics, bundle, canal-source,
+event-observer and ingress cases: 138 exact cases in all. The runner checks
+the full method multiplicity in the saved TRX, preserves source/binary/runtime
+identities and verifies a D: backup. All tests run in an independent visible
+PowerShell window, without live monitoring. No Unity or live brain is launched.
+
+The authoring build passed with zero warnings/errors. Python and PowerShell
+syntax and static case inventory are reviewed separately from execution.
+At this checkpoint the new study is not launched and no new test has run.
+
+## Outstanding integration
+
+After the component outcome is reviewed, independently compare the measured
+input and held mechanical/cellular trajectories, then connect the observed
+otolith source to actual receiving neurons while retaining canal ownership.
+Current canal convergence is typed to its canal source; this component alone
+does not modify that connection. Anatomical projection calibration, native
+gravity feedback, appropriate recruitment and Avatar standing remain open.
+
+Saved Unity reanalysis `native-feedback-reanalysis-20261204-91eb8e` is the
+only completion report pending at this preparation checkpoint. It has not
+been monitored. Original `native-active-feedback-20261204-260ae9` stays FAILED.

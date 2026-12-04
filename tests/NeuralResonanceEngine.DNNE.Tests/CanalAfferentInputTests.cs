@@ -18,7 +18,7 @@ public sealed class CanalAfferentInputTests
     // Reuse the already declared passive control/active membrane fixture, but
     // explicitly attach its full initial state at the mechanical availability
     // epoch. No settling/evaluation is performed by this construction helper.
-    private static AvatarVestibularAfferentDynamics Model(AvatarCanalAfferentClock clock,bool passive=true,double capacitance=.01,
+    internal static AvatarVestibularAfferentDynamics Model(AvatarCanalAfferentClock clock,bool passive=true,double capacitance=.01,
         Guid? cell=null,double? epoch=null,double? step=null)
     {
         var template=AfferentEventObserverTests.Model(clock.SourceStepMs,passive,capacitance:capacitance,session:clock.PhysicalClock.SessionId);

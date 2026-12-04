@@ -1,3 +1,18 @@
+OTOLITH/SENSORY COMPONENT PREPARED, NOT LAUNCHED — 4 December:
+Optional AvatarOtolithAfferentInput now composes original skull g-minus-a,
+reduced otolith, actual sensory cell and original observer/packet owners.
+No live/native selection, physiology/default gain, or biological equation
+change. Existing diagnostic fixtures and explicit gains remain uncalibrated.
+Author test-project build passed (0 warnings/errors), static inventory 138:
+20 new ownership/input/failure controls plus 118 existing regression cases.
+Tests NOT executed. Freeze/backup/launch the visible component window next.
+Exactly ONE report pending: saved feedback reanalysis 91eb8e, unmonitored.
+260ae9 remains FAILED. db1842 mechanical review is complete. Full biological
+brain/body control, calibration, continuous-input accuracy and standing remain
+unqualified. Goal active/incomplete. See
+docs/DNNE_Otolith_Afferent_Connection_2026-12-04.md.
+This supersedes the prior uninstalled/uncompiled otolith draft wording below.
+
 SAVED ACTIVE-FEEDBACK REANALYSIS LAUNCHED — 4 December:
 Exactly ONE report pending: native-feedback-reanalysis-20261204-91eb8e.
 Visible task DNNE-Feedback-Reanalysis-0534710b0496, pushed candidate a2624c4.

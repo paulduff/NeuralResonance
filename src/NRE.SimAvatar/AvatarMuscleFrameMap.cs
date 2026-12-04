@@ -53,6 +53,20 @@ internal sealed class MuscleAnatomicalFrame
         return new(bodyId, proximalMeters, anterior, superior, right);
     }
 
+    // Both labelled hip centres belong to ONE pelvis material frame. Project
+    // the superior hint off the transverse line; retain measured asymmetry.
+    public static MuscleAnatomicalFrame FromLeftRight(string bodyId,
+        MusclePathVector leftMeters,MusclePathVector rightMeters,MusclePathVector superiorHint,int handedness)
+    {
+        if(!leftMeters.IsFinite||!rightMeters.IsFinite||!superiorHint.IsFinite||handedness is not (1 or -1))
+            throw new ArgumentException("Finite paired landmarks, a superior hint and explicit handedness required.");
+        var right=Unit(rightMeters-leftMeters);var hint=Unit(superiorHint);
+        var transverse=hint-right*MusclePathVector.Dot(hint,right);
+        if(transverse.Magnitude<=1e-8)throw new ArgumentException("Superior hint is parallel or ill-conditioned relative to the hip line.");
+        var superior=Unit(transverse);var anterior=Cross(superior,right)*handedness;
+        return new(bodyId,leftMeters*.5+rightMeters*.5,anterior,superior,right);
+    }
+
     internal static MusclePathVector Cross(MusclePathVector a, MusclePathVector b) =>
         new(a.Y*b.Z-a.Z*b.Y, a.Z*b.X-a.X*b.Z, a.X*b.Y-a.Y*b.X);
 

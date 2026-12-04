@@ -1,3 +1,22 @@
+FIXED HIP ATTACHMENTS PREPARED WHILE FEEDBACK REPORT IS PENDING — 4 December:
+260ae9 remains the ONLY pending completion report; it was not inspected.
+Optional hip mapping uses preserved Rajagopal fixed glmed1-3/glmin1-3/piri paths
+on both sides: 14 muscles, 30 original attachments, no wraps/conditional points.
+Original source/body input capture (10 files plus manifest) D:-backed at
+hip-anatomy-input-20261204. No mapping/model was executed during data capture.
+New FromLeftRight retains labelled hip-centre asymmetry and explicit handedness.
+Pelvis uses hip spacing; each femur uses its own hip/knee landmark ratio. Only
+attachment geometry is scaled; dynamics, forces, mass, fibre lengths and motor
+populations are NOT copied/scaled/imported. Original Avatar groups preserved.
+Candidate compiles, with 19 new and 25 retained frame controls (44 total), then
+80/110-digit comparisons of 30 hip plus 44 original lower-leg points. Bounds
+remain 1e-12 m coordinate / 1e-60 m reference agreement. Tests NOT launched yet.
+No Unity/live selection or neural/native owner changes; 260ae9 frozen inputs
+unchanged. Freeze/backup/launch isolated geometry window next; do not monitor.
+Standing still needs knee support, recruitment, sensory/brain qualification and
+whole-body integration. Goal active/incomplete. See docs/DNNE_Hip_Attachment_Mapping_2026-12-04.md.
+This supersedes the earlier 'hip mapping inspected only' wording below.
+
 LOSSLESS ACTUAL UNITY FEEDBACK RETRY LAUNCHED — 4 December, pushed c410609:
 `D:/DNNE-build-work/native-active-feedback-20261204-260ae9`, visible independent
 task `DNNE-Active-Feedback-97001e4ffc72`. Working/frozen data-only preflights

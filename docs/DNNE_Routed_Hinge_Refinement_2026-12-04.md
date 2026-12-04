@@ -85,3 +85,15 @@ authority or standing. Preserve c63ffb's FAILED status regardless.
 The recurrent brainstem/motor window `2dd271` remains pending and uninspected.
 All new test/model execution belongs to a visible independent PowerShell window;
 wait for Paul's final footer before reviewing results. Goal active/incomplete.
+
+## Launch checkpoint
+
+Frozen revision `ee8c0a0` was pushed. Working and frozen data-only preflights
+passed, and both initial 2,736-file copies plus their manifest were verified.
+The independent visible task `DNNE-Routed-Refinement-a55541d4d961` was started
+for `D:/DNNE-build-work/routed-refinement-20261204-f7e53f`.
+
+Exactly two reports are now pending: this `f7e53f` comparison and recurrent
+brainstem/motor `2dd271`. No postlaunch process, status, log or result has been
+inspected for either. Wait for Paul's final completion/failure footers before
+reviewing. The launch is not a test pass. Goal remains active and incomplete.

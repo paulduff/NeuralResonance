@@ -1,3 +1,15 @@
+NATIVE HINGE REFINEMENT LAUNCHED — 4 December, frozen at pushed `ee8c0a0`:
+`D:/DNNE-build-work/routed-refinement-20261204-f7e53f`, visible independent task
+`DNNE-Routed-Refinement-a55541d4d961`. Working/frozen data-only preflights pass;
+initial D: copies verified (2,736 files plus manifest). Exactly TWO reports
+pending: recurrent-motor `2dd271` and routed-refinement `f7e53f`. No postlaunch
+process/status/log/output inspected for either. Wait for Paul's final footers.
+The new window runs 11 managed, 18 analytic and 8 asset controls, then builds
+its own Unity player for 28 cases / 448 physical steps at matched force times.
+Original bounds and c63ffb FAILED status retained; f3f458 spatial review passed.
+See docs/DNNE_Routed_Hinge_Refinement_2026-12-04.md. Goal active/incomplete.
+This supersedes one-pending/unlaunched status below.
+
 NATIVE HINGE REFINEMENT PREPARED — 4 December:
 Completed f3f458 spatial diagnosis reviewed; original c63ffb remains FAILED.
 A 28-case native candidate preserves original force switch times/duration at

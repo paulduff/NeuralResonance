@@ -68,3 +68,18 @@ The test assembly compiles with zero warnings/errors. No tests/models ran
 inline. The 0a23db motor/body study remains pending and was not inspected.
 This independent timing study has not yet been frozen/launched. The goal
 remains active/incomplete; no physiology, native feedback or standing claim.
+
+## Frozen launch
+
+The test assembly compiled with zero warnings/errors; Python/PowerShell syntax
+and exact 68-case inventory passed. No tests/models ran inline. Revision
+c0d4a43 is pushed and frozen in
+`D:/DNNE-build-work/canal-boundary-20261204-3015e5`. Both data-only preflights
+passed. Initial D: source/backup inventories contain 2,367 files plus manifest
+and were verified before launching interactive task
+`DNNE-Canal-Boundary-7f7222d95394`.
+
+Two completion reports are pending: 0a23db and 3015e5. No postlaunch process,
+status, log or result was inspected for either. The source/runs are independent;
+the new timing check does not depend on pending motor/body outcomes. Wait for
+Paul's final footers. Goal active/incomplete.

@@ -1,3 +1,22 @@
+OBSERVED-HEAD TIMING WINDOW LAUNCHED — 4 December, frozen at pushed `c0d4a43`:
+`D:/DNNE-build-work/canal-boundary-20261204-3015e5`, independent visible task
+`DNNE-Canal-Boundary-7f7222d95394`. Working/frozen data-only preflights pass;
+initial D: copies verified (2,367 files plus manifest). Exactly TWO reports
+pending: recurrent-body 0a23db and canal-boundary 3015e5. No postlaunch process,
+status, log or result inspected for either. Wait for Paul's completion footers.
+An async question asks whether 0a23db has finished; no answer received yet.
+68 cases: six new observed-head timing controls and 62 existing regressions.
+Test assembly compiles with zero warnings/errors, inventory and syntax pass.
+The optional bound preserves original event times/delays and the old default.
+It is not yet selected by a full native feedback-loop driver. Original source
+equations/limits remain intact; physiology and standing remain unqualified.
+Next join: actual native head -> sensory sources -> shared nucleus -> recurrent
+RF/spinal circuit -> original motor cells -> axons -> muscles -> native body,
+all at the actual passive-attachment epoch, with every interval/receipt owned.
+Do not fabricate absent sensory firing or interpret a quiet loop as standing.
+Goal active/incomplete. See docs/DNNE_Observed_Head_Boundary_2026-12-04.md.
+This supersedes one-pending/unlaunched status below. No live monitoring.
+
 OBSERVED-HEAD TIMING CANDIDATE PREPARED — 4 December:
 Independent source review found the sensory nucleus's valid conduction
 lookahead can exceed the actual body endpoint required by the new motor/body

@@ -25,7 +25,7 @@ public sealed class ReticulospinalMotorBranchTests
         MotoneuronReferenceParameters.CatLowThreshold,Enumerable.Range(0,256).Where(n=>n%2==i).Select(n=>
             new ReticulospinalMotorContact(n,"dendrite-"+n,1,MotorReceptorKind.AmpaReference,50,.125)).ToArray())).ToArray();
     internal static ReticulospinalMotorBranch Branch()=>new(Session,Pool,Cells());
-    private static SynapticConnection[] Catalog(StructureId structure)
+    internal static SynapticConnection[] Catalog(StructureId structure)
     {
         var directory=new DirectoryInfo(AppContext.BaseDirectory);
         while(directory is not null&&!File.Exists(Path.Combine(directory.FullName,"connectivity","dnne-connectivity.json")))directory=directory.Parent;

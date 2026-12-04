@@ -1,3 +1,25 @@
+COMBINED FEEDBACK OWNER PREPARED; BOTH PREREQUISITES REVIEWED — 4 December:
+Paul reported 3015e5 and 0a23db complete. Both full source/backup inventories,
+Git archives, built binaries and runtime identities verified; all three saved
+analyses reproduce exactly. Boundary: 68 controls, original neuronal prefix and
+two 0.25 ms delayed events preserved. Motor/body: 285 controls, original events
+reach muscle, exact retries. Quiet and driven each emit two spikes; driven-minus-
+quiet final angles are only 2.58e-12 / 2.28e-12 rad. This is not useful control.
+Separate three/four-file reviews retained and D:-backed. ZERO reports pending.
+New NativeCanalMotorLoop joins actual body/head, sensory/nucleus, recurrent
+brainstem, detailed motor cells and axons/muscles. All original peripheral
+packets must complete before another body interval. Starts paused; repeated
+delivery is idempotent; uncertain native reply faults without resend/reset.
+Author test build passes with zero warnings/errors. Prospective visible runner
+has 408 cases (10 new, 398 regressions), with an explicit protocol peer and
+passive analytic sensory controls; no native Unity physics or standing claim.
+No new package/window launched yet. Freeze clean pushed source and verified
+prerequisite reviews, then run only in an independent visible PowerShell window.
+Avatar change is solely read-only packet capacity; neuronal equations, original
+test methods, Unity and live host remain unchanged. Goal active/incomplete.
+See docs/DNNE_Native_Feedback_Ownership_2026-12-04.md. This supersedes the two-
+pending and unjoined status below. No live monitoring.
+
 OBSERVED-HEAD TIMING WINDOW LAUNCHED — 4 December, frozen at pushed `c0d4a43`:
 `D:/DNNE-build-work/canal-boundary-20261204-3015e5`, independent visible task
 `DNNE-Canal-Boundary-7f7222d95394`. Working/frozen data-only preflights pass;

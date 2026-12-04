@@ -7,7 +7,7 @@ using NRE.SimAvatar;
 
 internal sealed record RecurrentMotorBodyReceipt(MotorAxonBatch Original,MotorAxonAcknowledgement Actual);
 internal sealed record RecurrentMotorBodyFrame(long Sequence,string CanonicalJson,string Sha256,
-    CausalMotorAdvance Outcome,CausalMotorStep? ClosedStep,bool MoreKnownWork);
+    CausalMotorAdvance Outcome,CausalMotorStep? ClosedStep,bool MoreKnownWork,bool CloseBodyIntervalRequested);
 internal sealed record RecurrentMotorBodyStatus(CausalMotorPlantState Body,CausalMotorPendingStep? PhysicalStep,
     RecurrentMotorBodyFrame? Pending,string? Failure,string RetainedEvidenceJson);
 
@@ -15,7 +15,7 @@ internal sealed record RecurrentMotorBodyStatus(CausalMotorPlantState Body,Causa
 // source interval. Actual body observations must still drive the upstream owner.
 internal sealed class RecurrentMotorBodyConnection
 {
-    internal const string Version="owned-recurrent-motor-body-connection-v1";
+    internal const string Version="owned-recurrent-motor-body-connection-v2";
     private const int MaximumFramesPerPublication=128;
     private static readonly JsonSerializerOptions Json=new(){NumberHandling=JsonNumberHandling.AllowNamedFloatingPointLiterals};
     private readonly ReticulospinalCircuit _circuit;
@@ -49,7 +49,8 @@ internal sealed class RecurrentMotorBodyConnection
         _motorClock=new(clock.SessionId,attachment?.NeuralEpochMs??clock.NeuralEpochMs,
             attachment?.Frame.PhysicalTimeMs??clock.PhysicalEpochMs);
         var prior=circuit.Capture();
-        if(prior.Pending is not null||prior.Failure is not null||_motor.HasCompletedWork||
+        using var priorEvidence=JsonDocument.Parse(prior.RetainedEvidenceJson);
+        if(priorEvidence.RootElement.GetProperty("Input").ValueKind!=JsonValueKind.Null||prior.Pending is not null||prior.Failure is not null||_motor.HasCompletedWork||
             prior.Reticular.CompletedThroughMs!=_motorClock.NeuralEpochMs||prior.Spinal.CompletedThroughMs!=_motorClock.NeuralEpochMs||
             !anatomy.Contacts.Select(c=>c.SourceInstanceKey).ToHashSet(StringComparer.Ordinal)
                 .SetEquals(_motor.OutputIdentities.Select(c=>c.Instance)))
@@ -90,9 +91,14 @@ internal sealed class RecurrentMotorBodyConnection
         }
         catch(Exception error){Fault(error);throw;}
     }
-    internal RecurrentMotorBodyFrame PublishCompleted()
+    internal RecurrentMotorBodyFrame PublishCompleted(bool closeBodyInterval=true)
     {
-        Healthy();if(_pending is not null)return _pending;
+        Healthy();if(_pending is not null)
+        {
+            if(_pending.CloseBodyIntervalRequested!=closeBodyInterval)
+                throw new InvalidOperationException("Acknowledge the retained publication before changing its body-closure request.");
+            return _pending;
+        }
         if(_input is null||!_plant.State.Running||_plant.PendingStep is null)
             throw new InvalidOperationException("Require owned upstream evidence and one real pending physical interval.");
         try
@@ -118,9 +124,9 @@ internal sealed class RecurrentMotorBodyConnection
                 _circuitMore=neuronal.MoreKnownWork;_circuit.Acknowledge(neuronal.Sha256);
             }
             bool more=_circuitMore||_motor.HasCompletedWork;
-            var closed=more?(CausalMotorAdvance.WaitingForNeuronalCompleteness,(CausalMotorStep?)null):_plant.TryCompleteMotorInterval();
-            string evidence=EvidenceJson(closed.Item1,closed.Item2,more);
-            return _pending=new(checked(++_sequence),evidence,Hash(evidence),closed.Item1,closed.Item2,more);
+            var closed=more||!closeBodyInterval?(CausalMotorAdvance.WaitingForNeuronalCompleteness,(CausalMotorStep?)null):_plant.TryCompleteMotorInterval();
+            string evidence=EvidenceJson(closed.Item1,closed.Item2,more,closeBodyInterval);
+            return _pending=new(checked(++_sequence),evidence,Hash(evidence),closed.Item1,closed.Item2,more,closeBodyInterval);
         }
         catch(Exception error){Fault(error);throw;}
     }
@@ -134,10 +140,10 @@ internal sealed class RecurrentMotorBodyConnection
     }
     internal RecurrentMotorBodyStatus Capture()
     {Owner();return new(_plant.State,_plant.PendingStep,_pending,_failure,EvidenceJson(null,null,null));}
-    private string EvidenceJson(CausalMotorAdvance? outcome,CausalMotorStep? closed,bool? more)=>Serialize(new{
+    private string EvidenceJson(CausalMotorAdvance? outcome,CausalMotorStep? closed,bool? more,bool? closeBodyInterval=null)=>Serialize(new{
         Version,Fingerprint,Input=_input,SourceReceipts=_sourceReceipts,NeuronalFrames=_neuronal,MotorFrames=_motorFrames,
         BodyReceipts=_bodyReceipts,Body=_plant.State,PhysicalStep=_plant.PendingStep,ClosedStep=closed,Outcome=outcome,
-        MoreKnownWork=more,MotorState=_motor.Capture(),CircuitState=_circuit.Capture(),Failure=_failure});
+        MoreKnownWork=more,CloseBodyIntervalRequested=closeBodyInterval,MotorState=_motor.Capture(),CircuitState=_circuit.Capture(),Failure=_failure});
     private void Fault(Exception error){_failure=error.ToString();_plant.Pause();}
     private void Owner(){if(Environment.CurrentManagedThreadId!=_owner)throw new InvalidOperationException("The original brain/body connection has one thread owner.");}
     private void Healthy(){Owner();if(_failure is not null)throw new InvalidOperationException("Preserve the failed brain/body prefix; no reset or replay.");}

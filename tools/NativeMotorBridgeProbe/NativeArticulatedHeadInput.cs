@@ -26,6 +26,8 @@ internal sealed class NativeArticulatedHeadInput
     private ArticulatedHeadFrame? _last;
     private readonly List<ArticulatedHeadSample> _partial = [];
     internal string Fingerprint { get; }
+    internal bool Owns(NativeArticulatedBody body,PhysicalSampleClock clock)
+    { Owner(); return ReferenceEquals(_body,body)&&_clock.Fingerprint==clock.Fingerprint; }
     internal string? Failure { get; private set; }
     internal string? AttemptedReplyJson { get; private set; }
     internal IReadOnlyList<ArticulatedHeadSample> PartialSamples => Array.AsReadOnly(_partial.ToArray());

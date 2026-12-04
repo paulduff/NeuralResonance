@@ -16,7 +16,7 @@ public sealed class RecurrentMotorBodyConnectionTests
     static string Json(object value)=>JsonSerializer.Serialize(value,Options);
     static DynamicMuscleGeometry Geometry=>DynamicMuscleGeometry.NagamoriTibialisAnterior;
     static PhysicalSampleClock Clock()=>new(ReticulospinalMotorBranchTests.Branch().Session,"recurrent-body","analytic-paths",0,.125,0,1000);
-    static CausalMuscleDefinition[] Definitions()=>ReticulospinalMotorBranchTests.Branch().Cells.Select((c,i)=>
+    internal static CausalMuscleDefinition[] Definitions()=>ReticulospinalMotorBranchTests.Branch().Cells.Select((c,i)=>
         new CausalMuscleDefinition("muscle-"+i,Geometry,[SlowMotorUnitDefinition.NagamoriSlowUnit1(
             MotorAxonContact.Create(c.Identity.Instance,c.Identity.Neuron,c.Identity.Projection,"unit-"+i,2.0625))],Geometry.OptimalFiberLengthMeters)).ToArray();
     static double RestLength()
@@ -25,7 +25,7 @@ public sealed class RecurrentMotorBodyConnectionTests
         double tendon=.964+.0047*Math.Log(Math.Exp(passive*Math.Cos(g.PennationRadians)/(27.8*.0047))-1);
         return g.OptimalFiberLengthMeters*Math.Cos(g.PennationRadians)+g.ReferenceTendonLengthMeters*tendon;
     }
-    sealed class Body(PhysicalSampleClock clock):IAvatarMotorMechanicalBody
+    internal sealed class Body(PhysicalSampleClock clock):IAvatarMotorMechanicalBody
     {
         public string Fingerprint=>"two-independent-held-torque-paths-v1";
         public long CompletedPhysicsStep{get;private set;}
@@ -48,7 +48,7 @@ public sealed class RecurrentMotorBodyConnectionTests
             if(LoseReceipt)throw new IOException("Actual physical interval completed; reply lost.");
         }
     }
-    sealed class Rig:IDisposable
+    internal sealed class Rig:IDisposable
     {
         internal readonly ReticulospinalMotorBranchTests.Fixture Source=new();
         internal readonly PhysicalSampleClock Clock=RecurrentMotorBodyConnectionTests.Clock();

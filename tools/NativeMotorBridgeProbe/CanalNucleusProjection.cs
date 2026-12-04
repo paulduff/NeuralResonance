@@ -15,6 +15,7 @@ internal sealed class CanalNucleusProjection
     private readonly int _owner=Environment.CurrentManagedThreadId;
     private CanalConvergenceFrame? _original;
     private string? _failure;
+    internal string Fingerprint => _outbox.Fingerprint;
     internal CanalNucleusProjection(CanalConvergenceConnection source,string instance,string hemisphere,double receiverStepMs,
         IReadOnlyList<SynapticConnection> routes,IReadOnlyList<ServiceInstance> recipients)
     {

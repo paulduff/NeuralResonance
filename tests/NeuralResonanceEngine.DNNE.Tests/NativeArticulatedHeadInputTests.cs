@@ -15,7 +15,7 @@ public sealed class NativeArticulatedHeadInputTests
     static string Json<T>(T value) => JsonSerializer.Serialize(value, NativeArticulatedBody.Json);
     static PhysicalSampleClock Clock(NativeArticulatedBody body) => new(Session, "full-body-peer", "avatar_unity_body", 0, body.PhysicsStepMs, 0, 1000);
     static object V(float x, float y, float z) => new { x, y, z };
-    static Peer Prepared()
+    internal static Peer Prepared()
     {
         var configuration = Config(); configuration.passivePreludeSteps = 1; var peer = new Peer(configuration);
         Install(peer.Current); peer.Corrupt = Install; return peer;

@@ -40,6 +40,7 @@ public sealed class AvatarCanalAfferentInput
     private long _step,_acknowledged;
     private int _unacknowledgedEvents;
     public string Fingerprint { get; }
+    public int MaximumPacketSteps => _maximumPacketSteps;
     public AvatarCanalAfferentClock Clock { get; }
     public AvatarCanalForcingPolicy ForcingPolicy { get; }
     public ObservedAfferentSource Source=>_packets.Source;

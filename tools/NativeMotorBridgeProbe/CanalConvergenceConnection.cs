@@ -49,6 +49,12 @@ internal sealed class CanalConvergenceConnection : IDisposable
     private bool _disposed;
     private CanalConvergenceFrame? _pending;
     internal string Fingerprint { get; }
+    internal string Instance { get; }
+    internal PhysicalSampleClock PhysicalClock => _physical;
+    internal double ReceiverStepMs => _receiverStepMs;
+    internal CanalReceiverTimePolicy TimePolicy => _timePolicy;
+    internal IReadOnlyList<AvatarCanalAfferentInput> OwnedSources
+    { get { RequireOwner(); return Array.AsReadOnly(_fibres.Select(f=>f.Source).ToArray()); } }
 
     internal CanalConvergenceConnection(IEnumerable<CanalConvergenceFibre> fibres,string instance,string stateDirectory,
         double receiverStepMs,NeuralSubstrateSupply supply,int queueCapacity=4096,
@@ -81,7 +87,7 @@ internal sealed class CanalConvergenceConnection : IDisposable
         _byCell=_fibres.ToDictionary(f=>f.Source.Source.CellId);
         ValidateHeads(_fibres.Select(f=>f.Observation).ToArray(),_fibres[0].Source.Clock.FirstAngularStep);
         _attemptHeads=HeadJson(_fibres.Select(f=>f.Observation).ToArray());_lastHeadDigest=Hash(_attemptHeads);
-        _receiverStepMs=receiverStepMs;_supply=supply;_timePolicy=timePolicy;
+        _receiverStepMs=receiverStepMs;_supply=supply;_timePolicy=timePolicy;Instance=instance;
         lock(ConstructionGate)
         {
             string? directory=Environment.GetEnvironmentVariable("NRE_SYNAPSE_STATE_DIR"),priorInstance=Environment.GetEnvironmentVariable("SERVICE_INSTANCE");

@@ -11,7 +11,7 @@ namespace Nre.UnityWorld
     // the geometry is not a calibrated human quadriceps or a standing policy.
     internal static class RoutedMuscleNativeQualification
     {
-        const float Dt=.005f;
+        // Physical timing is owned by the declared diagnostic schedule.
         const double Offset=1.9;
         static readonly string[] Cases={"quiet","left","right","both","both-cut","invalid-last","both-replay"};
         [Serializable] sealed class Report
@@ -19,6 +19,9 @@ namespace Nre.UnityWorld
             public string version="native-routed-muscle-qualification-v1",unity,condition,error,mechanicsJson;
             public bool completed,isolated,paused,connected,neuronalSourceExecuted=false,anatomicalCalibrationQualified=false,avatarStandingQualified=false;
             public int steps,endpoints,lateRejections,replayRejections;
+            public int subdivisions,passiveSteps,loadedSteps;
+            public bool recordedPostStepKinematics;
+            public string originalIntervalSecondsBits,totalElapsedSecondsBits;
             public string stepSecondsBits;
             public FixtureDeclaration[] fixtures;
             public InitialPosture posture;
@@ -73,6 +76,10 @@ namespace Nre.UnityWorld
             public string beforeState,afterState,loadJson,forceTraceJson;
             public Path[] paths;
             public Path[] rejectedPaths;
+            public Path[] afterPaths;
+            public int pulseInterval;
+            public string declaredStartSecondsBits,declaredEndSecondsBits;
+            public bool postStepObservationUnchanged;
             public bool lateRejectedWithoutMutation,replayRejectedWithoutMutation;
         }
         static string B(double v)=>MuscleHingeWire.Encode(v);
@@ -163,26 +170,34 @@ namespace Nre.UnityWorld
         internal static IEnumerator Run(WorldController world)
         {
             yield return null;
-            var report=new Report{unity=Application.unityVersion,condition=WorldController.Argument("--native-routed-case"),stepSecondsBits=B(Dt)};
+            var report=new Report{unity=Application.unityVersion,condition=WorldController.Argument("--native-routed-case")};
             try
             {
                 Require(Cases.Contains(report.condition)&&world.IsolatedQualification&&!world.Running&&!world.Connected&&world.physicsSteps==0,"Fresh paused isolated routed case required.");
+                var schedule=new RoutedMuscleStepSchedule(WorldController.Argument("--native-routed-substeps"));
+                float dt=schedule.StepSeconds;report.stepSecondsBits=B(dt);
+                if(schedule.RecordsKinematics)report.version="native-routed-muscle-refinement-v2";
+                report.subdivisions=schedule.Substeps;report.passiveSteps=schedule.PassiveSteps;report.loadedSteps=schedule.LoadedSteps;
+                report.recordedPostStepKinematics=schedule.RecordsKinematics;
+                report.originalIntervalSecondsBits=B(RoutedMuscleStepSchedule.OriginalStepSeconds);
                 report.posture=PreparePosture(world,WorldController.Argument("--native-routed-pose")??"original");
-                var mechanics=TendonMechanicsDiagnostic.Prepare(world,"no-joint-friction");var owner=new object();world.ClaimMusclePathOwnership(owner,Dt);mechanics.Bound();
+                var mechanics=TendonMechanicsDiagnostic.Prepare(world,"no-joint-friction");var owner=new object();world.ClaimMusclePathOwnership(owner,dt);mechanics.Bound();
                 report.isolated=world.IsolatedQualification;report.paused=!world.Running;report.connected=world.Connected;report.mechanicsJson=mechanics.Json();
                 Write(world.outputDirectory,"endpoint-00.json",Capture(world));report.endpoints++;
-                world.StepForMusclePaths(owner,()=>{});Write(world.outputDirectory,"endpoint-01.json",Capture(world));report.endpoints++;
+                for(int passive=0;passive<schedule.PassiveSteps;passive++)
+                {world.StepForMusclePaths(owner,()=>{});Write(world.outputDirectory,"endpoint-"+(passive+1).ToString("D2")+".json",Capture(world));report.endpoints++;}
                 var fixtures=new[]{new KneeFixture(world.Avatar,"left"),new KneeFixture(world.Avatar,"right")};report.fixtures=fixtures.Select(f=>f.Declaration).ToArray();
-                for(int i=0;i<7;i++)
+                for(int i=0;i<schedule.LoadedSteps;i++)
                 {
                     mechanics.CheckUnchanged();long before=world.physicsSteps;string state=NativeRoutedMuscleBatch.CaptureState(world);
                     var loads=new Dictionary<string,RoutedMuscleLoads>(StringComparer.Ordinal);var paths=new List<Path>();
                     foreach(var fixture in fixtures)
                     {
                         bool selected=report.condition=="both"||report.condition=="both-replay"||report.condition==(fixture.Id.StartsWith("left",StringComparison.Ordinal)?"left":"right");
-                        double tension=selected&&i%2==0?40:0;Path path;loads.Add(fixture.Id,fixture.Measure(tension,out path));paths.Add(path);
+                        double tension=selected&&schedule.PulseInterval(i)%2==0?40:0;Path path;loads.Add(fixture.Id,fixture.Measure(tension,out path));paths.Add(path);
                     }
-                    var row=new Step{index=i,beforeStep=before,beforeState=state,paths=paths.ToArray()};
+                    var row=new Step{index=i,beforeStep=before,beforeState=state,paths=paths.ToArray(),pulseInterval=schedule.PulseInterval(i),
+                        declaredStartSecondsBits=B(schedule.ElapsedSeconds(before)),declaredEndSecondsBits=B(schedule.ElapsedSeconds(before+1))};
                     if(report.condition=="invalid-last")
                     {
                         // Use nonzero earlier loads: otherwise an eager partial
@@ -198,7 +213,7 @@ namespace Nre.UnityWorld
                     }
                     var batch=new NativeRoutedMuscleBatch(world,before,state,loads);row.loadJson=batch.Json;
                     Write(world.outputDirectory,"prepared-"+i.ToString("D2")+".json",row);
-                    var trace=new NativeTendonForceTrace(world.Avatar,Dt,before);
+                    var trace=new NativeTendonForceTrace(world.Avatar,dt,before);
                     world.StepForMusclePaths(owner,()=>{
                         trace.Record("before-applications",0);batch.Apply(trace.Record);trace.Record("after-all-applications",batch.ApplicationCount);
                         if(report.condition=="both-replay")
@@ -210,9 +225,19 @@ namespace Nre.UnityWorld
                     });
                     trace.Record("after-physics",batch.ApplicationCount);row.forceTraceJson=trace.Json();row.afterStep=world.physicsSteps;row.afterState=NativeRoutedMuscleBatch.CaptureState(world);
                     Require(row.afterStep==before+1,"Routed load batch did not own one physical interval.");
-                    Write(world.outputDirectory,"step-"+i.ToString("D2")+".json",row);Write(world.outputDirectory,"endpoint-"+(i+2).ToString("D2")+".json",Capture(world));report.endpoints++;
+                    if(schedule.RecordsKinematics)
+                    {
+                        var after=new List<Path>();
+                        foreach(var fixture in fixtures)
+                        {Path measured;fixture.Measure(0,out measured);after.Add(measured);}
+                        row.afterPaths=after.ToArray();row.postStepObservationUnchanged=NativeRoutedMuscleBatch.CaptureState(world)==row.afterState;
+                        Require(row.postStepObservationUnchanged,"Post-step observation changed native physical state or queued forces.");
+                    }
+                    Write(world.outputDirectory,"step-"+i.ToString("D2")+".json",row);Write(world.outputDirectory,"endpoint-"+(before+1).ToString("D2")+".json",Capture(world));report.endpoints++;
                 }
-                mechanics.CheckUnchanged();report.steps=(int)world.physicsSteps;Require(report.steps==8&&report.endpoints==9,"Incomplete native routed capture.");report.completed=true;
+                mechanics.CheckUnchanged();report.steps=(int)world.physicsSteps;
+                Require(report.steps==schedule.TotalSteps&&report.endpoints==schedule.TotalSteps+1,"Incomplete native routed capture.");
+                report.totalElapsedSecondsBits=B(schedule.ElapsedSeconds(report.steps));report.completed=true;
             }
             catch(Exception e){report.error=e.ToString();Debug.LogException(e);world.PauseTrial("Paused · routed native qualification failed");}
             Write(world.outputDirectory,"routed-native-result.json",report);Application.Quit(report.completed?0:1);

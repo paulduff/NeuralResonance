@@ -1,3 +1,14 @@
+NATIVE HINGE REFINEMENT PREPARED — 4 December:
+Completed f3f458 spatial diagnosis reviewed; original c63ffb remains FAILED.
+A 28-case native candidate preserves original force switch times/duration at
+1, 2 and 4 substeps, adds read-only post-step paths and replays both original
+poses. Original limits retained. Eleven managed, six temporal/replay, twelve
+spatial and eight build-input controls precede capture in its visible window.
+No new refinement package/window launched yet. Exactly ONE report pending:
+recurrent-motor 2dd271 below. Do not access its live outputs. See
+docs/DNNE_Routed_Hinge_Refinement_2026-12-04.md. Goal active/incomplete.
+This supersedes the status headings below only for the new mechanical work.
+
 RECURRENT BRAINSTEM/MOTOR WINDOW LAUNCHED — 4 December, frozen at pushed `329a926`:
 `D:/DNNE-build-work/recurrent-motor-20261204-2dd271`, independent visible task
 `DNNE-Recurrent-Motor-b8d076717d8f`. Working/frozen data-only preflights pass;

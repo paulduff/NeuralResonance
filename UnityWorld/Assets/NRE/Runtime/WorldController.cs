@@ -34,6 +34,7 @@ public sealed class WorldController:MonoBehaviour {
  public MotorFrame DiagnosticCommand;public bool DiagnosticMode;
  object physicalSampleOwner;
  void Awake(){
+  if(Argument("--native-routed-substeps")!=null&&Argument("--native-routed-case")==null)throw new InvalidOperationException("Routed step refinement is only available in its isolated native qualification.");
   if(Argument("--native-routed-pose")!=null&&Argument("--native-routed-case")==null)throw new InvalidOperationException("Initial routed posture is only available to its isolated native qualification.");
   if(Argument("--native-routed-case")!=null&&(Argument("--neuronal-muscle-qualify")==null||Argument("--tendon-case")!=null||Argument("--tendon-bridge")!=null||Argument("--tendon-mechanics")!=null||Argument("--muscles")!=null))throw new InvalidOperationException("Routed muscle loads require their separate paused isolated mode.");
   if(Argument("--tendon-bridge")!=null&&(Argument("--neuronal-muscle-qualify")==null||Argument("--tendon-case")!=null))throw new InvalidOperationException("Full-body tendon bridge needs its separate isolated mode.");

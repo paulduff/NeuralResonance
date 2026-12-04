@@ -1,3 +1,16 @@
+STANDING PATH SOURCE AUDIT — 4 December:
+Existing stand channel/righting and reduced otolith mechanisms are present.
+Current detailed native experiment selects two right-canal reference cells,
+reticular/spinal neurons and two TA populations; no explicit standing intention
+or otolith sensory connection. Preserve older Avatar groups and distinguish
+generated population commands from original motor-cell discharges.
+See docs/DNNE_Standing_Path_Audit_2026-12-04.md for source owners and next steps.
+Static source review only: no runtime edits, models/tests or third launch.
+Exactly two reports still pending: native-active-feedback-20261204-260ae9 and
+native-hip-muscles-20261204-db1842. Neither pending run was inspected.
+b2ee23 remains fully reviewed/passing within coordinate scope. Goal active,
+incomplete; no standing, physiological calibration or live authority claim.
+
 ACTUAL HIP FORCE WINDOW LAUNCHED; TWO REPORTS PENDING — 4 December:
 1. native-active-feedback-20261204-260ae9 (lossless full neuronal/Unity feedback).
 2. native-hip-muscles-20261204-db1842 (28 host controls, then 26 actual Unity

@@ -79,3 +79,17 @@ anatomical/calibrated sensory choices and explicit mixed-source projection into
 the existing descending/native motor owners. Standing still requires postural
 neuronal drive, appropriate multi-joint muscle recruitment and observed causal
 corrections under disturbance; component delivery does not establish that.
+
+## Launch checkpoint
+
+Pushed candidate `ad13b84` was frozen in
+`D:/DNNE-build-work/vestibular-convergence-20261204-bfd603`. Working and frozen
+preflights passed without executing tests/models. The initial D: backup verified
+2,433 files plus manifest at
+`D:/DNNE-desktop-runs/UnityWorld/vestibular-convergence-20261204-bfd603`.
+
+Independent visible task `DNNE-Vestibular-Convergence-e2e0bfb4404a` started
+successfully. No postlaunch process, status, log or result was inspected.
+This mixed-source suite and saved Unity reanalysis `91eb8e` are now the two
+outstanding completion reports. Wait for Paul's final footer before reviewing
+either outcome. The goal remains active and incomplete.

@@ -1,3 +1,20 @@
+MIXED VESTIBULAR WINDOW LAUNCHED — 4 December:
+Exactly TWO completion reports pending, both unmonitored:
+1. native-feedback-reanalysis-20261204-91eb8e (saved actual Unity accounting).
+2. vestibular-convergence-20261204-bfd603 (261 mixed/retained component cases).
+New visible task DNNE-Vestibular-Convergence-e2e0bfb4404a, pushed candidate ad13b84.
+Working/frozen preflights and initial D: backup verified: 2,433 files+manifest.
+Launch returned successfully; no postlaunch process/status/log/result inspected.
+New window checks actual canal/otolith source delivery to receiving neurons and
+six exact original-canal comparisons; its native controls use test peers.
+No new Unity/live brain selected. 407464 fully reviewed: all 138 exact cases,
+both 3,011-file copies, source/binaries/runtime and D:-backed review verified.
+Original 260ae9 remains FAILED; its saved reanalysis remains pending.
+Await Paul's final backup/footer. Full goal active/incomplete: physiological
+firing, coupled accuracy, mixed descending/native integration and standing open.
+See docs/DNNE_Mixed_Vestibular_Connection_2026-12-04.md.
+This supersedes the unlaunched/one-report checkpoint below.
+
 OTOLITH SOURCE REVIEWED; MIXED CONNECTION READY — 4 December:
 407464 completed: all 138 exact cases passed (20 new/118 retained), saved
 analysis reproduced exactly. Both 3,011-file copies, 141,527,852 bytes

@@ -83,3 +83,18 @@ calibration, multi-muscle postural recruitment, native live-brain authority,
 standing and fall recovery remain unqualified. Two dorsiflexor populations
 alone cannot provide the required whole-body control. This study also makes no
 CUDA speedup or real-time performance claim.
+
+## Launch checkpoint
+
+Candidate `03aed0ba014cc0663231770c9eddb6f3042957fa` was committed and pushed
+before freezing `D:/DNNE-build-work/native-active-feedback-20261204-ca873d`.
+Working and frozen data-only preflights passed. The initial verified backup is
+`D:/DNNE-desktop-runs/UnityWorld/native-active-feedback-20261204-ca873d`,
+containing 2,633 files plus its manifest.
+
+Independent visible task `DNNE-Active-Feedback-574c27b68766` was launched with
+the frozen runner. It performs the 58 controls before the two native cases;
+Unity will open automatically if those controls pass. No postlaunch process,
+status, log or result was inspected. This is the only pending completion
+report. Wait for Paul's final backup/footer before reviewing results. Launch
+does not qualify active sensory firing, motor control or standing.

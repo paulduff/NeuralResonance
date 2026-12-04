@@ -1,3 +1,21 @@
+ACTUAL UNITY FEEDBACK WINDOW LAUNCHED — 4 December, pushed 03aed0b:
+`D:/DNNE-build-work/native-active-feedback-20261204-ca873d`, independent visible
+task `DNNE-Active-Feedback-574c27b68766`. Working/frozen data-only preflights
+passed; initial D: backup verified (2,633 files plus manifest). Exactly ONE
+completion report pending: ca873d. No postlaunch process/status/log/result
+inspection. Await Paul's final backup/footer before reviewing this study.
+58 component controls precede two actual Unity cases, eight body intervals
+each, with 294 original motor/axon/NMJ owners and two active sensory cells.
+Player starts paused; isolated driver owns explicit stepping. No live host or
+old save is loaded. Read-only keepalive cannot advance physical/neural time.
+Independent coupled accuracy, physiological recruitment and standing remain
+unqualified. Zero firing is recorded honestly, not turned into synthetic input.
+80b501 fully reviewed: 24 passed; both complete copies and saved analyses exact.
+Code and launch checkpoint committed/pushed. Goal active/incomplete. No new
+model or test should be launched merely to duplicate the pending experiment.
+See docs/DNNE_Actual_Active_Feedback_2026-12-04.md.
+This supersedes the unlaunched/zero-pending wording below.
+
 INITIALIZATION REVIEWED; ACTUAL UNITY FEEDBACK CANDIDATE PREPARED — 4 December:
 Paul reported 80b501 complete. All 24 cases passed; both 2,990-file copies
 (314,373,861 bytes each), 2,381 Git files, binaries and runtime verified. Both

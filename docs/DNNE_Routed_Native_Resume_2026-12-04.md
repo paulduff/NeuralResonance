@@ -80,3 +80,12 @@ Working and frozen data-only preflights passed; the initial D: copies contain
 No postlaunch process, status, log or output inspected. Preserve the original
 `daad83` failure and its review. No anatomy mapping edits were made while
 investigating licensing; that source review remains independent future work.
+
+## Retry reviewed; moving-load comparison prepared
+
+Paul reported `77c932` complete. Native load criteria pass and both protected
+copies match. Knees were at their straight stops under extension loads;
+useful movement is not established. The next candidate changes the initial
+knee pose only, retaining the original seven cases as exact replay controls.
+See [the result and prospective motion protocol](DNNE_Routed_Motion_2026-12-04.md).
+This supersedes the pending retry and licence-refresh status above.

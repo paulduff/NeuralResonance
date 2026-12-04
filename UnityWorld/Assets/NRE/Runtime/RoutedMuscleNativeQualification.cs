@@ -21,6 +21,37 @@ namespace Nre.UnityWorld
             public int steps,endpoints,lateRejections,replayRejections;
             public string stepSecondsBits;
             public FixtureDeclaration[] fixtures;
+            public InitialPosture posture;
+        }
+        [Serializable] sealed class PoseJoint { public string id;public string[] position,velocity,force; }
+        [Serializable] sealed class InitialPosture
+        {
+            public string mode,kneeRadiansBits;
+            public PoseJoint[] before,after;
+            public string[] rootPositionBefore,rootPositionAfter,rootRotationBefore,rootRotationAfter;
+        }
+        static string[] Reduced(ArticulationReducedSpace q)=>Enumerable.Range(0,q.dofCount).Select(i=>B(q[i])).ToArray();
+        static string[] Rotation(Quaternion q)=>new[]{B(q.x),B(q.y),B(q.z),B(q.w)};
+        static PoseJoint[] Pose(ArticulatedAvatar a)=>a.links.Values.OrderBy(l=>l.name,StringComparer.Ordinal).Select(l=>new PoseJoint{
+            id=l.name,position=Reduced(l.body.jointPosition),velocity=Reduced(l.body.jointVelocity),force=Reduced(l.body.jointForce)}).ToArray();
+        static InitialPosture PreparePosture(WorldController world,string mode)
+        {
+            Require((mode=="original"||mode=="bent-knees")&&world.IsolatedQualification&&!world.Connected&&!world.Running&&world.physicsSteps==0&&!world.Avatar.DirectTendonForcesEnabled,
+                "Initial posture is an explicit fresh isolated fixture, never a reset during muscle ownership.");
+            var a=world.Avatar;var root=a.pelvis;const float bent=.35f;
+            var result=new InitialPosture{mode=mode,kneeRadiansBits=B(mode=="bent-knees"?bent:0),before=Pose(a),
+                rootPositionBefore=Bits(root.transform.position),rootRotationBefore=Rotation(root.transform.rotation)};
+            if(mode=="bent-knees")
+            {
+                var knees=new[]{a.links["left_shin"],a.links["right_shin"]};
+                foreach(var knee in knees)Require(knee.dofs==1&&knee.body.dofCount==1&&knee.coordinates.NativeIndex(0)==0&&
+                    knee.body.xDrive.lowerLimit*Mathf.Deg2Rad<bent&&knee.body.xDrive.upperLimit*Mathf.Deg2Rad>bent,"Declared knee pose must be inside both existing limits.");
+                foreach(var knee in knees)a.SetCalibrationPose(knee,bent);
+                Physics.SyncTransforms();
+            }
+            result.after=Pose(a);result.rootPositionAfter=Bits(root.transform.position);result.rootRotationAfter=Rotation(root.transform.rotation);
+            Require(result.rootPositionBefore.SequenceEqual(result.rootPositionAfter)&&result.rootRotationBefore.SequenceEqual(result.rootRotationAfter),"Initial knee fixture moved the free root.");
+            return result;
         }
         [Serializable] sealed class FixtureDeclaration
         {
@@ -46,6 +77,7 @@ namespace Nre.UnityWorld
         }
         static string B(double v)=>MuscleHingeWire.Encode(v);
         static string[] Bits(MusclePathVector v)=>NativeRoutedMuscleBatch.Bits(v);
+        static string[] Bits(Vector3 v)=>NativeRoutedMuscleBatch.Bits(v);
         static MusclePathVector D(Vector3 v)=>new MusclePathVector(v.x,v.y,v.z);
         static Vector3 F(MusclePathVector v)=>new Vector3((float)v.X,(float)v.Y,(float)v.Z);
         static MusclePathVector V(double x=0,double y=0,double z=0)=>new MusclePathVector(x,y,z);
@@ -135,6 +167,7 @@ namespace Nre.UnityWorld
             try
             {
                 Require(Cases.Contains(report.condition)&&world.IsolatedQualification&&!world.Running&&!world.Connected&&world.physicsSteps==0,"Fresh paused isolated routed case required.");
+                report.posture=PreparePosture(world,WorldController.Argument("--native-routed-pose")??"original");
                 var mechanics=TendonMechanicsDiagnostic.Prepare(world,"no-joint-friction");var owner=new object();world.ClaimMusclePathOwnership(owner,Dt);mechanics.Bound();
                 report.isolated=world.IsolatedQualification;report.paused=!world.Running;report.connected=world.Connected;report.mechanicsJson=mechanics.Json();
                 Write(world.outputDirectory,"endpoint-00.json",Capture(world));report.endpoints++;

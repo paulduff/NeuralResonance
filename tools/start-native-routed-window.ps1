@@ -4,6 +4,7 @@ $ErrorActionPreference='Stop'
 $package=(Resolve-Path -LiteralPath $PackageDirectory).Path
 $configuration=Get-Content -LiteralPath (Join-Path $package 'configuration.json') -Raw | ConvertFrom-Json
 if(-not $configuration.NoLiveMonitoring -or -not $configuration.NativeRoutedStudy -or $configuration.Cases.Count -ne 7){throw 'Unexpected native routed protocol.'}
+$motion=($configuration.PSObject.Properties.Name -contains 'MotionStudy') -and $configuration.MotionStudy
 function Sha([string]$Path){(Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash}
 function Assert-Package {
  foreach($entry in $configuration.PackageFiles){if((Sha (Join-Path $package $entry.Path)) -ne $entry.Sha256){throw ('Frozen input changed: '+$entry.Path)}}
@@ -67,7 +68,8 @@ try {
  Start-Transcript -Path (Join-Path $package 'powershell.log') | Out-Null;$transcribing=$true
  $Host.UI.RawUI.WindowTitle='DNNE native curved paths and patellar constraint loads - seven isolated cases'
  Write-Host ('Results: '+$package) -ForegroundColor Cyan
- Write-Host 'Seven full-Avatar cases, 56 physical steps, 490 point forces and 196 constraint moments. Prescribed forces and analytic geometry; no neuronal control or standing qualification. This window stays open after backup.'
+ if($motion){$Host.UI.RawUI.WindowTitle='DNNE bent-knee routed motion - original replay plus seven moving cases';Write-Host 'Fourteen full-Avatar cases: original replay plus knees initially bent 0.35 radians. 112 physical steps, 980 point forces and 392 constraint moments. Original numerical bounds retained; no neuronal control or standing qualification.'}
+ else{Write-Host 'Seven full-Avatar cases, 56 physical steps, 490 point forces and 196 constraint moments. Prescribed forces and analytic geometry; no neuronal control or standing qualification. This window stays open after backup.'}
  $status | ConvertTo-Json | Set-Content -LiteralPath $statusPath -Encoding UTF8
  Assert-Package;Stage 'preflight'
  Invoke-Logged $configuration.PythonExecutable @('-I','-B',(Join-Path $package 'source/tools/test_unity_avatar_inputs.py')) 'avatar-input-controls.log'
@@ -105,20 +107,26 @@ try {
  $player=Join-Path $playerOutput 'DNNE Unity World.exe';$playerFiles=Capture-Binaries $player 'player-files.json';$status['UnityBuildSucceeded']=$true
  $status.NativeUnityExecuted=$true;$status | ConvertTo-Json | Set-Content -LiteralPath $statusPath -Encoding UTF8
  $exits=[Collections.Generic.List[object]]::new()
+ $poses=if($motion){@('original','bent-knees')}else{@('original')}
+ foreach($pose in $poses){
  foreach($case in $configuration.Cases){
-  $output=Join-Path $package ('native/'+$case)
+  $relative=if($motion){'native/'+$pose+'/'+$case}else{'native/'+$case}
+  $output=Join-Path $package $relative
   if(Test-Path -LiteralPath $output){throw ('Native case already exists: '+$case)}
   [IO.Directory]::CreateDirectory($output) | Out-Null
-  Write-Host ('NATIVE ROUTED MUSCLE '+$case) -ForegroundColor Cyan
+  Write-Host ('NATIVE ROUTED MUSCLE '+$pose+' '+$case) -ForegroundColor Cyan
   $arguments=@('-batchmode','-nographics','--neuronal-muscle-qualify','1','--native-routed-case',$case,'--output',$output,'-logFile',(Join-Path $output 'player.log'))
+  if($motion){$arguments+=@('--native-routed-pose',$pose)}
   $process=Start-Process -FilePath $player -ArgumentList (($arguments | ForEach-Object {ConvertTo-ProcessArgument $_}) -join ' ') -WorkingDirectory $output -WindowStyle Hidden -PassThru
   $timedOut=-not $process.WaitForExit(180000)
   if($timedOut){$process.Kill();$process.WaitForExit()}
-  $exits.Add([ordered]@{Case=$case;ExitCode=$process.ExitCode;TimedOut=$timedOut;CompletedUtc=[DateTime]::UtcNow.ToString('o')})
+  $exits.Add([ordered]@{Pose=$pose;Case=$case;ExitCode=$process.ExitCode;TimedOut=$timedOut;CompletedUtc=[DateTime]::UtcNow.ToString('o')})
+ }
  }
  ConvertTo-Json -InputObject $exits.ToArray() -Depth 5 | Set-Content -LiteralPath (Join-Path $package 'native-exits.json') -Encoding UTF8
  if(@($exits | Where-Object {$_.TimedOut -or $_.ExitCode -ne 0}).Count){throw 'At least one isolated native case failed; inspect saved native case reports and player logs.'}
  Stage 'analyse';$status['NativeRoutedLoadCriteriaPassed']=$true
+ if($motion){$status['NativeRoutedMotionCriteriaPassed']=$true}
  $status.Status='DIAGNOSTICS_COMPLETE';$status.ExitCode=0
 }catch{
  $status.Status='FAILED';$status.ExitCode=1;$status['Error']=$_.Exception.ToString();Write-Host ('FAILED: '+$_.Exception.Message) -ForegroundColor Red

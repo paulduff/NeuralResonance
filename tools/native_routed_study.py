@@ -27,12 +27,12 @@ h=module('routed_native_helpers',ROOT/'tools/native_avatar_tendon_study.py')
 read,write,digest=h.read,h.write,h.digest
 metadata=module('routed_native_assets',ROOT/'tools/unity_metadata.py')
 
-def prepare():
+def prepare(motion=False):
     assert not h.git('status','--porcelain'),'Commit clean source first.'
     revision=h.git('rev-parse','HEAD');assert revision==h.git('rev-parse','origin/main'),'Push first.'
     changed=sorted(h.git('diff','--name-only',BASE,revision,'--','src','Structures','Protocol','Shared.Contracts','ControlProgram','tests','UnityWorld','tools/NativeMotorBridgeProbe').splitlines())
     assert changed==CHANGES,changed
-    name='native-routed-path-'+datetime.now(timezone.utc).strftime('%Y%m%d')+'-'+uuid.uuid4().hex[:6]
+    name=('native-routed-motion-' if motion else 'native-routed-path-')+datetime.now(timezone.utc).strftime('%Y%m%d')+'-'+uuid.uuid4().hex[:6]
     package=Path('D:/DNNE-build-work')/name;backup=Path('D:/DNNE-desktop-runs/UnityWorld')/name
     assert not package.exists() and not backup.exists();package.mkdir()
     subprocess.run(['git','archive','--format=zip','--output='+str(package/'source.zip'),revision],cwd=ROOT,check=True)
@@ -53,6 +53,12 @@ def prepare():
         protect(src,package/folder,[e['Path'].replace('\\','/') for e in read(src/'backup-manifest.json')['Files']])
     protect(Path('D:/DNNE-build-work/named-muscle-native-20261123-998900'),package/'original',
             ['window-status.json','configuration.json','native/quiet/acknowledged.jsonl'])
+    if motion:
+        completed=Path('D:/DNNE-build-work/native-routed-path-20261204-77c932')
+        selected=['configuration.json','window-status.json','analysis.json']+[e['Path'].replace('\\','/') for e in read(completed/'backup-manifest.json')['Files'] if e['Path'].replace('\\','/').startswith('native/') and e['Path'].endswith('.json')]
+        protect(completed,package/'qualified-original',selected)
+        reviewed=ROOT/'artifacts/native-routed-path-20261204-77c932-review'
+        protect(reviewed,package/'qualified-review',[e['Path'].replace('\\','/') for e in read(reviewed/'backup-manifest.json')['Files']])
     shutil.copyfile(package/'source/tools/backup-unity-run.ps1',package/'backup-run.ps1')
     python=Path(sys.executable);unity=Path('C:/Program Files/Unity/Hub/Editor/6000.3.19f1/Editor/Unity.exe')
     files=[dict(Path=p.relative_to(package).as_posix(),Sha256=digest(p)) for p in sorted(package.rglob('*')) if p.is_file()]
@@ -62,6 +68,8 @@ def prepare():
         UnityBuildWorkspace=str(package.with_name(name+'-unity-build')),Cases=CASES,Limits=LIMITS,
         SourceDeclaration=dict(baseRevision=h.git('rev-parse',BASE),changedFiles=changed,originalBiologicalKernelsUnchanged=True),
         AvatarBuildInputChecks=8,ReusedManagedCases=169,NativeRoutedStudy=True,PrescribedForces=True,
+        MotionStudy=motion,InitialPoses=['original','bent-knees'] if motion else ['original'],
+        MotionCriteria=dict(initialKneeRadians=.35,minimumExtensionRadians=1e-6,minimumStopClearanceRadians=.05,minimumActivePowerWatts=1e-6) if motion else None,
         LiveBrainAccessed=False,OldSavesLoaded=False,AnatomicalCalibrationQualified=False,AvatarStandingQualified=False))
     preflight(package);print(str(package),flush=True)
 
@@ -74,6 +82,14 @@ def preflight(package):
     for e in cfg['PackageFiles']:assert digest(package/e['Path'])==e['Sha256'],e['Path']
     for key in ['Python','Unity']:assert digest(cfg[key+'Executable'])==cfg[key+'ExecutableSha256']
     assert cfg['PythonRuntime']==h.python_runtime()
+    motion=cfg.get('MotionStudy',False)
+    assert cfg['InitialPoses']==(['original','bent-knees'] if motion else ['original'])
+    if motion:
+        assert cfg['MotionCriteria']==dict(initialKneeRadians=.35,minimumExtensionRadians=1e-6,minimumStopClearanceRadians=.05,minimumActivePowerWatts=1e-6)
+        reviewed=read(package/'qualified-review/review.json')
+        assert reviewed['operatorReportedCompletion'] and reviewed['savedArithmeticReproducedExactly'] and reviewed['nativeCases']==7
+        assert read(package/'qualified-original/analysis.json')['nativeLoadCriteriaPassed']
+    else:assert cfg['MotionCriteria'] is None
     assert metadata.validate(package/'source/UnityWorld')==read(package/'unity-metadata.json')
     assert metadata.avatar_assets(package/'source/UnityWorld')==read(package/'unity-avatar-inputs.json')
     review=read(package/'routed-muscle-path-20261123-61820b-review/review.json')
@@ -94,14 +110,21 @@ def dot(a,b):return sum(x*y for x,y in zip(a,b,strict=True))
 def cross(a,b):return [a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]]
 def clean_state(s):return [{k:v for k,v in b.items() if k!='instance'} for b in s['bodies']]
 
-def analyse(package):
+def analyse(package,pose=None):
     cfg=read(package/'configuration.json');assert cfg['Limits']==LIMITS
+    motion=cfg.get('MotionStudy',False)
+    if motion and pose is None:return motion_analyse(package)
+    assert pose in cfg['InitialPoses'] if motion else pose is None
+    native=package/'native'/pose if motion else package/'native'
+    analysis_name=f'analysis-{pose}.json' if motion else 'analysis.json'
+    checks_name=f'load-checks-{pose}.json' if motion else 'load-checks.json'
     checks=[];states={};summaries=[];point_count=torque_count=0
     def check(label,error,allowance,**where):
         assert math.isfinite(error) and allowance>0
         checks.append(dict(label=label,error=error,allowance=allowance,passed=error<=allowance,**where))
     for name in CASES:
-        folder=package/'native'/name;report=read(folder/'routed-native-result.json')
+        folder=native/name;report=read(folder/'routed-native-result.json')
+        if motion:assert report['posture']['mode']==pose
         assert report['version']=='native-routed-muscle-qualification-v1' and report['condition']==name and report['unity']==cfg['UnityVersion']
         assert report['completed'] and not report.get('error') and report['isolated'] and report['paused'] and not report['connected']
         assert not any(report[k] for k in ['neuronalSourceExecuted','anatomicalCalibrationQualified','avatarStandingQualified'])
@@ -200,25 +223,73 @@ def analyse(package):
     old=[json.loads(line) for line in (package/'original/native/quiet/acknowledged.jsonl').read_text(encoding='utf-8-sig').splitlines() if line.strip()]
     assert len(old)==9
     mapping=dict(position='positionBits',rotation='rotationBits',velocity='velocityBits',angular='angularVelocityBits',jointPosition='jointPositionBits',jointVelocity='jointVelocityBits')
-    original_equal=True
-    for i,row in enumerate(old):
-        prior={b['id']:b for b in json.loads(row['stateJson'])['links']}
-        assert row['physicsStep']==i and len(prior)==15
-        original_equal &= all(b[k]==prior[b['id']][v] for b in states['quiet'][i]['bodies'] for k,v in mapping.items())
+    original_equal=None if pose=='bent-knees' else True
+    if pose!='bent-knees':
+        for i,row in enumerate(old):
+            prior={b['id']:b for b in json.loads(row['stateJson'])['links']}
+            assert row['physicsStep']==i and len(prior)==15
+            original_equal &= all(b[k]==prior[b['id']][v] for b in states['quiet'][i]['bodies'] for k,v in mapping.items())
     pairs={name:all(clean_state(a)==clean_state(b) for a,b in zip(states[name],states[control],strict=True)) for name,control in [('both-cut','quiet'),('invalid-last','quiet'),('both-replay','both')]}
     response={name:max(abs(a-b) for s,c in zip(states[name],states['quiet'],strict=True) for x,y in zip(s['bodies'],c['bodies'],strict=True) for a,b in zip(vec(x['jointPosition']),vec(y['jointPosition']),strict=True)) for name in ['left','right','both']}
     assert point_count==490 and torque_count==196 and len(checks)>24000
-    passed=original_equal and all(pairs.values()) and all(c['passed'] for c in checks)
-    write(package/'load-checks.json',checks)
-    write(package/'analysis.json',dict(completed=True,nativeLoadCriteriaPassed=passed,cases=summaries,physicalSteps=56,pointForces=point_count,constraintMoments=torque_count,
+    passed=(original_equal is not False) and all(pairs.values()) and all(c['passed'] for c in checks)
+    write(package/checks_name,checks)
+    write(package/analysis_name,dict(completed=True,nativeLoadCriteriaPassed=passed,cases=summaries,physicalSteps=56,pointForces=point_count,constraintMoments=torque_count,
         originalQuietRetained=original_equal,exactControlPairs=pairs,diagnosticJointResponsesRadians=response,checks=len(checks),failedChecks=sum(not c['passed'] for c in checks),
         maximumAllowanceFraction=max(c['error']/c['allowance'] for c in checks),independentCoupledTrajectoryQualified=False,
         anatomicalCalibrationQualified=False,neuronalAuthorityQualified=False,avatarStandingQualified=False))
     print(f'Seven native cases, 56 physical steps, {point_count} point forces and {torque_count} constraint moments. Load criteria: {passed}. Movement remains diagnostic.',flush=True)
     if not passed:raise RuntimeError('Native routed criteria failed; preserve all observations and original bounds.')
+    return read(package/analysis_name)
+
+def motion_analyse(package):
+    cfg=read(package/'configuration.json');criteria=cfg['MotionCriteria'];assert cfg['InitialPoses']==['original','bent-knees']
+    summaries={p:analyse(package,p) for p in cfg['InitialPoses']}
+    original_replay=True;postures=[];response=[];mechanics=None
+    for pose in cfg['InitialPoses']:
+        for name in CASES:
+            folder=package/'native'/pose/name;report=read(folder/'routed-native-result.json');posture=report['posture']
+            owned=json.loads(report['mechanicsJson'])['owned']
+            if mechanics is None:mechanics=owned
+            assert owned==mechanics,'Mechanical configuration changed between poses/cases.'
+            assert posture['mode']==pose and posture['rootPositionBefore']==posture['rootPositionAfter'] and posture['rootRotationBefore']==posture['rootRotationAfter']
+            assert len(posture['before'])==len(posture['after'])==15
+            for a,b in zip(posture['before'],posture['after'],strict=True):
+                assert a['id']==b['id'] and a['velocity']==b['velocity'] and a['force']==b['force']
+                if pose=='bent-knees' and a['id'] in ('left_shin','right_shin'):assert vec(b['position'])==[f32(criteria['initialKneeRadians'])]
+                else:assert a==b
+            states=[json.loads(read(folder/f'endpoint-{i:02}.json')['stateJson']) for i in range(9)]
+            if pose=='original':
+                baseline=package/'qualified-original/native'/name
+                for i,state in enumerate(states):original_replay &= clean_state(state)==clean_state(json.loads(read(baseline/f'endpoint-{i:02}.json')['stateJson']))
+                for i in range(7):
+                    current=read(folder/f'step-{i:02}.json');old=read(baseline/f'step-{i:02}.json')
+                    original_replay &= current['paths']==old['paths']
+                    for field in ('points','torques','requestedPowerBits','nativeBoundaryPowerBits'):original_replay &= json.loads(current['loadJson'])[field]==json.loads(old['loadJson'])[field]
+            else:
+                q=[real(b['jointPosition'][0]) for s in states[1:] for b in s['bodies'] if b['id'] in ('left_shin','right_shin')]
+                clear=min(q)>criteria['minimumStopClearanceRadians'] and max(q)<math.radians(140)-criteria['minimumStopClearanceRadians']
+                initialized=all(abs(real(b['jointPosition'][0])-f32(.35))<.05 for b in states[1]['bodies'] if b['id'] in ('left_shin','right_shin'))
+                postures.append(dict(case=name,minimumKneeRadians=min(q),maximumKneeRadians=max(q),clearOfStops=clear,initialPoseEstablished=initialized))
+                if name in ('left','right','both'):
+                    quiet=json.loads(read(package/'native/bent-knees/quiet/endpoint-08.json')['stateJson'])
+                    quiet={b['id']:b for b in quiet['bodies']}
+                    for side in (['left','right'] if name=='both' else [name]):
+                        b=next(b for b in states[-1]['bodies'] if b['id']==side+'_shin')
+                        delta=real(b['jointPosition'][0])-real(quiet[b['id']]['jointPosition'][0])
+                        power=max(abs(real(json.loads(read(folder/f'step-{i:02}.json')['loadJson'])['nativeBoundaryPowerBits'])) for i in range(0,7,2))
+                        response.append(dict(case=name,joint=b['id'],finalAngleDifferenceFromOwnQuietRadians=delta,maximumAbsoluteActivePowerWatts=power,
+                            extensionDetected=delta < -criteria['minimumExtensionRadians'],movingPowerDetected=power>criteria['minimumActivePowerWatts']))
+    assert len(postures)==7 and len(response)==4
+    passed=original_replay and all(s['nativeLoadCriteriaPassed'] for s in summaries.values()) and all(p['clearOfStops'] and p['initialPoseEstablished'] for p in postures) and all(r['extensionDetected'] and r['movingPowerDetected'] for r in response)
+    write(package/'analysis.json',dict(completed=True,nativeRoutedMotionCriteriaPassed=passed,originalSevenCasesReplayedExactly=original_replay,
+        poseAnalyses=summaries,postureChecks=postures,movementChecks=response,physicalSteps=112,pointForces=980,constraintMoments=392,
+        independentCoupledTrajectoryQualified=False,anatomicalCalibrationQualified=False,neuronalAuthorityQualified=False,avatarStandingQualified=False))
+    print(f'Fourteen native cases: original replay {original_replay}; bent-knee load and motion criteria {passed}. Neuronal authority and standing remain separate.',flush=True)
+    if not passed:raise RuntimeError('Bent-knee load/motion criteria failed; retain all traces and original limits.')
 
 if __name__=='__main__':
     if not __debug__:raise RuntimeError('Assertions must remain enabled.')
-    p=argparse.ArgumentParser();p.add_argument('stage',choices=['prepare','preflight','analyse']);p.add_argument('package',nargs='?',type=Path);a=p.parse_args()
-    if a.stage=='prepare':prepare()
+    p=argparse.ArgumentParser();p.add_argument('stage',choices=['prepare','preflight','analyse']);p.add_argument('package',nargs='?',type=Path);p.add_argument('--motion',action='store_true');a=p.parse_args()
+    if a.stage=='prepare':prepare(a.motion)
     else:globals()[a.stage](a.package.resolve())

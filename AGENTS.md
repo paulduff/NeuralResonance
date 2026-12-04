@@ -1,4 +1,16 @@
 # Avatar and environment work
+NATIVE ROUTED LOADS REVIEWED; BENT-KNEE CANDIDATE READY — 4 December:
+Paul reported `77c932` complete. Both 2,829-file copies verified; all 26,215
+saved checks reproduce exactly. Native loads pass (7 cases / 56 steps /
+490 point forces / 196 moments), but knees were already at their straight
+lower stops under extension loads. Five-file result review D:-verified.
+ZERO experiment reports pending. Next: freeze/launch `prepare --motion`,
+original seven cases plus the same seven starting at 0.35-radian bent knees.
+Original numerical bounds and biological kernels unchanged. Candidate source
+compiles; no new Unity/model/test executed. No live monitoring. Goal active,
+incomplete. See docs/DNNE_Routed_Motion_2026-12-04.md. This supersedes pending
+and licence-refresh status below; earlier failure evidence remains preserved.
+
 USER-REQUESTED NATIVE ROUTED RETRY LAUNCHED — 4 December, frozen at `256d7b4`:
 `D:/DNNE-build-work/native-routed-path-20261204-77c932`, task
 `DNNE-Native-Routed-9714d6f7bfec`. Paul explicitly asked to try again after the

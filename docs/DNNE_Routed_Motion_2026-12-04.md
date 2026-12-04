@@ -104,3 +104,10 @@ Exactly ONE report is now pending (`c63ffb`); the earlier zero-pending authoring
 status is superseded. No postlaunch process, status, log or result has been
 inspected. Wait for Paul's final footer before reviewing. Launch is not an
 outcome. The goal remains active and incomplete.
+
+## Completed: preserved analysis failure
+
+Paul reported the final FAILED footer. All fourteen native cases completed;
+the bent posture failed 98 ideal length-rate and 16 ideal power checks.
+See [the complete review and next diagnosis](DNNE_Routed_Spatial_Diagnosis_2026-12-04.md).
+This supersedes the pending launch above; the original failure is retained.

@@ -1,4 +1,16 @@
 # Avatar and environment work
+MOVING-KNEE FAILURE REVIEWED; SAVED-SPATIAL DIAGNOSIS READY — 4 December:
+Paul reported `c63ffb` FAILED. Both 3,200-file copies verified; all 14 native
+cases exited zero. Original seven replay exactly. Bent load analysis fails
+98 ideal length-rate and 16 ideal power checks; other force/control checks pass.
+Actual driven knees bend 0.27–0.34 degrees less than quiet, but do not extend
+from their start. Six-file failure review D:-verified. ZERO reports pending.
+Next: freeze/launch routed_spatial_study.py (12 analytic controls, 196 saved
+paths, 98 power records, 80/110 digits). Original failure/bounds remain intact;
+this diagnosis does not requalify native hinge timing or coupled trajectories.
+No Unity/body/neuronal rerun. Goal active; no live monitoring. See
+docs/DNNE_Routed_Spatial_Diagnosis_2026-12-04.md. Supersedes pending c63ffb below.
+
 BENT-KNEE NATIVE WINDOW LAUNCHED — 4 December, frozen at pushed `cce4df3`:
 `D:/DNNE-build-work/native-routed-motion-20261204-c63ffb`, visible independent
 task `DNNE-Native-Routed-76003fa62c7a`. Working/frozen data-only preflights pass;

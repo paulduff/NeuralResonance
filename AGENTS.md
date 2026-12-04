@@ -1,3 +1,15 @@
+OBSERVED-HEAD TIMING CANDIDATE PREPARED — 4 December:
+Independent source review found the sensory nucleus's valid conduction
+lookahead can exceed the actual body endpoint required by the new motor/body
+join. An optional ObservedHeadEndpoint policy retains original delays/events,
+tick grid and default behavior while bounding publication to the actual head.
+Six controls plus 62 regressions are prepared in canal_boundary_study.py.
+Test source compiles with zero warnings/errors; no tests/models ran inline.
+No new window launched yet. ONE completion report remains pending: 0a23db
+below. No pending process/status/log/result accessed. Full native feedback,
+physiological sensory activity and standing remain unqualified. Goal active.
+See docs/DNNE_Observed_Head_Boundary_2026-12-04.md.
+
 NEURONAL MUSCLE/BODY WINDOW LAUNCHED — 4 December, frozen at pushed `56693b2`:
 `D:/DNNE-build-work/recurrent-body-20261204-0a23db`, independent visible task
 `DNNE-Recurrent-Body-e6eb68b79aa1`. Working/frozen data-only preflights pass;

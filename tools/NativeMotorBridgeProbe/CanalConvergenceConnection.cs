@@ -6,6 +6,8 @@ using NeuralResonanceEngine.Protocol;
 using NeuralResonanceEngine.Shared.Contracts;
 using NRE.SimAvatar;
 
+internal enum CanalReceiverTimePolicy { KnownAfferentHorizon, ObservedHeadEndpoint }
+
 internal sealed record CanalConvergenceFibre(AvatarCanalAfferentInput Source,IReadOnlyList<ObservedAfferentRoute> Routes);
 internal sealed record CanalConvergenceFrame(long Sequence,string CanonicalJson,string Sha256);
 internal sealed record CanalConvergenceSourceStatus(Guid CellId,long CompletedSteps,long AcknowledgedSteps,AvatarCanalAfferentState Actual);
@@ -34,6 +36,7 @@ internal sealed class CanalConvergenceConnection : IDisposable
     private readonly PhysicalSampleClock _physical;
     private readonly NeuralSubstrateSupply _supply;
     private readonly double _receiverStepMs;
+    private readonly CanalReceiverTimePolicy _timePolicy;
     private readonly int _owner=Environment.CurrentManagedThreadId;
     private readonly List<(Fibre Fibre,ObservedAfferentPacket Packet)> _packets=[];
     private readonly List<AfferentIngressReceipt> _admissions=[];
@@ -48,11 +51,12 @@ internal sealed class CanalConvergenceConnection : IDisposable
     internal string Fingerprint { get; }
 
     internal CanalConvergenceConnection(IEnumerable<CanalConvergenceFibre> fibres,string instance,string stateDirectory,
-        double receiverStepMs,NeuralSubstrateSupply supply,int queueCapacity=4096)
+        double receiverStepMs,NeuralSubstrateSupply supply,int queueCapacity=4096,
+        CanalReceiverTimePolicy timePolicy=CanalReceiverTimePolicy.KnownAfferentHorizon)
     {
         ArgumentNullException.ThrowIfNull(fibres);ArgumentNullException.ThrowIfNull(supply);
         var declared=fibres.ToArray();
-        if(declared.Length is <2 or >256||declared.Any(f=>f is null||f.Source is null||f.Routes is null)||
+        if(!Enum.IsDefined(timePolicy)||declared.Length is <2 or >256||declared.Any(f=>f is null||f.Source is null||f.Routes is null)||
             !double.IsFinite(receiverStepMs)||receiverStepMs<=0||receiverStepMs>4||!supply.IsValid||
             string.IsNullOrWhiteSpace(instance)||!instance.StartsWith("isolated-",StringComparison.Ordinal)||
             !Path.IsPathFullyQualified(stateDirectory)||queueCapacity is <1 or >65536)
@@ -77,7 +81,7 @@ internal sealed class CanalConvergenceConnection : IDisposable
         _byCell=_fibres.ToDictionary(f=>f.Source.Source.CellId);
         ValidateHeads(_fibres.Select(f=>f.Observation).ToArray(),_fibres[0].Source.Clock.FirstAngularStep);
         _attemptHeads=HeadJson(_fibres.Select(f=>f.Observation).ToArray());_lastHeadDigest=Hash(_attemptHeads);
-        _receiverStepMs=receiverStepMs;_supply=supply;
+        _receiverStepMs=receiverStepMs;_supply=supply;_timePolicy=timePolicy;
         lock(ConstructionGate)
         {
             string? directory=Environment.GetEnvironmentVariable("NRE_SYNAPSE_STATE_DIR"),priorInstance=Environment.GetEnvironmentVariable("SERVICE_INSTANCE");
@@ -92,6 +96,11 @@ internal sealed class CanalConvergenceConnection : IDisposable
         _receiver.RubralInputObserver=_deliveries.Add;
         Fingerprint=Hash(JsonSerializer.Serialize(new{Version,Sources=_fibres.Select(f=>f.Source.Fingerprint).ToArray(),
             Ingress=_ingress.Fingerprint,receiverStepMs,supply,queueCapacity,MaximumTicksPerFrame,RigidVelocityToleranceMetersPerSecond}));
+        // The historical default keeps its exact identity and output schema.
+        // A feedback-loop boundary is an explicit scheduling choice, never a
+        // new physiological delay, reset or resampling of neuronal events.
+        if(_timePolicy!=CanalReceiverTimePolicy.KnownAfferentHorizon)
+            Fingerprint=Hash(JsonSerializer.Serialize(new{OriginalOwnerFingerprint=Fingerprint,TimePolicy=_timePolicy.ToString()}));
     }
 
     internal IReadOnlyList<AvatarCanalBundleReceipt> ConsumeHeads(IReadOnlyDictionary<Guid,AvatarSkullObservation> observations)
@@ -145,6 +154,7 @@ internal sealed class CanalConvergenceConnection : IDisposable
                 long tick=checked(_ticks+1);double time=_ingress.EpochMs+tick*_receiverStepMs;
                 if(!double.IsFinite(time)||time<=_through)throw new InvalidOperationException("Receiving grid is no longer representable.");
                 if(time>=horizon)break; // The next packet may contain an exact-boundary event.
+                if(_timePolicy==CanalReceiverTimePolicy.ObservedHeadEndpoint&&time>ObservedHeadThroughMs)break;
                 if(count++==MaximumTicksPerFrame)throw new InvalidOperationException("Receiving frame capacity exceeded; preserve its completed prefix.");
                 var result=_receiver.ProcessStepAsync(new(tick,time,time-_through,new(),new Dictionary<BrainRhythm,double>(),0,NeuralSubstrates:_supply),0).GetAwaiter().GetResult();
                 _receiverSteps.Add(JsonSerializer.Serialize(result));_ticks=tick;_through=time;
@@ -179,10 +189,19 @@ internal sealed class CanalConvergenceConnection : IDisposable
         RequireOwner();return new(_ticks,_through,Array.AsReadOnly(_fibres.Select(f=>
             new CanalConvergenceSourceStatus(f.Source.Source.CellId,f.Steps,f.Acknowledged,f.Source.Capture())).ToArray()),_pending,_failure,AttemptJson());
     }
-    private string AttemptJson()=>JsonSerializer.Serialize(new{Version,Fingerprint,HeadInputJson=_attemptHeads,
+    private double ObservedHeadThroughMs=>_physical.AtStep(_fibres[0].Observation.PhysicsStep).NeuralMs;
+    private string AttemptJson()
+    {
+        if(_timePolicy==CanalReceiverTimePolicy.KnownAfferentHorizon)return JsonSerializer.Serialize(new{Version,Fingerprint,HeadInputJson=_attemptHeads,
         Packets=_packets.Select(p=>p.Packet).ToArray(),Admissions=_admissions,Progress=_ingress.Capture(),
         ReceiverTicks=_ticks,ReceiverThroughMs=_through,ReceiverStepJson=_receiverSteps,ActualDeliveries=_deliveries,
         UndrainedFailureOutputJson=_undrainedFailureOutput,Failure=_failure});
+        return JsonSerializer.Serialize(new{Version,Fingerprint,HeadInputJson=_attemptHeads,
+        Packets=_packets.Select(p=>p.Packet).ToArray(),Admissions=_admissions,Progress=_ingress.Capture(),
+        ReceiverTicks=_ticks,ReceiverThroughMs=_through,ReceiverStepJson=_receiverSteps,ActualDeliveries=_deliveries,
+        UndrainedFailureOutputJson=_undrainedFailureOutput,Failure=_failure,
+            ReceiverTimePolicy=_timePolicy.ToString(),ObservedHeadThroughMs});
+    }
     private string HeadJson(AvatarSkullObservation[] observations)=>JsonSerializer.Serialize(_fibres.Select((f,i)=>new{f.Source.Source.CellId,Observation=observations[i]}));
     private void ValidateHeads(AvatarSkullObservation[] observations,long step)
     {

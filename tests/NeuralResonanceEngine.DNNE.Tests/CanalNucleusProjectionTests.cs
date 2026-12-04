@@ -9,12 +9,12 @@ namespace NeuralResonanceEngine.DNNE.Tests;
 public sealed class CanalNucleusProjectionTests
 {
     private const string Instance=VestibularProjectionOutboxTests.Instance;
-    private sealed class Fixture : IDisposable
+    internal sealed class Fixture : IDisposable
     {
         internal readonly PhysicalSampleClock Clock;
         internal readonly AvatarCanalAfferentInput[] Sources;
         internal readonly CanalConvergenceConnection Source;
-        internal Fixture()
+        internal Fixture(CanalReceiverTimePolicy timePolicy=CanalReceiverTimePolicy.KnownAfferentHorizon,double thresholdMv=100)
         {
             Guid session=Guid.NewGuid();Clock=new(session,"fixture-body","fixture-source",50,.125,0,1000);
             AvatarCanalAfferentInput Build(int index)
@@ -30,13 +30,13 @@ public sealed class CanalNucleusProjectionTests
                 var mechanics=new AvatarCanalBundleInput(Clock,"head","sensor-"+index,new(0,0,0),AvatarCanalPrimeBasis.PublishedPrintedRightLabyrinth1(),p,
                     new(default,default),new AvatarCanalStepSchedule("control",32,new[]{4,4,8,16}),field,attachment);
                 mechanics.Consume(Head(index,50));mechanics.Consume(Head(index,51));
-                return new(mechanics,cell,new("isolated-passive-"+index,"fibre-"+index,"a",100),clock,32);
+                return new(mechanics,cell,new("isolated-passive-"+index,"fibre-"+index,"a",thresholdMv),clock,32);
             }
             Sources=[Build(0),Build(1)];
             Source=new(Sources.Select(s=>new CanalConvergenceFibre(s,[new(StableNeuralIdentity.Create("projection-control-contact"),Instance,17,.25,1,8)])),
-                Instance,Path.Combine(Path.GetTempPath(),"nre-projection-owner",Guid.NewGuid().ToString("N")),.0625,NeuralSubstrateSupply.ReferenceBath);
+                Instance,Path.Combine(Path.GetTempPath(),"nre-projection-owner",Guid.NewGuid().ToString("N")),.0625,NeuralSubstrateSupply.ReferenceBath,timePolicy:timePolicy);
         }
-        private AvatarSkullObservation Head(int index,long step)=>new(step,PhysicalSampleProtocol.Identity(Clock,step),"head","sensor-"+index,
+        internal AvatarSkullObservation Head(int index,long step)=>new(step,PhysicalSampleProtocol.Identity(Clock,step),"head","sensor-"+index,
             new(0,0,0),new(0,0,0),new(1,0,0),new(0,1,0),new(0,0,1),new(0,0,0),new(0,0,0),new(0,0,0),new(0,-9.80665,0));
         internal CanalNucleusProjection Connect(double dt=.0625)
         {var routes=VestibularProjectionOutboxTests.Routes();return new(Source,Instance,"L",dt,routes,VestibularProjectionOutboxTests.Recipients(routes));}

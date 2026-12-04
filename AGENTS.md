@@ -1,3 +1,21 @@
+ACTUAL HIP FORCE WINDOW LAUNCHED; TWO REPORTS PENDING — 4 December:
+1. native-active-feedback-20261204-260ae9 (lossless full neuronal/Unity feedback).
+2. native-hip-muscles-20261204-db1842 (28 host controls, then 26 actual Unity
+   prescribed-force cases for 24 paths / 74 points / 13,468 applications).
+New visible task DNNE-Native-Hip-72b180a644b1, pushed candidate 4ba25aa.
+Working/frozen data-only preflights passed; initial D: backup verified,
+2,636 files plus manifest. No postlaunch process/status/log/result inspected
+for either pending run. Await Paul's final backup/footer; no live monitoring.
+b2ee23 fully reviewed: 44 passed; 30 hip + 44 lower-leg coordinate checks pass;
+both complete copies, sources, binaries/runtime verified; seven-file review
+D:-backed. The original ten lower-leg mapped paths remain exact.
+New native run requires original quiet and all ten earlier driven lower-leg
+trajectories to remain exact; new hip responses are diagnostic. Qualified
+old player reused; no Unity rebuild, neuron or muscle-cell source selected.
+Native hip delivery, anatomical fit, recruitment and standing remain unproven.
+Goal active/incomplete. See docs/DNNE_Native_Hip_Forces_2026-12-04.md.
+This supersedes the unlaunched/one-pending wording below.
+
 HIP MAPPING REVIEWED; ACTUAL HIP FORCE CANDIDATE PREPARED — 4 December:
 Paul reported b2ee23 complete. All 44 cases and 30 hip/44 lower-leg independent
 coordinate checks passed. Both 3,013-file copies (146,153,723 bytes each), 2,403

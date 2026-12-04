@@ -57,3 +57,16 @@ calibration, neuronal recruitment and standing remain open. The current candidat
 compiles; new native execution has not yet occurred. All tests and comparisons
 run in a visible PowerShell window, without live monitoring. Await Paul's
 final backup/footer before inspecting results.
+
+## Launch checkpoint
+
+Candidate `4ba25aacb077934032507e4f4f146e561996ab65` was committed and pushed before freezing
+`D:/DNNE-build-work/native-hip-muscles-20261204-db1842`. Both data-only preflights
+passed. The initial verified D: mirror contains 2,636 files plus manifest at
+`D:/DNNE-desktop-runs/UnityWorld/native-hip-muscles-20261204-db1842`.
+
+Visible independent task `DNNE-Native-Hip-72b180a644b1` was launched with the
+frozen runner. It opens the preserved Unity player visibly after the 28 host
+controls pass. No postlaunch process, status, log or result was inspected.
+Both this study and feedback `260ae9` await Paul's completion report. The
+completed coordinate study `b2ee23` is fully reviewed, not pending.

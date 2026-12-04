@@ -1,3 +1,15 @@
+RECURRENT BRAINSTEM/MOTOR WINDOW LAUNCHED — 4 December, frozen at pushed `329a926`:
+`D:/DNNE-build-work/recurrent-motor-20261204-2dd271`, independent visible task
+`DNNE-Recurrent-Motor-b8d076717d8f`. Working/frozen data-only preflights pass;
+initial D: copies verified (2,345 files plus manifest). Exactly ONE report
+pending: `2dd271` (219 cases, including 13 new motor-branch controls). No
+postlaunch process/status/log/output inspected. Wait for Paul's final footer.
+Both source/test author builds passed, zero warnings/errors; tests execute only
+in the window. Original biological kernels and live standing host unchanged.
+f3f458 is complete and reviewed; c63ffb remains FAILED. Goal active/incomplete.
+See docs/DNNE_Recurrent_Motor_Branch_2026-12-04.md. This supersedes zero-pending
+and unlaunched-candidate status below.
+
 RECURRENT MOTOR BRANCH PREPARED; SPATIAL RESULT REVIEWED — 4 December:
 Paul reported f3f458 complete. Both 2,715-file copies and the original c63ffb
 failure/copies verified. Twelve analytic controls, 196 spatial paths and 98

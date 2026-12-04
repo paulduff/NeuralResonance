@@ -103,3 +103,17 @@ constraint/measurement timing before treating ideal-hinge motion as accurate;
 do not project away native velocity residuals to manufacture a pass.
 Neither this component branch nor the spatial result demonstrates standing,
 balance recovery, calibrated physiology or live brain authority.
+
+## Launched candidate
+
+Frozen at pushed `329a926`:
+`D:/DNNE-build-work/recurrent-motor-20261204-2dd271`.
+Working and frozen data-only preflights pass. Initial D: copies verified:
+2,345 files plus manifest. The source/test author builds each passed with zero
+warnings and errors. The source inventory contains 219 cases / 163 methods;
+Python and PowerShell syntax checks passed. No tests ran during preparation.
+
+Independent visible task: `DNNE-Recurrent-Motor-b8d076717d8f`.
+One outcome is pending. No postlaunch process, status, log or output was read.
+Wait for Paul's final footer before inspecting the result. The goal remains
+active and incomplete; this launch does not qualify motor firing or standing.

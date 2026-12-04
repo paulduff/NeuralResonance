@@ -121,3 +121,21 @@ Both working and frozen data-only preflights passed; the initial backup has
 No postlaunch process, status, logs or outputs have been inspected. Wait for
 Paul's final footer; do not rerun or infer completion. The earlier native
 `c63ffb` remains FAILED and preserved. Goal active/incomplete.
+
+## Completed spatial review
+
+Paul reported the final `DIAGNOSTICS_COMPLETE` footer for `f3f458` on 4 December.
+Both 2,715-file copies and 2,334 Git files verified, together with the original
+failed moving-knee study and its two 3,200-file copies. All 12 analytic controls,
+196 spatial paths and 98 power records passed; both saved arithmetic products
+reproduce exactly. The four-file review is D:-verified at
+`artifacts/routed-spatial-20261204-f3f458-review`.
+
+Maximum rate error is 6.512727942966514e-8 m/s (bound 2e-6); maximum power error
+is 2.7300921280969355e-6 W (bound 1e-4). Accounting for the recorded insertion
+velocity departure from an ideal hinge leaves at most 6.512727939800636e-8 m/s
+of the original mismatch. This supports the instantaneous spatial arithmetic.
+Native hinge kinematic consistency and finite-time convergence remain open;
+`c63ffb` remains FAILED with all original bounds. No model/test was rerun for
+the result review. The parallel integration work is recorded in
+`DNNE_Recurrent_Motor_Branch_2026-12-04.md`.

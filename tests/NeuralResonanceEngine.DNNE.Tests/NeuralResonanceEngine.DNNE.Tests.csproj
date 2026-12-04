@@ -33,6 +33,7 @@
     <Compile Include="..\..\tools\NativeMotorBridgeProbe\ReticulospinalMotorBranch.cs" Link="ReticulospinalMotorBranch.cs" />
     <Compile Include="..\..\tools\NativeMotorBridgeProbe\RecurrentMotorBodyConnection.cs" Link="RecurrentMotorBodyConnection.cs" />
     <Compile Include="..\..\tools\NativeMotorBridgeProbe\NativeCanalMotorLoop.cs" Link="NativeCanalMotorLoop.cs" />
+    <Compile Include="..\..\tools\NativeMotorBridgeProbe\NativeFeedbackKeepalive.cs" Link="NativeFeedbackKeepalive.cs" />
     <Compile Include="..\..\tools\NativeMotorBridgeProbe\NativeFeedbackPopulation.cs" Link="NativeFeedbackPopulation.cs" />
     <Compile Include="..\..\tools\NativeMotorBridgeProbe\NativeActiveCanalSource.cs" Link="NativeActiveCanalSource.cs" />
     <EmbeddedResource Include="Fixtures\NativeFeedbackPopulationSource.json" LogicalName="NativeFeedbackPopulationSource.json" />

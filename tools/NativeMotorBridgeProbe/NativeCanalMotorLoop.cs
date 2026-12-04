@@ -18,6 +18,7 @@ internal sealed class NativeCanalMotorLoop
     internal const int MaximumSensoryStepsPerFrame=1024;
     private static readonly JsonSerializerOptions Json=new(){NumberHandling=JsonNumberHandling.AllowNamedFloatingPointLiterals};
     private readonly NativeArticulatedBody _native;
+    private readonly NativeFeedbackKeepalive? _keepalive;
     private readonly NativeArticulatedHeadInput _head;
     private readonly CanalConvergenceConnection _sensory;
     private readonly CanalNucleusProjection _projection;
@@ -44,11 +45,14 @@ internal sealed class NativeCanalMotorLoop
 
     internal NativeCanalMotorLoop(NativeArticulatedBody body,NativeArticulatedHeadInput head,
         CausalMotorAttachment attachment,CanalConvergenceConnection sensory,ReticulospinalCircuit circuit,
-        string hemisphere,IEnumerable<CausalMuscleDefinition> muscles,int muscleSubsteps,int sensoryStepsPerFibre=512)
+        string hemisphere,IEnumerable<CausalMuscleDefinition> muscles,int muscleSubsteps,int sensoryStepsPerFibre=512,NativeFeedbackKeepalive? keepalive=null)
     {
         ArgumentNullException.ThrowIfNull(body);ArgumentNullException.ThrowIfNull(head);ArgumentNullException.ThrowIfNull(attachment);
         ArgumentNullException.ThrowIfNull(sensory);ArgumentNullException.ThrowIfNull(circuit);ArgumentNullException.ThrowIfNull(muscles);
         _native=body;_head=head;_attachment=attachment;_sensory=sensory;_clock=sensory.PhysicalClock;
+        _keepalive=keepalive;
+        if(keepalive is not null&&(!keepalive.Owns(body,head,_clock)||keepalive.Failure is not null))
+            throw new ArgumentException("Keepalive must belong to the same original body/head/clock owners.");
         _sources=sensory.OwnedSources.ToArray();_observed=head.Last??throw new ArgumentException("Retain both original native baseline and passive endpoint.");
         var current=body.Last;var receiving=sensory.Capture();
         if(sensory.TimePolicy!=CanalReceiverTimePolicy.ObservedHeadEndpoint||!head.Owns(body,_clock)||head.Failure is not null||body.Faulted||
@@ -79,6 +83,7 @@ internal sealed class NativeCanalMotorLoop
             Attachment=attachment.Fingerprint,Sensory=sensory.Fingerprint,Projection=_projection.Fingerprint,
             Motor=_motor.Fingerprint,StepsPerFibre=_stepsPerFibre,MaximumSensoryStepsPerFrame,
             Sensors=_sensorIds.OrderBy(p=>p.Key).ToArray()}));
+        if(keepalive is not null)Fingerprint=VestibularProjectionOutbox.Hash(Serialize(new{OriginalLoop=Fingerprint,Keepalive=keepalive.Fingerprint}));
     }
 
     internal void InitializePaused()
@@ -103,6 +108,7 @@ internal sealed class NativeCanalMotorLoop
         if(!_initialized||!_motor.Capture().Body.Running)throw new InvalidOperationException("The initialized world must be explicitly resumed.");
         try
         {
+            _keepalive?.InspectIfDue();
             if(_physical is null)BeginPhysicalInterval();
             if(!_drainingMotor)
             {
@@ -115,17 +121,22 @@ internal sealed class NativeCanalMotorLoop
                         throw new InvalidOperationException("Peripheral progress escaped the current original physical interval.");
                     for(long step=state.CompletedSteps;step<end;step++)
                     {
+                        _keepalive?.InspectIfDue();
                         var actual=_sensory.AdvanceNext(source.Source.CellId,step);
                         _sensorySteps.Add(new(source.Source.CellId,actual,source.Capture().Neuronal));
+                        _keepalive?.InspectIfDue();
                     }
                 }
                 _finalSensoryChunk=_sources.All(s=>s.Capture().CompletedSteps==_targets[s.Source.CellId]);
                 _projected=_projection.PublishCompleted();_originalNucleus=_sensory.Capture().Pending!;
+                _keepalive?.InspectIfDue();
                 _receipts=_motor.AdmitSource(_projected);
                 foreach(var receipt in _receipts)_projection.Accept(receipt);
                 _projection.ReleaseSource(_projected.Sha256);_drainingMotor=true;
             }
+            _keepalive?.InspectIfDue();
             _motorFrame=_motor.PublishCompleted(closeBodyInterval:_finalSensoryChunk);
+            _keepalive?.InspectIfDue();
             bool complete=!_motorFrame.MoreKnownWork&&_finalSensoryChunk;
             if(complete)
             {
@@ -169,6 +180,8 @@ internal sealed class NativeCanalMotorLoop
         if(_pending.IntervalComplete){_intervals++;_physical=null;_targets.Clear();_mechanics=null;}
         _lastReleased=sha256;_pending=null;_sensorySteps.Clear();_originalNucleus=null;_projected=null;_receipts=null;_motorFrame=null;
     }
+    internal IReadOnlyDictionary<string,DynamicMuscleSnapshot> CaptureMuscles()
+    {Owner();return _motor.CaptureMuscles();}
     internal NativeCanalMotorStatus Capture()
     {Owner();return new(_initialized,_intervals,_pending,_failure,EvidenceJson(null));}
     private string EvidenceJson(bool? complete)=>Serialize(new{Version,Fingerprint,Initialized=_initialized,CompletedIntervals=_intervals,

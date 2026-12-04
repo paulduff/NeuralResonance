@@ -16,7 +16,7 @@ public sealed class NativeCanalMotorLoopTests
     static readonly JsonSerializerOptions Options=new(){NumberHandling=JsonNumberHandling.AllowNamedFloatingPointLiterals};
     static string Json(object value)=>JsonSerializer.Serialize(value,Options);
     const string Instance="isolated-native-loop-vestibular";
-    sealed class Rig:IDisposable
+    internal sealed class Rig:IDisposable
     {
         internal readonly Peer Peer;
         internal readonly NativeArticulatedBody Body;
@@ -65,7 +65,7 @@ public sealed class NativeCanalMotorLoopTests
                 [SlowMotorUnitDefinition.NagamoriSlowUnit1(MotorAxonContact.Create(cells[i].Identity.Instance,cells[i].Identity.Neuron,cells[i].Identity.Projection,"unit-"+i,2.0625))],
                 DynamicMuscleGeometry.NagamoriTibialisAnterior.OptimalFiberLengthMeters)).ToArray();
         }
-        internal NativeCanalMotorLoop Connect(NativeArticulatedHeadInput? head=null)=>new(Body,head??Head,Attachment,Sensory,Circuit,"L",Muscles,2,4);
+        internal NativeCanalMotorLoop Connect(NativeArticulatedHeadInput? head=null,NativeFeedbackKeepalive? keepalive=null)=>new(Body,head??Head,Attachment,Sensory,Circuit,"L",Muscles,2,4,keepalive);
         public void Dispose(){Circuit.Dispose();Sensory.Dispose();}
     }
     static StreamWriter? Evidence()

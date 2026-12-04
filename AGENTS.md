@@ -1,3 +1,29 @@
+INITIALIZATION REVIEWED; ACTUAL UNITY FEEDBACK CANDIDATE PREPARED — 4 December:
+Paul reported 80b501 complete. All 24 cases passed; both 2,990-file copies
+(314,373,861 bytes each), 2,381 Git files, binaries and runtime verified. Both
+saved analyses reproduced exactly. Loaded sensory state/fingerprint exact;
+147 source rows per TA, 294 distinct motor declarations retained. Four-file
+review plus manifest D:-backed. ZERO completion reports pending.
+Actual NativeActiveFeedbackStudy now joins the original active source cells,
+VN/RF/spinal circuit, detailed motor cells, full slow populations and the
+qualified named-player body. No fixture spikes or forces in the native stage.
+Two right-canal reference cells are separately owned, not bilateral calibration.
+Native host/wire match the original qualified player; no Unity rebuild or
+selection of the unresolved routed-knee candidate. Original biological kernels
+and old test methods unchanged. Default loop behavior/fingerprint retained;
+opt-in keepalive inspects without advancing body/head/neural time and journals
+the actual receipts. Six new controls include joined-loop fault/closure cases.
+Prepared runner: 58 component cases, then two actual native cases, eight body
+intervals each (~40 ms), 8,192/16,384 sensory steps per interval, all 294 MUs,
+393,216 sensory steps total. Starts paused, driver owns individual steps;
+native player visible. Full saved original event/force accounting retains prior
+bounds. No standing, full-loop accuracy, physiology or live brain claim.
+Author builds/syntax/inventory ready; new tests/native stage NOT launched yet.
+Freeze/push, verify initial D: backup, then launch the independent PowerShell
+window. Do not monitor; await Paul's final footer. Goal active/incomplete.
+See docs/DNNE_Actual_Active_Feedback_2026-12-04.md.
+This supersedes pending 80b501 below.
+
 FULL-POPULATION/ACTIVE INITIALIZATION WINDOW LAUNCHED — 4 December, pushed 35816a0:
 `D:/DNNE-build-work/native-feedback-setup-20261204-80b501`, independent visible
 task `DNNE-Feedback-Setup-047348faaada`. Working/frozen data-only preflights pass;

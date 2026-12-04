@@ -1,3 +1,30 @@
+CORRECTED FEEDBACK REVIEWED; FULL-POPULATION/ACTIVE INITIALIZATION PREPARED — 4 December:
+Paul reported 6d9bfa complete. All 415 cases passed; both 3,001-file copies
+(1,516,891,096 bytes each), 2,372 archived Git files, binaries and selected
+runtime verified. Five saved analyses reproduced exactly without model/test
+reruns. Seven-file review plus manifest D:-backed. ac5cba remains FAILED.
+523 original source emissions / 1,046 primary+collateral contact events; 294
+fresh motor owners; two peer body intervals/eight frames/64 peripheral steps.
+This is still prescribed-peer/passive-sensory evidence, not Unity feedback.
+ZERO completion reports pending. No unreported study was accessed.
+New candidate retains every original slow muscle row (147 per named TA), one
+motor cell/axon/NMJ per unit, saved passive lengths/equilibria, and explicit
+row-interleaved descending boutons. Motor/receptor assumptions uncalibrated.
+Active sensory factory retains original loaded state/equations/clock choices;
+a second identity is another reference cell at the same right-canal attachment,
+not a calibrated left labyrinth. No artificial spikes or population event replay.
+Seven prospective initialization controls plus 17 retained owner/arbor controls
+form a 24-case rig. Author assemblies and Python/PowerShell syntax/inventory
+pass. New tests have NOT run. No actual Unity driver has launched. Existing
+biological kernels and prior tests unchanged. Four fixture inputs checked
+against both original preserved copies/manifests; original failures retained.
+Next: freeze/push, launch one visible independent PowerShell window; await
+Paul's completion footer without live monitoring. Then prepare actual Unity
+integration, including a checked read-only keepalive during expensive sensory
+work. Two dorsiflexors do not establish standing. Goal active/incomplete.
+See docs/DNNE_Active_Feedback_Preparation_2026-12-04.md.
+This supersedes pending 6d9bfa below.
+
 CORRECTED FEEDBACK/AXON WINDOW LAUNCHED — 4 December, pushed `1b6689f`:
 `D:/DNNE-build-work/native-feedback-20261204-6d9bfa`, independent visible task
 `DNNE-Native-Feedback-fb710eccf0d2`. Working/frozen data-only preflights pass;

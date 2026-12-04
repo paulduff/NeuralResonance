@@ -1,0 +1,1831 @@
+{
+  "provenance": [
+    {
+      "package": "D:\\DNNE-build-work\\native-canal-20261123-184323",
+      "path": "connected-input.json",
+      "sha256": "582D443E59D908EB2C2A3CEB9F712601B82BD13A081E1A3434A5F806835DD8EE",
+      "backup": "D:\\DNNE-desktop-runs\\UnityWorld\\native-canal-20261123-184323",
+      "manifestSha256": "4F6CB50890566E75EBC56B394BEF9E778B6634D0711828383E593B26F43BF7E8"
+    },
+    {
+      "package": "D:\\DNNE-build-work\\native-canal-20261123-184323",
+      "path": "native/quiet-n8192/initial.json",
+      "sha256": "3FAF2E56A9F38A2BB95869C0732D6638A0329ED143C61593E1216E8F6C4174A0",
+      "backup": "D:\\DNNE-desktop-runs\\UnityWorld\\native-canal-20261123-184323",
+      "manifestSha256": "4F6CB50890566E75EBC56B394BEF9E778B6634D0711828383E593B26F43BF7E8"
+    },
+    {
+      "package": "D:\\DNNE-build-work\\native-canal-20261123-184323",
+      "path": "native/quiet-n8192/heads.jsonl",
+      "sha256": "159D2184D23EDBC25ADAB2342C0A3F5668E9C3E644A25F862814932E3FAE5EFB",
+      "backup": "D:\\DNNE-desktop-runs\\UnityWorld\\native-canal-20261123-184323",
+      "manifestSha256": "4F6CB50890566E75EBC56B394BEF9E778B6634D0711828383E593B26F43BF7E8"
+    }
+  ],
+  "protocol": {
+    "version": "prescribed-head-midpoint-afferent-v1",
+    "forcingPolicy": "MidpointHeld",
+    "activationPolicy": "EndpointHold",
+    "fixture": {
+      "key": "joint-2-uniform-1-behind",
+      "sensory": {
+        "index": 72,
+        "key": "2-uniform-mixed-baseline",
+        "hairParameters": {
+          "basolateralAreaSquareMicrometers": 340.21,
+          "cleftFacingAreaSquareMicrometers": 294.63,
+          "apicalCapacitancePf": 3.0,
+          "specificCapacitancePfPerSquareMicrometer": 0.01,
+          "metMaximumNs": 5.0,
+          "potassiumLowMaximumNs": 80.0,
+          "calciumMaximumNs": 0.5,
+          "hcn1MaximumNs": 4.2,
+          "pumpDensityPerSquareMicrometer": 1000.0,
+          "endolymphPotentialMv": 5.0,
+          "metReversalMv": 0.0
+        },
+        "calyxParameters": {
+          "innerAreaSquareMicrometers": 294.63,
+          "outerAreaSquareMicrometers": 288.33,
+          "specificCapacitancePfPerSquareMicrometer": 0.01,
+          "kv74MaximumNs": 24.0,
+          "kv74InnerFraction": 0.8,
+          "hcn2MaximumNs": 3.7,
+          "hcn2InnerFraction": 0.5,
+          "innerPumpDensityPerSquareMicrometer": 1000.0,
+          "outerPumpDensityPerSquareMicrometer": 2000.0,
+          "innerKccMaximumPaPerSquareMicrometer": 2.0,
+          "outerLeakNs": 2.0
+        },
+        "topology": {
+          "hairCellId": "coupled-fixture-hair",
+          "hairApicalPf": 3.0,
+          "hairPerilymphPf": 0.45579999999999987,
+          "material": {
+            "potassiumDiffusionSquareMicrometersPerMs": 0.81,
+            "sodiumDiffusionSquareMicrometersPerMs": 0.56,
+            "thermalVoltageMv": 26.0,
+            "otherIonConductivityNsPerMicrometer": 600.0
+          },
+          "compartments": [
+            {
+              "id": "p00",
+              "volumeCubicMicrometers": 4.0,
+              "hairCleftPf": 1.47315,
+              "calyxInnerPf": 1.47315,
+              "calyxOuterPf": 1.4416499999999999
+            },
+            {
+              "id": "p01",
+              "volumeCubicMicrometers": 4.0,
+              "hairCleftPf": 1.47315,
+              "calyxInnerPf": 1.47315,
+              "calyxOuterPf": 1.4416499999999999
+            }
+          ],
+          "connections": [
+            {
+              "id": "e00",
+              "leftId": "p00",
+              "rightId": "p01",
+              "cleftFaceAreaSquareMicrometers": 0.02,
+              "centerDistanceMicrometers": 0.5,
+              "calyxAxialConductanceNs": 3.0
+            }
+          ],
+          "reservoir": {
+            "id": "perilymph",
+            "potassiumMm": 5.0,
+            "sodiumMm": 140.0
+          },
+          "faces": [
+            {
+              "id": "apex",
+              "compartmentId": "p01",
+              "areaSquareMicrometers": 0.02,
+              "centerToBathDistanceMicrometers": 0.25
+            }
+          ]
+        },
+        "hairMv": -74.32872457523013,
+        "perilymphMv": 0.0,
+        "bundleDisplacementNanometers": 0.0,
+        "states": [
+          {
+            "id": "p00",
+            "cleftMv": 3.6889081930053087,
+            "calyxMv": -63.370408179347095,
+            "potassiumMm": 7.271813464439154,
+            "sodiumMm": 121.30714723653716
+          },
+          {
+            "id": "p01",
+            "cleftMv": 1.8863616770441958,
+            "calyxMv": -62.85459860071863,
+            "potassiumMm": 7.667189346948334,
+            "sodiumMm": 130.37300995414924
+          }
+        ],
+        "inputs": [
+          {
+            "id": "p00",
+            "hairGates": {
+              "potassiumLow": 0.667747887114908,
+              "calcium": 0.0028286893674545357,
+              "hcn1": 0.14652592042135593
+            },
+            "calyxGates": {
+              "innerKv74": 0.28065654352608643,
+              "innerHcn2": 0.08408521224402998,
+              "outerKv74": 0.3294551169299936,
+              "outerHcn2": 0.06277397394598698
+            },
+            "axonOutgoingPa": 0.0
+          },
+          {
+            "id": "p01",
+            "hairGates": {
+              "potassiumLow": 0.7912895560520664,
+              "calcium": 0.003855755069524214,
+              "hcn1": 0.1163772449101634
+            },
+            "calyxGates": {
+              "innerKv74": 0.31081539474778647,
+              "innerHcn2": 0.07002908137965153,
+              "outerKv74": 0.33661572772477855,
+              "outerHcn2": 0.06022968259470625
+            },
+            "axonOutgoingPa": 0.0
+          }
+        ]
+      },
+      "cableTopology": {
+        "nodes": [
+          {
+            "id": "unmyelinated-000",
+            "lengthMicrometers": 8.0,
+            "radiusMicrometers": 1.5,
+            "membrane": {
+              "specificCapacitancePfPerSquareMicrometer": 0.01,
+              "sodiumMaximumNsPerSquareMicrometer": 30.0,
+              "kv1MaximumNsPerSquareMicrometer": 0.0,
+              "kv7MaximumNsPerSquareMicrometer": 0.0,
+              "kv34MaximumNsPerSquareMicrometer": 0.0,
+              "insidePotassiumMm": 150.0,
+              "outsidePotassiumMm": 5.0,
+              "insideSodiumMm": 12.0,
+              "outsideSodiumMm": 140.0,
+              "thermalVoltageMv": 26.0
+            }
+          },
+          {
+            "id": "heminode-000",
+            "lengthMicrometers": 1.0,
+            "radiusMicrometers": 1.5,
+            "membrane": {
+              "specificCapacitancePfPerSquareMicrometer": 0.01,
+              "sodiumMaximumNsPerSquareMicrometer": 120.0,
+              "kv1MaximumNsPerSquareMicrometer": 0.13,
+              "kv7MaximumNsPerSquareMicrometer": 0.1,
+              "kv34MaximumNsPerSquareMicrometer": 0.2,
+              "insidePotassiumMm": 150.0,
+              "outsidePotassiumMm": 5.0,
+              "insideSodiumMm": 12.0,
+              "outsideSodiumMm": 140.0,
+              "thermalVoltageMv": 26.0
+            }
+          },
+          {
+            "id": "internode1-000",
+            "lengthMicrometers": 71.0,
+            "radiusMicrometers": 1.5,
+            "membrane": {
+              "specificCapacitancePfPerSquareMicrometer": 2e-05,
+              "sodiumMaximumNsPerSquareMicrometer": 0.0,
+              "kv1MaximumNsPerSquareMicrometer": 0.0,
+              "kv7MaximumNsPerSquareMicrometer": 0.0,
+              "kv34MaximumNsPerSquareMicrometer": 0.0,
+              "insidePotassiumMm": 150.0,
+              "outsidePotassiumMm": 5.0,
+              "insideSodiumMm": 12.0,
+              "outsideSodiumMm": 140.0,
+              "thermalVoltageMv": 26.0
+            }
+          },
+          {
+            "id": "node1-000",
+            "lengthMicrometers": 2.0,
+            "radiusMicrometers": 1.5,
+            "membrane": {
+              "specificCapacitancePfPerSquareMicrometer": 0.01,
+              "sodiumMaximumNsPerSquareMicrometer": 120.0,
+              "kv1MaximumNsPerSquareMicrometer": 0.13,
+              "kv7MaximumNsPerSquareMicrometer": 0.1,
+              "kv34MaximumNsPerSquareMicrometer": 0.2,
+              "insidePotassiumMm": 150.0,
+              "outsidePotassiumMm": 5.0,
+              "insideSodiumMm": 12.0,
+              "outsideSodiumMm": 140.0,
+              "thermalVoltageMv": 26.0
+            }
+          },
+          {
+            "id": "internode2-000",
+            "lengthMicrometers": 300.0,
+            "radiusMicrometers": 1.5,
+            "membrane": {
+              "specificCapacitancePfPerSquareMicrometer": 2e-05,
+              "sodiumMaximumNsPerSquareMicrometer": 0.0,
+              "kv1MaximumNsPerSquareMicrometer": 0.0,
+              "kv7MaximumNsPerSquareMicrometer": 0.0,
+              "kv34MaximumNsPerSquareMicrometer": 0.0,
+              "insidePotassiumMm": 150.0,
+              "outsidePotassiumMm": 5.0,
+              "insideSodiumMm": 12.0,
+              "outsideSodiumMm": 140.0,
+              "thermalVoltageMv": 26.0
+            }
+          },
+          {
+            "id": "node2-000",
+            "lengthMicrometers": 2.0,
+            "radiusMicrometers": 1.5,
+            "membrane": {
+              "specificCapacitancePfPerSquareMicrometer": 0.01,
+              "sodiumMaximumNsPerSquareMicrometer": 120.0,
+              "kv1MaximumNsPerSquareMicrometer": 0.13,
+              "kv7MaximumNsPerSquareMicrometer": 0.1,
+              "kv34MaximumNsPerSquareMicrometer": 0.2,
+              "insidePotassiumMm": 150.0,
+              "outsidePotassiumMm": 5.0,
+              "insideSodiumMm": 12.0,
+              "outsideSodiumMm": 140.0,
+              "thermalVoltageMv": 26.0
+            }
+          },
+          {
+            "id": "distal-000",
+            "lengthMicrometers": 41.0,
+            "radiusMicrometers": 1.5,
+            "membrane": {
+              "specificCapacitancePfPerSquareMicrometer": 2e-05,
+              "sodiumMaximumNsPerSquareMicrometer": 0.0,
+              "kv1MaximumNsPerSquareMicrometer": 0.0,
+              "kv7MaximumNsPerSquareMicrometer": 0.0,
+              "kv34MaximumNsPerSquareMicrometer": 0.0,
+              "insidePotassiumMm": 150.0,
+              "outsidePotassiumMm": 5.0,
+              "insideSodiumMm": 12.0,
+              "outsideSodiumMm": 140.0,
+              "thermalVoltageMv": 26.0
+            }
+          }
+        ],
+        "edges": [
+          {
+            "id": "edge-0001",
+            "leftId": "unmyelinated-000",
+            "rightId": "heminode-000",
+            "crossSectionSquareMicrometers": 7.0685834705770345,
+            "centerDistanceMicrometers": 4.5,
+            "conductivityNsPerMicrometer": 1000.0
+          },
+          {
+            "id": "edge-0002",
+            "leftId": "heminode-000",
+            "rightId": "internode1-000",
+            "crossSectionSquareMicrometers": 7.0685834705770345,
+            "centerDistanceMicrometers": 36.0,
+            "conductivityNsPerMicrometer": 1000.0
+          },
+          {
+            "id": "edge-0003",
+            "leftId": "internode1-000",
+            "rightId": "node1-000",
+            "crossSectionSquareMicrometers": 7.0685834705770345,
+            "centerDistanceMicrometers": 36.5,
+            "conductivityNsPerMicrometer": 1000.0
+          },
+          {
+            "id": "edge-0004",
+            "leftId": "node1-000",
+            "rightId": "internode2-000",
+            "crossSectionSquareMicrometers": 7.0685834705770345,
+            "centerDistanceMicrometers": 151.0,
+            "conductivityNsPerMicrometer": 1000.0
+          },
+          {
+            "id": "edge-0005",
+            "leftId": "internode2-000",
+            "rightId": "node2-000",
+            "crossSectionSquareMicrometers": 7.0685834705770345,
+            "centerDistanceMicrometers": 151.0,
+            "conductivityNsPerMicrometer": 1000.0
+          },
+          {
+            "id": "edge-0006",
+            "leftId": "node2-000",
+            "rightId": "distal-000",
+            "crossSectionSquareMicrometers": 7.0685834705770345,
+            "centerDistanceMicrometers": 21.5,
+            "conductivityNsPerMicrometer": 1000.0
+          }
+        ],
+        "terminals": [
+          {
+            "id": "calyx",
+            "nodeId": "unmyelinated-000",
+            "conductanceNs": 1767.1458676442585
+          },
+          {
+            "id": "distal-sealed",
+            "nodeId": "distal-000",
+            "conductanceNs": 0.0
+          }
+        ]
+      },
+      "attachments": [
+        {
+          "terminalId": "calyx",
+          "cleftCompartmentId": "p00"
+        }
+      ],
+      "cableStates": [
+        {
+          "id": "distal-000",
+          "potentialMv": -63.698301406753245,
+          "gates": {
+            "sodiumActivation": 0.04123177409439564,
+            "sodiumInactivation": 0.07467844792354433,
+            "kv1Activation": 0.05872285309152014,
+            "kv7Activation": 0.04447481582520819,
+            "kv34Activation": 0.02163511781507707,
+            "kv34Inactivation": 0.4040319667652377
+          }
+        },
+        {
+          "id": "heminode-000",
+          "potentialMv": -63.38463338800705,
+          "gates": {
+            "sodiumActivation": 0.04291717720467974,
+            "sodiumInactivation": 0.07114531906185341,
+            "kv1Activation": 0.061212941183946615,
+            "kv7Activation": 0.04631133790803221,
+            "kv34Activation": 0.022430171041084124,
+            "kv34Inactivation": 0.39040263573319656
+          }
+        },
+        {
+          "id": "internode1-000",
+          "potentialMv": -63.435650332874864,
+          "gates": {
+            "sodiumActivation": 0.042638639511768606,
+            "sodiumInactivation": 0.07170926985939875,
+            "kv1Activation": 0.06080132025794675,
+            "kv7Activation": 0.04600779597977977,
+            "kv34Activation": 0.02229894152481206,
+            "kv34Inactivation": 0.3926083867725294
+          }
+        },
+        {
+          "id": "internode2-000",
+          "potentialMv": -63.592838626587316,
+          "gates": {
+            "sodiumActivation": 0.04179125741200499,
+            "sodiumInactivation": 0.07347288426437777,
+            "kv1Activation": 0.05954929727811434,
+            "kv7Activation": 0.045084415931494176,
+            "kv34Activation": 0.021899310102555313,
+            "kv34Inactivation": 0.3994317735506318
+          }
+        },
+        {
+          "id": "node1-000",
+          "potentialMv": -63.48737584642139,
+          "gates": {
+            "sodiumActivation": 0.04235799708519975,
+            "sodiumInactivation": 0.07228526215036832,
+            "kv1Activation": 0.06038662636191491,
+            "kv7Activation": 0.04570197196468842,
+            "kv34Activation": 0.022166655419897867,
+            "kv34Inactivation": 0.39484925560672396
+          }
+        },
+        {
+          "id": "node2-000",
+          "potentialMv": -63.698301406753245,
+          "gates": {
+            "sodiumActivation": 0.04123177409439564,
+            "sodiumInactivation": 0.07467844792354433,
+            "kv1Activation": 0.05872285309152014,
+            "kv7Activation": 0.04447481582520819,
+            "kv34Activation": 0.02163511781507707,
+            "kv34Inactivation": 0.4040319667652377
+          }
+        },
+        {
+          "id": "unmyelinated-000",
+          "potentialMv": -63.37661654660746,
+          "gates": {
+            "sodiumActivation": 0.042961104543947255,
+            "sodiumInactivation": 0.07105707260067473,
+            "kv1Activation": 0.06127785998078953,
+            "kv7Activation": 0.046359209623221556,
+            "kv34Activation": 0.02245086103529666,
+            "kv34Inactivation": 0.3900564268628105
+          }
+        }
+      ]
+    },
+    "nonlinearSettings": {
+      "voltageAbsoluteToleranceMv": 1e-12,
+      "ionAbsoluteToleranceMm": 1e-14,
+      "gateAbsoluteTolerance": 1e-15,
+      "relativeTolerance": 1e-14,
+      "maximumNewtonIterations": 12,
+      "maximumLineSearchHalvings": 16
+    },
+    "observationNode": "node2-000",
+    "thresholdMv": 0.0,
+    "bundle": {
+      "geometry": {
+        "organId": "declared-right-labyrinth-1",
+        "canal": 0,
+        "source": "Ifediba Table A1 material/aspect; circular geometry inferred from published HC stiffness, not measured Avatar anatomy",
+        "sourceSha256": "07724245a89d5bf4959de50181830d932f70ad15ba402c6ffaef00dc2f0db1e2",
+        "shearModulusPascal": 0.37,
+        "thicknessOverRadius": 0.5
+      },
+      "attachment": {
+        "hairCellId": "ddc1d6ab-dc76-413d-b879-dc70d0d34e56",
+        "rootXOverRadius": 0.0,
+        "bundleLengthMeters": 4e-05,
+        "excitatoryPolarity": 1,
+        "source": "Declared central 40 micrometre attachment and positive polarity; species transfer and human calibration unqualified"
+      }
+    }
+  },
+  "originalInitial": {
+    "binding": {
+      "physicalClock": {
+        "sessionId": "152b4668-eac1-4a49-aee0-9890765ccb00",
+        "bodyId": "full-avatar-native",
+        "sourceId": "avatar_unity_body",
+        "initialPhysicsStep": 0,
+        "physicsStepMs": 4.999999888241291,
+        "physicalEpochMs": 0,
+        "neuralEpochMs": 1000,
+        "fingerprint": "F06B84A76A22A4D7D2E89FE7EAF0535B998B49A31B374BB8AE8C15D1AFE6A4B4"
+      },
+      "mechanicalTicksPerInterval": 262144,
+      "sourceStepsPerInterval": 8192,
+      "mechanicalTicksPerSourceStep": 32,
+      "firstAngularStep": 1,
+      "sourceEpochMs": 1004.9999998882413,
+      "sourceStepMs": 0.0006103515488575795,
+      "fingerprint": "485B6BA277ED21FE5C5C528D44D82547424CC5BAF47055CE10832BBE6E28B45F"
+    },
+    "source": {
+      "sessionId": "152b4668-eac1-4a49-aee0-9890765ccb00",
+      "cellId": "ddc1d6ab-dc76-413d-b879-dc70d0d34e56",
+      "instanceKey": "isolated-native-canal-afferent",
+      "neuronId": "ddc1d6ab-dc76-413d-b879-dc70d0d34e56",
+      "cableNodeId": "node2-000",
+      "observationFingerprint": "A51101E8306E02759E0DCC6D7FDAD2833B4F2C68B57888607156C310AA739A13",
+      "epochMs": 1004.9999998882413,
+      "stepMs": 0.0006103515488575795
+    },
+    "fingerprint": "DCDC38149173A2B70BC18AD8BAEBB8C808AE8E2A89E07DEFE5DDACD64F5B4EED",
+    "neuronal": {
+      "sessionId": "152b4668-eac1-4a49-aee0-9890765ccb00",
+      "cellId": "ddc1d6ab-dc76-413d-b879-dc70d0d34e56",
+      "version": "joint-hair-cleft-calyx-axon-sdirk2-compensated-v1",
+      "fingerprint": "1065EFFA70BE39C2AA56E8A603AB97C35A1AE60F232913D16442EC4E6DDB219E",
+      "initialStateFingerprint": "8D3BA14CDAB2FDBF1153FB2DCCFF7FCCB7D2353899528D49D32D363BC357E9CD",
+      "completedSteps": 0,
+      "epochMs": 1004.9999998882413,
+      "timeMs": 1004.9999998882413,
+      "perilymphMv": 0,
+      "settings": {
+        "stepMs": 0.0006103515488575795,
+        "voltageAbsoluteToleranceMv": 1e-12,
+        "ionAbsoluteToleranceMm": 1e-14,
+        "gateAbsoluteTolerance": 1e-15,
+        "relativeTolerance": 1e-14,
+        "maximumNewtonIterations": 12,
+        "maximumLineSearchHalvings": 16
+      },
+      "stateLabels": [
+        "hairMv",
+        "p00/cleftMv",
+        "p00/calyxMv",
+        "p00/potassiumMm",
+        "p00/sodiumMm",
+        "p00/hairPotassiumLow",
+        "p00/hairCalcium",
+        "p00/hairHcn1",
+        "p00/calyxInnerKv74",
+        "p00/calyxInnerHcn2",
+        "p00/calyxOuterKv74",
+        "p00/calyxOuterHcn2",
+        "p01/cleftMv",
+        "p01/calyxMv",
+        "p01/potassiumMm",
+        "p01/sodiumMm",
+        "p01/hairPotassiumLow",
+        "p01/hairCalcium",
+        "p01/hairHcn1",
+        "p01/calyxInnerKv74",
+        "p01/calyxInnerHcn2",
+        "p01/calyxOuterKv74",
+        "p01/calyxOuterHcn2",
+        "axon/distal-000/potentialMv",
+        "axon/distal-000/sodiumActivation",
+        "axon/distal-000/sodiumInactivation",
+        "axon/distal-000/kv1Activation",
+        "axon/distal-000/kv7Activation",
+        "axon/distal-000/kv34Activation",
+        "axon/distal-000/kv34Inactivation",
+        "axon/heminode-000/potentialMv",
+        "axon/heminode-000/sodiumActivation",
+        "axon/heminode-000/sodiumInactivation",
+        "axon/heminode-000/kv1Activation",
+        "axon/heminode-000/kv7Activation",
+        "axon/heminode-000/kv34Activation",
+        "axon/heminode-000/kv34Inactivation",
+        "axon/internode1-000/potentialMv",
+        "axon/internode1-000/sodiumActivation",
+        "axon/internode1-000/sodiumInactivation",
+        "axon/internode1-000/kv1Activation",
+        "axon/internode1-000/kv7Activation",
+        "axon/internode1-000/kv34Activation",
+        "axon/internode1-000/kv34Inactivation",
+        "axon/internode2-000/potentialMv",
+        "axon/internode2-000/sodiumActivation",
+        "axon/internode2-000/sodiumInactivation",
+        "axon/internode2-000/kv1Activation",
+        "axon/internode2-000/kv7Activation",
+        "axon/internode2-000/kv34Activation",
+        "axon/internode2-000/kv34Inactivation",
+        "axon/node1-000/potentialMv",
+        "axon/node1-000/sodiumActivation",
+        "axon/node1-000/sodiumInactivation",
+        "axon/node1-000/kv1Activation",
+        "axon/node1-000/kv7Activation",
+        "axon/node1-000/kv34Activation",
+        "axon/node1-000/kv34Inactivation",
+        "axon/node2-000/potentialMv",
+        "axon/node2-000/sodiumActivation",
+        "axon/node2-000/sodiumInactivation",
+        "axon/node2-000/kv1Activation",
+        "axon/node2-000/kv7Activation",
+        "axon/node2-000/kv34Activation",
+        "axon/node2-000/kv34Inactivation",
+        "axon/unmyelinated-000/potentialMv",
+        "axon/unmyelinated-000/sodiumActivation",
+        "axon/unmyelinated-000/sodiumInactivation",
+        "axon/unmyelinated-000/kv1Activation",
+        "axon/unmyelinated-000/kv7Activation",
+        "axon/unmyelinated-000/kv34Activation",
+        "axon/unmyelinated-000/kv34Inactivation"
+      ],
+      "initialValues": [
+        -74.32872457523013,
+        3.6889081930053087,
+        -63.370408179347095,
+        7.271813464439154,
+        121.30714723653716,
+        0.667747887114908,
+        0.0028286893674545357,
+        0.14652592042135593,
+        0.28065654352608643,
+        0.08408521224402998,
+        0.3294551169299936,
+        0.06277397394598698,
+        1.8863616770441958,
+        -62.85459860071863,
+        7.667189346948334,
+        130.37300995414924,
+        0.7912895560520664,
+        0.003855755069524214,
+        0.1163772449101634,
+        0.31081539474778647,
+        0.07002908137965153,
+        0.33661572772477855,
+        0.06022968259470625,
+        -63.698301406753245,
+        0.04123177409439564,
+        0.07467844792354433,
+        0.05872285309152014,
+        0.04447481582520819,
+        0.02163511781507707,
+        0.4040319667652377,
+        -63.38463338800705,
+        0.04291717720467974,
+        0.07114531906185341,
+        0.061212941183946615,
+        0.04631133790803221,
+        0.022430171041084124,
+        0.39040263573319656,
+        -63.435650332874864,
+        0.042638639511768606,
+        0.07170926985939875,
+        0.06080132025794675,
+        0.04600779597977977,
+        0.02229894152481206,
+        0.3926083867725294,
+        -63.592838626587316,
+        0.04179125741200499,
+        0.07347288426437777,
+        0.05954929727811434,
+        0.045084415931494176,
+        0.021899310102555313,
+        0.3994317735506318,
+        -63.48737584642139,
+        0.04235799708519975,
+        0.07228526215036832,
+        0.06038662636191491,
+        0.04570197196468842,
+        0.022166655419897867,
+        0.39484925560672396,
+        -63.698301406753245,
+        0.04123177409439564,
+        0.07467844792354433,
+        0.05872285309152014,
+        0.04447481582520819,
+        0.02163511781507707,
+        0.4040319667652377,
+        -63.37661654660746,
+        0.042961104543947255,
+        0.07105707260067473,
+        0.06127785998078953,
+        0.046359209623221556,
+        0.02245086103529666,
+        0.3900564268628105
+      ],
+      "values": [
+        -74.32872457523013,
+        3.6889081930053087,
+        -63.370408179347095,
+        7.271813464439154,
+        121.30714723653716,
+        0.667747887114908,
+        0.0028286893674545357,
+        0.14652592042135593,
+        0.28065654352608643,
+        0.08408521224402998,
+        0.3294551169299936,
+        0.06277397394598698,
+        1.8863616770441958,
+        -62.85459860071863,
+        7.667189346948334,
+        130.37300995414924,
+        0.7912895560520664,
+        0.003855755069524214,
+        0.1163772449101634,
+        0.31081539474778647,
+        0.07002908137965153,
+        0.33661572772477855,
+        0.06022968259470625,
+        -63.698301406753245,
+        0.04123177409439564,
+        0.07467844792354433,
+        0.05872285309152014,
+        0.04447481582520819,
+        0.02163511781507707,
+        0.4040319667652377,
+        -63.38463338800705,
+        0.04291717720467974,
+        0.07114531906185341,
+        0.061212941183946615,
+        0.04631133790803221,
+        0.022430171041084124,
+        0.39040263573319656,
+        -63.435650332874864,
+        0.042638639511768606,
+        0.07170926985939875,
+        0.06080132025794675,
+        0.04600779597977977,
+        0.02229894152481206,
+        0.3926083867725294,
+        -63.592838626587316,
+        0.04179125741200499,
+        0.07347288426437777,
+        0.05954929727811434,
+        0.045084415931494176,
+        0.021899310102555313,
+        0.3994317735506318,
+        -63.48737584642139,
+        0.04235799708519975,
+        0.07228526215036832,
+        0.06038662636191491,
+        0.04570197196468842,
+        0.022166655419897867,
+        0.39484925560672396,
+        -63.698301406753245,
+        0.04123177409439564,
+        0.07467844792354433,
+        0.05872285309152014,
+        0.04447481582520819,
+        0.02163511781507707,
+        0.4040319667652377,
+        -63.37661654660746,
+        0.042961104543947255,
+        0.07105707260067473,
+        0.06127785998078953,
+        0.046359209623221556,
+        0.02245086103529666,
+        0.3900564268628105
+      ],
+      "additionResiduals": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "ledgerLabels": [
+        "metOutwardChargeFc",
+        "endolymphHoldingChargeFc",
+        "perilymphHoldingChargeFc",
+        "membrane/p00/hairToCleftChargeFc",
+        "membrane/p00/calyxToCleftChargeFc",
+        "membrane/p00/calyxToPerilymphChargeFc",
+        "membrane/p00/calyxToAxonChargeFc",
+        "membrane/p00/hairPotassiumAttomoles",
+        "membrane/p00/hairSodiumAttomoles",
+        "membrane/p00/calyxPotassiumAttomoles",
+        "membrane/p00/calyxSodiumAttomoles",
+        "membrane/p01/hairToCleftChargeFc",
+        "membrane/p01/calyxToCleftChargeFc",
+        "membrane/p01/calyxToPerilymphChargeFc",
+        "membrane/p01/calyxToAxonChargeFc",
+        "membrane/p01/hairPotassiumAttomoles",
+        "membrane/p01/hairSodiumAttomoles",
+        "membrane/p01/calyxPotassiumAttomoles",
+        "membrane/p01/calyxSodiumAttomoles",
+        "edge/e00/potassiumLeftToRightAttomoles",
+        "edge/e00/sodiumLeftToRightAttomoles",
+        "edge/e00/cleftLeftToRightChargeFc",
+        "edge/e00/calyxLeftToRightChargeFc",
+        "apex/apex/potassiumToBathAttomoles",
+        "apex/apex/sodiumToBathAttomoles",
+        "apex/apex/chargeToBathFc",
+        "axon-membrane/distal-000/outwardChargeFc",
+        "axon-membrane/heminode-000/outwardChargeFc",
+        "axon-membrane/internode1-000/outwardChargeFc",
+        "axon-membrane/internode2-000/outwardChargeFc",
+        "axon-membrane/node1-000/outwardChargeFc",
+        "axon-membrane/node2-000/outwardChargeFc",
+        "axon-membrane/unmyelinated-000/outwardChargeFc",
+        "axon-edge/edge-0001/leftToRightChargeFc",
+        "axon-edge/edge-0002/leftToRightChargeFc",
+        "axon-edge/edge-0003/leftToRightChargeFc",
+        "axon-edge/edge-0004/leftToRightChargeFc",
+        "axon-edge/edge-0005/leftToRightChargeFc",
+        "axon-edge/edge-0006/leftToRightChargeFc",
+        "axon-terminal/calyx/nodeToCalyxChargeFc",
+        "axon-terminal/distal-sealed/nodeToCalyxChargeFc"
+      ],
+      "ledgers": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "ledgerAdditionResiduals": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "maximumChargeResidualFc": 0,
+      "maximumIonResidualAttomoles": 0,
+      "maximumCableChargeResidualFc": 0,
+      "maximumInterfaceChargeResidualFc": 0,
+      "nonlinearEvaluations": 0,
+      "maximumNewtonIterations": 0,
+      "maximumAcceptedScaledResidual": 0,
+      "mostRecentHeldInput": null,
+      "failure": null
+    },
+    "mechanical": {
+      "fingerprint": "F8ACA65829CF7225D28F63723D371BB48C11F973B6D1EEEE5446808F1AA8192D",
+      "stiffness": {
+        "mechanicalParametersFingerprint": "94A1367E427245B7CD844B328E442C152DCE3A96744E3A4E47360E736C9006CB",
+        "fieldFingerprint": "7E386F1A387B667E855B539F5565A3EE9839A3A50D242E9BDD1105AD9EFEE230",
+        "mechanicalStiffnessPascalPerCubicMeter": 1701600000,
+        "fieldStiffnessPascalPerCubicMeter": 1701599999.9999993,
+        "relativeDifference": 4.440892098500626e-16
+      },
+      "mechanics": {
+        "mechanics": {
+          "version": "physical-clock-graded-canal-held-input-v1",
+          "fingerprint": "FBC63B91D7BB6648882812103169F57749F878C6A1C49414864A16860E800597",
+          "completedThroughStep": 1,
+          "physicalTimeMs": 4.999999888241291,
+          "neuralTimeMs": 1004.9999998882413,
+          "integratedIntervals": 0,
+          "integratedSubsteps": 0,
+          "point": {
+            "volumeMeters3": {
+              "endolymphHC": 0,
+              "endolymphAC": 0,
+              "endolymphPC": 0,
+              "cupulaHC": 0,
+              "cupulaAC": 0,
+              "cupulaPC": 0
+            },
+            "flowMeters3PerSecond": {
+              "endolymphHC": 0,
+              "endolymphAC": 0,
+              "endolymphPC": 0,
+              "cupulaHC": 0,
+              "cupulaAC": 0,
+              "cupulaPC": 0
+            }
+          },
+          "initialEnergyJoules": 0,
+          "energyJoules": 0,
+          "inputWorkJoules": 0,
+          "physicalDampingJoules": 0,
+          "numericalDampingJoules": 0,
+          "workAdditionResidual": 0,
+          "physicalDampingAdditionResidual": 0,
+          "numericalDampingAdditionResidual": 0,
+          "energyIdentityResidualJoules": 0
+        },
+        "input": {
+          "fingerprint": "A8F2A8A2479C62D1D8C6C8DA31C3A3970A3CB6F64396F303F8E58AB5B9C72FD2",
+          "lastSkull": {
+            "physicsStep": 1,
+            "physicalTimeMs": 4.999999888241291,
+            "neuralTimeMs": 1004.9999998882413,
+            "rawObservationJson": "{\"PhysicsStep\":1,\"SampleId\":\"3962eee4-adb5-5b56-6bcf-1752ba1174b0\",\"HeadBodyId\":\"head\",\"SensorId\":\"right\",\"LocalPointMeters\":{\"X\":0.0625,\"Y\":0,\"Z\":0},\"OriginWorldMeters\":{\"X\":-0.0050772265531122684,\"Y\":1.4237514734268188,\"Z\":0.010104979388415813},\"RightWorld\":{\"X\":1,\"Y\":4.6565740152715307E-10,\"Z\":-3.639755163931113E-12},\"UpWorld\":{\"X\":-4.6565740152715307E-10,\"Y\":1,\"Z\":-9.106604359487847E-13},\"ForwardWorld\":{\"X\":3.639755163931113E-12,\"Y\":9.106604359487847E-13,\"Z\":1},\"PointWorldMeters\":{\"X\":0.05742277577519417,\"Y\":1.4237514734268188,\"Z\":0.010104980319738388},\"PointVelocityWorldMetersPerSecond\":{\"X\":4.056534275154178E-10,\"Y\":-0.04903774335980415,\"Z\":-1.5705943212651619E-09},\"AngularVelocityWorldRadiansPerSecond\":{\"X\":1.121831871842005E-08,\"Y\":0,\"Z\":-1.5467875869035197E-09},\"GravityWorldMetersPerSecondSquared\":{\"X\":0,\"Y\":-9.8100004196167,\"Z\":0}}",
+            "rawObservationSha256": "EE21B24AACB0982818CE2D51E8D3A759F00A639951C23FCD93E8CB52F02A9B35",
+            "previousObservationSha256": "C9141D2D4781BD21EDD773760F22A546437EB80D5428ED9B72CF339A3C4994AB",
+            "accelerationFromStep": 0,
+            "averageAccelerationWorldMetersPerSecondSquared": {
+              "x": 8.113068731649573e-08,
+              "y": -9.807548891176632,
+              "z": -3.141188712741363e-07
+            },
+            "vestibularInput": {
+              "physicsStep": 1,
+              "physicalSampleId": "3962eee4-adb5-5b56-6bcf-1752ba1174b0",
+              "physicalObservationSha256": "06042683328E62500974B457AE65C452FAAF774351CFD2C9D9A0AE4CA8C0C097",
+              "pitchVelocityRadiansPerSecond": 1.121831871842568e-08,
+              "yawVelocityRadiansPerSecond": -5.222484545664693e-18,
+              "rollVelocityRadiansPerSecond": -1.5467875868626878e-09,
+              "gravitoInertialRightMetersPerSecondSquared": -8.113182889000221e-08,
+              "gravitoInertialDownMetersPerSecondSquared": 0.0024515284400674258,
+              "gravitoInertialForwardMetersPerSecondSquared": 3.14118869041331e-07
+            }
+          },
+          "lastReceipt": {
+            "ownerFingerprint": "A8F2A8A2479C62D1D8C6C8DA31C3A3970A3CB6F64396F303F8E58AB5B9C72FD2",
+            "skull": {
+              "physicsStep": 1,
+              "physicalTimeMs": 4.999999888241291,
+              "neuralTimeMs": 1004.9999998882413,
+              "rawObservationJson": "{\"PhysicsStep\":1,\"SampleId\":\"3962eee4-adb5-5b56-6bcf-1752ba1174b0\",\"HeadBodyId\":\"head\",\"SensorId\":\"right\",\"LocalPointMeters\":{\"X\":0.0625,\"Y\":0,\"Z\":0},\"OriginWorldMeters\":{\"X\":-0.0050772265531122684,\"Y\":1.4237514734268188,\"Z\":0.010104979388415813},\"RightWorld\":{\"X\":1,\"Y\":4.6565740152715307E-10,\"Z\":-3.639755163931113E-12},\"UpWorld\":{\"X\":-4.6565740152715307E-10,\"Y\":1,\"Z\":-9.106604359487847E-13},\"ForwardWorld\":{\"X\":3.639755163931113E-12,\"Y\":9.106604359487847E-13,\"Z\":1},\"PointWorldMeters\":{\"X\":0.05742277577519417,\"Y\":1.4237514734268188,\"Z\":0.010104980319738388},\"PointVelocityWorldMetersPerSecond\":{\"X\":4.056534275154178E-10,\"Y\":-0.04903774335980415,\"Z\":-1.5705943212651619E-09},\"AngularVelocityWorldRadiansPerSecond\":{\"X\":1.121831871842005E-08,\"Y\":0,\"Z\":-1.5467875869035197E-09},\"GravityWorldMetersPerSecondSquared\":{\"X\":0,\"Y\":-9.8100004196167,\"Z\":0}}",
+              "rawObservationSha256": "EE21B24AACB0982818CE2D51E8D3A759F00A639951C23FCD93E8CB52F02A9B35",
+              "previousObservationSha256": "C9141D2D4781BD21EDD773760F22A546437EB80D5428ED9B72CF339A3C4994AB",
+              "accelerationFromStep": 0,
+              "averageAccelerationWorldMetersPerSecondSquared": {
+                "x": 8.113068731649573e-08,
+                "y": -9.807548891176632,
+                "z": -3.141188712741363e-07
+              },
+              "vestibularInput": {
+                "physicsStep": 1,
+                "physicalSampleId": "3962eee4-adb5-5b56-6bcf-1752ba1174b0",
+                "physicalObservationSha256": "06042683328E62500974B457AE65C452FAAF774351CFD2C9D9A0AE4CA8C0C097",
+                "pitchVelocityRadiansPerSecond": 1.121831871842568e-08,
+                "yawVelocityRadiansPerSecond": -5.222484545664693e-18,
+                "rollVelocityRadiansPerSecond": -1.5467875868626878e-09,
+                "gravitoInertialRightMetersPerSecondSquared": -8.113182889000221e-08,
+                "gravitoInertialDownMetersPerSecondSquared": 0.0024515284400674258,
+                "gravitoInertialForwardMetersPerSecondSquared": 3.14118869041331e-07
+              }
+            },
+            "differenceFromStep": 0,
+            "averageAngularAccelerationWorldRadiansPerSecondSquared": {
+              "x": 2.243663793833804e-06,
+              "y": 0,
+              "z": -3.0935752429538345e-07
+            },
+            "averageAngularAccelerationSkullRadiansPerSecondSquared": {
+              "x": 2.24366379383493e-06,
+              "y": -1.0444969324792645e-15,
+              "z": -3.0935752428721704e-07
+            },
+            "projection": {
+              "sourceAccelerationRadiansPerSecondSquared": {
+                "x": -3.0935752428721704e-07,
+                "y": -2.24366379383493e-06,
+                "z": 1.0444969324792645e-15
+              },
+              "components": {
+                "hc": 1.457551834872447e-07,
+                "ac": -2.1162240594612246e-06,
+                "pc": 1.3833840107324925e-06
+              },
+              "reconstructedSourceAcceleration": {
+                "x": -3.0935752428721704e-07,
+                "y": -2.24366379383493e-06,
+                "z": 1.0444968942780283e-15
+              },
+              "maximumBackwardError": 6.63661868412715e-17
+            }
+          },
+          "faulted": false,
+          "failure": null
+        },
+        "lastReceipt": {
+          "input": {
+            "ownerFingerprint": "A8F2A8A2479C62D1D8C6C8DA31C3A3970A3CB6F64396F303F8E58AB5B9C72FD2",
+            "skull": {
+              "physicsStep": 1,
+              "physicalTimeMs": 4.999999888241291,
+              "neuralTimeMs": 1004.9999998882413,
+              "rawObservationJson": "{\"PhysicsStep\":1,\"SampleId\":\"3962eee4-adb5-5b56-6bcf-1752ba1174b0\",\"HeadBodyId\":\"head\",\"SensorId\":\"right\",\"LocalPointMeters\":{\"X\":0.0625,\"Y\":0,\"Z\":0},\"OriginWorldMeters\":{\"X\":-0.0050772265531122684,\"Y\":1.4237514734268188,\"Z\":0.010104979388415813},\"RightWorld\":{\"X\":1,\"Y\":4.6565740152715307E-10,\"Z\":-3.639755163931113E-12},\"UpWorld\":{\"X\":-4.6565740152715307E-10,\"Y\":1,\"Z\":-9.106604359487847E-13},\"ForwardWorld\":{\"X\":3.639755163931113E-12,\"Y\":9.106604359487847E-13,\"Z\":1},\"PointWorldMeters\":{\"X\":0.05742277577519417,\"Y\":1.4237514734268188,\"Z\":0.010104980319738388},\"PointVelocityWorldMetersPerSecond\":{\"X\":4.056534275154178E-10,\"Y\":-0.04903774335980415,\"Z\":-1.5705943212651619E-09},\"AngularVelocityWorldRadiansPerSecond\":{\"X\":1.121831871842005E-08,\"Y\":0,\"Z\":-1.5467875869035197E-09},\"GravityWorldMetersPerSecondSquared\":{\"X\":0,\"Y\":-9.8100004196167,\"Z\":0}}",
+              "rawObservationSha256": "EE21B24AACB0982818CE2D51E8D3A759F00A639951C23FCD93E8CB52F02A9B35",
+              "previousObservationSha256": "C9141D2D4781BD21EDD773760F22A546437EB80D5428ED9B72CF339A3C4994AB",
+              "accelerationFromStep": 0,
+              "averageAccelerationWorldMetersPerSecondSquared": {
+                "x": 8.113068731649573e-08,
+                "y": -9.807548891176632,
+                "z": -3.141188712741363e-07
+              },
+              "vestibularInput": {
+                "physicsStep": 1,
+                "physicalSampleId": "3962eee4-adb5-5b56-6bcf-1752ba1174b0",
+                "physicalObservationSha256": "06042683328E62500974B457AE65C452FAAF774351CFD2C9D9A0AE4CA8C0C097",
+                "pitchVelocityRadiansPerSecond": 1.121831871842568e-08,
+                "yawVelocityRadiansPerSecond": -5.222484545664693e-18,
+                "rollVelocityRadiansPerSecond": -1.5467875868626878e-09,
+                "gravitoInertialRightMetersPerSecondSquared": -8.113182889000221e-08,
+                "gravitoInertialDownMetersPerSecondSquared": 0.0024515284400674258,
+                "gravitoInertialForwardMetersPerSecondSquared": 3.14118869041331e-07
+              }
+            },
+            "differenceFromStep": 0,
+            "averageAngularAccelerationWorldRadiansPerSecondSquared": {
+              "x": 2.243663793833804e-06,
+              "y": 0,
+              "z": -3.0935752429538345e-07
+            },
+            "averageAngularAccelerationSkullRadiansPerSecondSquared": {
+              "x": 2.24366379383493e-06,
+              "y": -1.0444969324792645e-15,
+              "z": -3.0935752428721704e-07
+            },
+            "projection": {
+              "sourceAccelerationRadiansPerSecondSquared": {
+                "x": -3.0935752428721704e-07,
+                "y": -2.24366379383493e-06,
+                "z": 1.0444969324792645e-15
+              },
+              "components": {
+                "hc": 1.457551834872447e-07,
+                "ac": -2.1162240594612246e-06,
+                "pc": 1.3833840107324925e-06
+              },
+              "reconstructedSourceAcceleration": {
+                "x": -3.0935752428721704e-07,
+                "y": -2.24366379383493e-06,
+                "z": 1.0444968942780283e-15
+              },
+              "maximumBackwardError": 6.63661868412715e-17
+            }
+          },
+          "mechanics": {
+            "version": "physical-clock-graded-canal-held-input-v1",
+            "fingerprint": "FBC63B91D7BB6648882812103169F57749F878C6A1C49414864A16860E800597",
+            "completedThroughStep": 1,
+            "physicalTimeMs": 4.999999888241291,
+            "neuralTimeMs": 1004.9999998882413,
+            "integratedIntervals": 0,
+            "integratedSubsteps": 0,
+            "point": {
+              "volumeMeters3": {
+                "endolymphHC": 0,
+                "endolymphAC": 0,
+                "endolymphPC": 0,
+                "cupulaHC": 0,
+                "cupulaAC": 0,
+                "cupulaPC": 0
+              },
+              "flowMeters3PerSecond": {
+                "endolymphHC": 0,
+                "endolymphAC": 0,
+                "endolymphPC": 0,
+                "cupulaHC": 0,
+                "cupulaAC": 0,
+                "cupulaPC": 0
+              }
+            },
+            "initialEnergyJoules": 0,
+            "energyJoules": 0,
+            "inputWorkJoules": 0,
+            "physicalDampingJoules": 0,
+            "numericalDampingJoules": 0,
+            "workAdditionResidual": 0,
+            "physicalDampingAdditionResidual": 0,
+            "numericalDampingAdditionResidual": 0,
+            "energyIdentityResidualJoules": 0
+          },
+          "completedInterval": null
+        },
+        "pendingInterval": null,
+        "faulted": false,
+        "failure": null
+      },
+      "lastReceipt": {
+        "mechanics": {
+          "input": {
+            "ownerFingerprint": "A8F2A8A2479C62D1D8C6C8DA31C3A3970A3CB6F64396F303F8E58AB5B9C72FD2",
+            "skull": {
+              "physicsStep": 1,
+              "physicalTimeMs": 4.999999888241291,
+              "neuralTimeMs": 1004.9999998882413,
+              "rawObservationJson": "{\"PhysicsStep\":1,\"SampleId\":\"3962eee4-adb5-5b56-6bcf-1752ba1174b0\",\"HeadBodyId\":\"head\",\"SensorId\":\"right\",\"LocalPointMeters\":{\"X\":0.0625,\"Y\":0,\"Z\":0},\"OriginWorldMeters\":{\"X\":-0.0050772265531122684,\"Y\":1.4237514734268188,\"Z\":0.010104979388415813},\"RightWorld\":{\"X\":1,\"Y\":4.6565740152715307E-10,\"Z\":-3.639755163931113E-12},\"UpWorld\":{\"X\":-4.6565740152715307E-10,\"Y\":1,\"Z\":-9.106604359487847E-13},\"ForwardWorld\":{\"X\":3.639755163931113E-12,\"Y\":9.106604359487847E-13,\"Z\":1},\"PointWorldMeters\":{\"X\":0.05742277577519417,\"Y\":1.4237514734268188,\"Z\":0.010104980319738388},\"PointVelocityWorldMetersPerSecond\":{\"X\":4.056534275154178E-10,\"Y\":-0.04903774335980415,\"Z\":-1.5705943212651619E-09},\"AngularVelocityWorldRadiansPerSecond\":{\"X\":1.121831871842005E-08,\"Y\":0,\"Z\":-1.5467875869035197E-09},\"GravityWorldMetersPerSecondSquared\":{\"X\":0,\"Y\":-9.8100004196167,\"Z\":0}}",
+              "rawObservationSha256": "EE21B24AACB0982818CE2D51E8D3A759F00A639951C23FCD93E8CB52F02A9B35",
+              "previousObservationSha256": "C9141D2D4781BD21EDD773760F22A546437EB80D5428ED9B72CF339A3C4994AB",
+              "accelerationFromStep": 0,
+              "averageAccelerationWorldMetersPerSecondSquared": {
+                "x": 8.113068731649573e-08,
+                "y": -9.807548891176632,
+                "z": -3.141188712741363e-07
+              },
+              "vestibularInput": {
+                "physicsStep": 1,
+                "physicalSampleId": "3962eee4-adb5-5b56-6bcf-1752ba1174b0",
+                "physicalObservationSha256": "06042683328E62500974B457AE65C452FAAF774351CFD2C9D9A0AE4CA8C0C097",
+                "pitchVelocityRadiansPerSecond": 1.121831871842568e-08,
+                "yawVelocityRadiansPerSecond": -5.222484545664693e-18,
+                "rollVelocityRadiansPerSecond": -1.5467875868626878e-09,
+                "gravitoInertialRightMetersPerSecondSquared": -8.113182889000221e-08,
+                "gravitoInertialDownMetersPerSecondSquared": 0.0024515284400674258,
+                "gravitoInertialForwardMetersPerSecondSquared": 3.14118869041331e-07
+              }
+            },
+            "differenceFromStep": 0,
+            "averageAngularAccelerationWorldRadiansPerSecondSquared": {
+              "x": 2.243663793833804e-06,
+              "y": 0,
+              "z": -3.0935752429538345e-07
+            },
+            "averageAngularAccelerationSkullRadiansPerSecondSquared": {
+              "x": 2.24366379383493e-06,
+              "y": -1.0444969324792645e-15,
+              "z": -3.0935752428721704e-07
+            },
+            "projection": {
+              "sourceAccelerationRadiansPerSecondSquared": {
+                "x": -3.0935752428721704e-07,
+                "y": -2.24366379383493e-06,
+                "z": 1.0444969324792645e-15
+              },
+              "components": {
+                "hc": 1.457551834872447e-07,
+                "ac": -2.1162240594612246e-06,
+                "pc": 1.3833840107324925e-06
+              },
+              "reconstructedSourceAcceleration": {
+                "x": -3.0935752428721704e-07,
+                "y": -2.24366379383493e-06,
+                "z": 1.0444968942780283e-15
+              },
+              "maximumBackwardError": 6.63661868412715e-17
+            }
+          },
+          "mechanics": {
+            "version": "physical-clock-graded-canal-held-input-v1",
+            "fingerprint": "FBC63B91D7BB6648882812103169F57749F878C6A1C49414864A16860E800597",
+            "completedThroughStep": 1,
+            "physicalTimeMs": 4.999999888241291,
+            "neuralTimeMs": 1004.9999998882413,
+            "integratedIntervals": 0,
+            "integratedSubsteps": 0,
+            "point": {
+              "volumeMeters3": {
+                "endolymphHC": 0,
+                "endolymphAC": 0,
+                "endolymphPC": 0,
+                "cupulaHC": 0,
+                "cupulaAC": 0,
+                "cupulaPC": 0
+              },
+              "flowMeters3PerSecond": {
+                "endolymphHC": 0,
+                "endolymphAC": 0,
+                "endolymphPC": 0,
+                "cupulaHC": 0,
+                "cupulaAC": 0,
+                "cupulaPC": 0
+              }
+            },
+            "initialEnergyJoules": 0,
+            "energyJoules": 0,
+            "inputWorkJoules": 0,
+            "physicalDampingJoules": 0,
+            "numericalDampingJoules": 0,
+            "workAdditionResidual": 0,
+            "physicalDampingAdditionResidual": 0,
+            "numericalDampingAdditionResidual": 0,
+            "energyIdentityResidualJoules": 0
+          },
+          "completedInterval": null
+        },
+        "availableSample": {
+          "clockTick": 262144,
+          "physicalTimeMs": 4.999999888241291,
+          "neuralTimeMs": 1004.9999998882413,
+          "mechanics": {
+            "volumeMeters3": {
+              "endolymphHC": 0,
+              "endolymphAC": 0,
+              "endolymphPC": 0,
+              "cupulaHC": 0,
+              "cupulaAC": 0,
+              "cupulaPC": 0
+            },
+            "flowMeters3PerSecond": {
+              "endolymphHC": 0,
+              "endolymphAC": 0,
+              "endolymphPC": 0,
+              "cupulaHC": 0,
+              "cupulaAC": 0,
+              "cupulaPC": 0
+            }
+          },
+          "bundle": {
+            "geometryFingerprint": "7E386F1A387B667E855B539F5565A3EE9839A3A50D242E9BDD1105AD9EFEE230",
+            "attachmentFingerprint": "3BC85AD964C6B6127CAE1AF5CD451D9107169D0870A41A1E482E1BE53CDC82E2",
+            "hairCellId": "ddc1d6ab-dc76-413d-b879-dc70d0d34e56",
+            "organId": "declared-right-labyrinth-1",
+            "canal": 0,
+            "solidVolumeCubicMeters": 0,
+            "solidFlowCubicMetersPerSecond": 0,
+            "rootXOverRadius": 0,
+            "rootYOverRadius": -1,
+            "tipYOverRadius": -0.9386273038315621,
+            "bundleLengthMeters": 4e-05,
+            "excitatoryPolarity": 1,
+            "meanCupulaDisplacementMeters": 0,
+            "tipShapeFactor": 0.23795756900378456,
+            "rootShearGradientY": 0,
+            "bundleDisplacementNanometers": 0,
+            "bundleVelocityNanometersPerSecond": 0
+          }
+        },
+        "completedTrace": null
+      },
+      "pendingTrace": null,
+      "failure": null
+    },
+    "route": {
+      "projectionId": "59073717-49e2-3a62-6eaa-baa4a333a340",
+      "targetInstanceKey": "isolated-native-canal-nucleus",
+      "targetCell": 17,
+      "remainingDelayMs": 0.25,
+      "releaseQuanta": 1,
+      "reuptakeRate": 8
+    },
+    "field": {
+      "organId": "declared-right-labyrinth-1",
+      "canal": 0,
+      "geometrySource": "Ifediba Table A1 material/aspect; circular geometry inferred from published HC stiffness, not measured Avatar anatomy",
+      "sourceSha256": "07724245A89D5BF4959DE50181830D932F70AD15BA402C6FFAEF00DC2F0DB1E2",
+      "radiusMeters": 0.0006517556258278062,
+      "thicknessMeters": 0.0003258778129139031,
+      "shearModulusPascal": 0.37,
+      "areaSquareMeters": 1.334502678791843e-06,
+      "stiffnessPascalPerCubicMeter": 1701599999.9999993,
+      "fingerprint": "7E386F1A387B667E855B539F5565A3EE9839A3A50D242E9BDD1105AD9EFEE230"
+    },
+    "attachment": {
+      "hairCellId": "ddc1d6ab-dc76-413d-b879-dc70d0d34e56",
+      "organId": "declared-right-labyrinth-1",
+      "canal": 0,
+      "placementSource": "Declared central 40 micrometre attachment and positive polarity; species transfer and human calibration unqualified",
+      "rootXOverRadius": 0,
+      "bundleLengthMeters": 4e-05,
+      "excitatoryPolarity": 1,
+      "fingerprint": "3BC85AD964C6B6127CAE1AF5CD451D9107169D0870A41A1E482E1BE53CDC82E2"
+    },
+    "nucleusFingerprint": "8F04B66A6BFFB139FEDEFCC80799E0964BEF065F952F950A289816E4C9A70BE0",
+    "receivingContactPhysiologyQualified": false
+  },
+  "heads": [
+    {
+      "physicsStep": 0,
+      "physicalMs": 0,
+      "neuralMs": 1000,
+      "bodyStateSha256": "6512BE6055313771A4528947C3EF1B12B9188CA5B0330114879CC09982A85D95",
+      "originalObservationsJson": "{\"physicsStep\":0,\"bodyJson\":\"{\\\"neuralSubstrates\\\":{\\\"glucoseAvailability\\\":1.0,\\\"oxygenAvailability\\\":1.0,\\\"perfusionAvailability\\\":1.0,\\\"source\\\":\\\"avatar-reduced-availability-v1\\\"},\\\"sequence\\\":0,\\\"timestampMs\\\":1795430766452,\\\"linearVelocityXMetersPerSecond\\\":0.0,\\\"linearVelocityYMetersPerSecond\\\":0.0,\\\"linearVelocityZMetersPerSecond\\\":0.0,\\\"angularVelocityXRadiansPerSecond\\\":0.0,\\\"angularVelocityYRadiansPerSecond\\\":0.0,\\\"angularVelocityZRadiansPerSecond\\\":0.0,\\\"storedEnergyJoules\\\":6000000.0,\\\"tissueIntegrityFraction\\\":1.0,\\\"coreTemperatureCelsius\\\":37.0,\\\"bloodOxygenSaturationFraction\\\":0.9800000190734863,\\\"hydrationFraction\\\":0.75,\\\"inputSource\\\":\\\"avatar_unity_body\\\",\\\"motorTrainingMode\\\":false,\\\"articulation\\\":{\\\"leftFootPressure\\\":{\\\"heelMedialLoadNewtons\\\":0.0,\\\"heelLateralLoadNewtons\\\":0.0,\\\"forefootMedialLoadNewtons\\\":0.0,\\\"forefootLateralLoadNewtons\\\":0.0},\\\"rightFootPressure\\\":{\\\"heelMedialLoadNewtons\\\":0.0,\\\"heelLateralLoadNewtons\\\":0.0,\\\"forefootMedialLoadNewtons\\\":0.0,\\\"forefootLateralLoadNewtons\\\":0.0},\\\"leftHipAngleRadians\\\":0.0,\\\"rightHipAngleRadians\\\":0.0,\\\"leftKneeAngleRadians\\\":0.0,\\\"rightKneeAngleRadians\\\":0.0,\\\"leftAnkleAngleRadians\\\":0.0,\\\"rightAnkleAngleRadians\\\":0.0,\\\"leftFootLoadNewtons\\\":0.0,\\\"rightFootLoadNewtons\\\":0.0,\\\"leftShoulderAngleRadians\\\":0.0,\\\"rightShoulderAngleRadians\\\":0.0,\\\"leftElbowAngleRadians\\\":0.0,\\\"rightElbowAngleRadians\\\":0.0,\\\"leftHandLoadNewtons\\\":0.0,\\\"rightHandLoadNewtons\\\":0.0,\\\"manipulatorExtensionFraction\\\":0.0,\\\"trunkPitchRadians\\\":0.0,\\\"trunkRollRadians\\\":0.0,\\\"leftShoulderAbductionRadians\\\":0.0,\\\"rightShoulderAbductionRadians\\\":0.0,\\\"neckYawRadians\\\":0.0,\\\"neckPitchRadians\\\":0.0,\\\"supportPlaneOffsetMeters\\\":0.0,\\\"leftHipAbductionRadians\\\":0.0,\\\"rightHipAbductionRadians\\\":0.0,\\\"leftAnkleRollRadians\\\":0.0,\\\"rightAnkleRollRadians\\\":0.0,\\\"trunkYawRadians\\\":0.0,\\\"musculoskeletal\\\":{\\\"posture\\\":\\\"upright\\\",\\\"bodyHeightMeters\\\":1.6239964962005616,\\\"uprightFraction\\\":1.0,\\\"supportFraction\\\":0.0,\\\"balanceError\\\":0.4545454680919647,\\\"muscles\\\":[],\\\"balance\\\":{\\\"centerOfMassXMeters\\\":-0.0014988029142841697,\\\"centerOfMassYMeters\\\":0.9137319326400757,\\\"centerOfMassZMeters\\\":-0.004628058522939682,\\\"centerOfMassVelocityXMetersPerSecond\\\":0.0,\\\"centerOfMassVelocityZMetersPerSecond\\\":0.0,\\\"extrapolatedCenterOfMassXMeters\\\":-0.0014988029142841697,\\\"extrapolatedCenterOfMassZMeters\\\":-0.004628058522939682,\\\"centerOfPressureXMeters\\\":0.0,\\\"centerOfPressureZMeters\\\":0.0,\\\"supportAreaSquareMeters\\\":0.0,\\\"supportMarginMeters\\\":-0.10000000149011612,\\\"fallPitchRadians\\\":0.0,\\\"fallRollRadians\\\":0.0,\\\"fallPitchVelocityRadiansPerSecond\\\":0.0,\\\"fallRollVelocityRadiansPerSecond\\\":0.0,\\\"rightingForceFraction\\\":0.0,\\\"dynamicStabilityAllowanceMeters\\\":0.0,\\\"phase\\\":\\\"airborne\\\"}}}}\",\"contactsJson\":[\"{\\\"sequence\\\":0,\\\"timestampMs\\\":1795430766467,\\\"bodyPositionX\\\":0.0,\\\"bodyPositionY\\\":0.0,\\\"bodyPositionZ\\\":0.0,\\\"surfaceNormalX\\\":0.0,\\\"surfaceNormalY\\\":0.0,\\\"surfaceNormalZ\\\":0.0,\\\"forceNewtons\\\":0.0,\\\"impulseNewtonSeconds\\\":0.0,\\\"penetrationMillimeters\\\":0.0,\\\"tangentialSpeedMetersPerSecond\\\":0.0,\\\"contactAreaSquareMillimeters\\\":2000.0,\\\"durationMilliseconds\\\":0.0,\\\"inputSource\\\":\\\"avatar_unity_chest_contact\\\"}\",\"{\\\"sequence\\\":0,\\\"timestampMs\\\":1795430766467,\\\"bodyPositionX\\\":0.0,\\\"bodyPositionY\\\":0.0,\\\"bodyPositionZ\\\":0.0,\\\"surfaceNormalX\\\":0.0,\\\"surfaceNormalY\\\":0.0,\\\"surfaceNormalZ\\\":0.0,\\\"forceNewtons\\\":0.0,\\\"impulseNewtonSeconds\\\":0.0,\\\"penetrationMillimeters\\\":0.0,\\\"tangentialSpeedMetersPerSecond\\\":0.0,\\\"contactAreaSquareMillimeters\\\":2000.0,\\\"durationMilliseconds\\\":0.0,\\\"inputSource\\\":\\\"avatar_unity_head_contact\\\"}\",\"{\\\"sequence\\\":0,\\\"timestampMs\\\":1795430766467,\\\"bodyPositionX\\\":0.0,\\\"bodyPositionY\\\":0.0,\\\"bodyPositionZ\\\":0.0,\\\"surfaceNormalX\\\":0.0,\\\"surfaceNormalY\\\":0.0,\\\"surfaceNormalZ\\\":0.0,\\\"forceNewtons\\\":0.0,\\\"impulseNewtonSeconds\\\":0.0,\\\"penetrationMillimeters\\\":0.0,\\\"tangentialSpeedMetersPerSecond\\\":0.0,\\\"contactAreaSquareMillimeters\\\":2000.0,\\\"durationMilliseconds\\\":0.0,\\\"inputSource\\\":\\\"avatar_unity_left_arm_contact\\\"}\",\"{\\\"sequence\\\":0,\\\"timestampMs\\\":1795430766467,\\\"bodyPositionX\\\":0.0,\\\"bodyPositionY\\\":0.0,\\\"bodyPositionZ\\\":0.0,\\\"surfaceNormalX\\\":0.0,\\\"surfaceNormalY\\\":0.0,\\\"surfaceNormalZ\\\":0.0,\\\"forceNewtons\\\":0.0,\\\"impulseNewtonSeconds\\\":0.0,\\\"penetrationMillimeters\\\":0.0,\\\"tangentialSpeedMetersPerSecond\\\":0.0,\\\"contactAreaSquareMillimeters\\\":8000.0,\\\"durationMilliseconds\\\":0.0,\\\"inputSource\\\":\\\"avatar_unity_left_foot_contact\\\"}\",\"{\\\"sequence\\\":0,\\\"timestampMs\\\":1795430766467,\\\"bodyPositionX\\\":0.0,\\\"bodyPositionY\\\":0.0,\\\"bodyPositionZ\\\":0.0,\\\"surfaceNormalX\\\":0.0,\\\"surfaceNormalY\\\":0.0,\\\"surfaceNormalZ\\\":0.0,\\\"forceNewtons\\\":0.0,\\\"impulseNewtonSeconds\\\":0.0,\\\"penetrationMillimeters\\\":0.0,\\\"tangentialSpeedMetersPerSecond\\\":0.0,\\\"contactAreaSquareMillimeters\\\":2000.0,\\\"durationMilliseconds\\\":0.0,\\\"inputSource\\\":\\\"avatar_unity_left_forearm_contact\\\"}\",\"{\\\"sequence\\\":0,\\\"timestampMs\\\":1795430766467,\\\"bodyPositionX\\\":0.0,\\\"bodyPositionY\\\":0.0,\\\"bodyPositionZ\\\":0.0,\\\"surfaceNormalX\\\":0.0,\\\"surfaceNormalY\\\":0.0,\\\"surfaceNormalZ\\\":0.0,\\\"forceNewtons\\\":0.0,\\\"impulseNewtonSeconds\\\":0.0,\\\"penetrationMillimeters\\\":0.0,\\\"tangentialSpeedMetersPerSecond\\\":0.0,\\\"contactAreaSquareMillimeters\\\":2000.0,\\\"durationMilliseconds\\\":0.0,\\\"inputSource\\\":\\\"avatar_unity_left_hand_contact\\\"}\",\"{\\\"sequence\\\":0,\\\"timestampMs\\\":1795430766467,\\\"bodyPositionX\\\":0.0,\\\"bodyPositionY\\\":0.0,\\\"bodyPositionZ\\\":0.0,\\\"surfaceNormalX\\\":0.0,\\\"surfaceNormalY\\\":0.0,\\\"surfaceNormalZ\\\":0.0,\\\"forceNewtons\\\":0.0,\\\"impulseNewtonSeconds\\\":0.0,\\\"penetrationMillimeters\\\":0.0,\\\"tangentialSpeedMetersPerSecond\\\":0.0,\\\"contactAreaSquareMillimeters\\\":2000.0,\\\"durationMilliseconds\\\":0.0,\\\"inputSource\\\":\\\"avatar_unity_left_shin_contact\\\"}\",\"{\\\"sequence\\\":0,\\\"timestampMs\\\":1795430766467,\\\"bodyPositionX\\\":0.0,\\\"bodyPositionY\\\":0.0,\\\"bodyPositionZ\\\":0.0,\\\"surfaceNormalX\\\":0.0,\\\"surfaceNormalY\\\":0.0,\\\"surfaceNormalZ\\\":0.0,\\\"forceNewtons\\\":0.0,\\\"impulseNewtonSeconds\\\":0.0,\\\"penetrationMillimeters\\\":0.0,\\\"tangentialSpeedMetersPerSecond\\\":0.0,\\\"contactAreaSquareMillimeters\\\":2000.0,\\\"durationMilliseconds\\\":0.0,\\\"inputSource\\\":\\\"avatar_unity_left_thigh_contact\\\"}\",\"{\\\"sequence\\\":0,\\\"timestampMs\\\":1795430766467,\\\"bodyPositionX\\\":0.0,\\\"bodyPositionY\\\":0.0,\\\"bodyPositionZ\\\":0.0,\\\"surfaceNormalX\\\":0.0,\\\"surfaceNormalY\\\":0.0,\\\"surfaceNormalZ\\\":0.0,\\\"forceNewtons\\\":0.0,\\\"impulseNewtonSeconds\\\":0.0,\\\"penetrationMillimeters\\\":0.0,\\\"tangentialSpeedMetersPerSecond\\\":0.0,\\\"contactAreaSquareMillimeters\\\":2000.0,\\\"durationMilliseconds\\\":0.0,\\\"inputSource\\\":\\\"avatar_unity_pelvis_contact\\\"}\",\"{\\\"sequence\\\":0,\\\"timestampMs\\\":1795430766467,\\\"bodyPositionX\\\":0.0,\\\"bodyPositionY\\\":0.0,\\\"bodyPositionZ\\\":0.0,\\\"surfaceNormalX\\\":0.0,\\\"surfaceNormalY\\\":0.0,\\\"surfaceNormalZ\\\":0.0,\\\"forceNewtons\\\":0.0,\\\"impulseNewtonSeconds\\\":0.0,\\\"penetrationMillimeters\\\":0.0,\\\"tangentialSpeedMetersPerSecond\\\":0.0,\\\"contactAreaSquareMillimeters\\\":2000.0,\\\"durationMilliseconds\\\":0.0,\\\"inputSource\\\":\\\"avatar_unity_right_arm_contact\\\"}\",\"{\\\"sequence\\\":0,\\\"timestampMs\\\":1795430766467,\\\"bodyPositionX\\\":0.0,\\\"bodyPositionY\\\":0.0,\\\"bodyPositionZ\\\":0.0,\\\"surfaceNormalX\\\":0.0,\\\"surfaceNormalY\\\":0.0,\\\"surfaceNormalZ\\\":0.0,\\\"forceNewtons\\\":0.0,\\\"impulseNewtonSeconds\\\":0.0,\\\"penetrationMillimeters\\\":0.0,\\\"tangentialSpeedMetersPerSecond\\\":0.0,\\\"contactAreaSquareMillimeters\\\":8000.0,\\\"durationMilliseconds\\\":0.0,\\\"inputSource\\\":\\\"avatar_unity_right_foot_contact\\\"}\",\"{\\\"sequence\\\":0,\\\"timestampMs\\\":1795430766467,\\\"bodyPositionX\\\":0.0,\\\"bodyPositionY\\\":0.0,\\\"bodyPositionZ\\\":0.0,\\\"surfaceNormalX\\\":0.0,\\\"surfaceNormalY\\\":0.0,\\\"surfaceNormalZ\\\":0.0,\\\"forceNewtons\\\":0.0,\\\"impulseNewtonSeconds\\\":0.0,\\\"penetrationMillimeters\\\":0.0,\\\"tangentialSpeedMetersPerSecond\\\":0.0,\\\"contactAreaSquareMillimeters\\\":2000.0,\\\"durationMilliseconds\\\":0.0,\\\"inputSource\\\":\\\"avatar_unity_right_forearm_contact\\\"}\",\"{\\\"sequence\\\":0,\\\"timestampMs\\\":1795430766467,\\\"bodyPositionX\\\":0.0,\\\"bodyPositionY\\\":0.0,\\\"bodyPositionZ\\\":0.0,\\\"surfaceNormalX\\\":0.0,\\\"surfaceNormalY\\\":0.0,\\\"surfaceNormalZ\\\":0.0,\\\"forceNewtons\\\":0.0,\\\"impulseNewtonSeconds\\\":0.0,\\\"penetrationMillimeters\\\":0.0,\\\"tangentialSpeedMetersPerSecond\\\":0.0,\\\"contactAreaSquareMillimeters\\\":2000.0,\\\"durationMilliseconds\\\":0.0,\\\"inputSource\\\":\\\"avatar_unity_right_hand_contact\\\"}\",\"{\\\"sequence\\\":0,\\\"timestampMs\\\":1795430766467,\\\"bodyPositionX\\\":0.0,\\\"bodyPositionY\\\":0.0,\\\"bodyPositionZ\\\":0.0,\\\"surfaceNormalX\\\":0.0,\\\"surfaceNormalY\\\":0.0,\\\"surfaceNormalZ\\\":0.0,\\\"forceNewtons\\\":0.0,\\\"impulseNewtonSeconds\\\":0.0,\\\"penetrationMillimeters\\\":0.0,\\\"tangentialSpeedMetersPerSecond\\\":0.0,\\\"contactAreaSquareMillimeters\\\":2000.0,\\\"durationMilliseconds\\\":0.0,\\\"inputSource\\\":\\\"avatar_unity_right_shin_contact\\\"}\",\"{\\\"sequence\\\":0,\\\"timestampMs\\\":1795430766467,\\\"bodyPositionX\\\":0.0,\\\"bodyPositionY\\\":0.0,\\\"bodyPositionZ\\\":0.0,\\\"surfaceNormalX\\\":0.0,\\\"surfaceNormalY\\\":0.0,\\\"surfaceNormalZ\\\":0.0,\\\"forceNewtons\\\":0.0,\\\"impulseNewtonSeconds\\\":0.0,\\\"penetrationMillimeters\\\":0.0,\\\"tangentialSpeedMetersPerSecond\\\":0.0,\\\"contactAreaSquareMillimeters\\\":2000.0,\\\"durationMilliseconds\\\":0.0,\\\"inputSource\\\":\\\"avatar_unity_right_thigh_contact\\\"}\"],\"skullJson\":[\"{\\\"version\\\":\\\"native-head-material-point-v2\\\",\\\"headBodyId\\\":\\\"head\\\",\\\"sensorId\\\":\\\"centre\\\",\\\"physicsStep\\\":0,\\\"localPointMeters\\\":{\\\"x\\\":0.0,\\\"y\\\":0.0,\\\"z\\\":0.0},\\\"originWorldMeters\\\":{\\\"x\\\":-0.0050772735849022869,\\\"y\\\":1.4239964485168458,\\\"z\\\":0.010104995220899582},\\\"rightWorld\\\":{\\\"x\\\":1.0,\\\"y\\\":0.0,\\\"z\\\":0.0},\\\"upWorld\\\":{\\\"x\\\":0.0,\\\"y\\\":1.0,\\\"z\\\":0.0},\\\"forwardWorld\\\":{\\\"x\\\":0.0,\\\"y\\\":0.0,\\\"z\\\":1.0},\\\"pointWorldMeters\\\":{\\\"x\\\":-0.0050772735849022869,\\\"y\\\":1.4239964485168458,\\\"z\\\":0.010104995220899582},\\\"pointVelocityWorldMetersPerSecond\\\":{\\\"x\\\":0.0,\\\"y\\\":0.0,\\\"z\\\":0.0},\\\"angularVelocityWorldRadiansPerSecond\\\":{\\\"x\\\":0.0,\\\"y\\\":0.0,\\\"z\\\":0.0},\\\"gravityWorldMetersPerSecondSquared\\\":{\\\"x\\\":0.0,\\\"y\\\":-9.8100004196167,\\\"z\\\":0.0},\\\"centerOfMassWorldMeters\\\":{\\\"x\\\":-0.0050772735849022869,\\\"y\\\":1.5239964723587037,\\\"z\\\":0.010104995220899582},\\\"centerOfMassVelocityWorldMetersPerSecond\\\":{\\\"x\\\":0.0,\\\"y\\\":0.0,\\\"z\\\":0.0},\\\"rotation\\\":{\\\"x\\\":0.0,\\\"y\\\":0.0,\\\"z\\\":0.0,\\\"w\\\":1.0},\\\"scale\\\":{\\\"x\\\":1.0,\\\"y\\\":1.0,\\\"z\\\":1.0},\\\"hierarchy\\\":[{\\\"name\\\":\\\"head\\\",\\\"localScale\\\":{\\\"x\\\":1.0,\\\"y\\\":1.0,\\\"z\\\":1.0}},{\\\"name\\\":\\\"chest\\\",\\\"localScale\\\":{\\\"x\\\":1.0,\\\"y\\\":1.0,\\\"z\\\":1.0}},{\\\"name\\\":\\\"pelvis\\\",\\\"localScale\\\":{\\\"x\\\":1.0,\\\"y\\\":1.0,\\\"z\\\":1.0}}],\\\"legacyScaleGuardPassed\\\":true}\",\"{\\\"version\\\":\\\"native-head-material-point-v2\\\",\\\"headBodyId\\\":\\\"head\\\",\\\"sensorId\\\":\\\"left\\\",\\\"physicsStep\\\":0,\\\"localPointMeters\\\":{\\\"x\\\":-0.0625,\\\"y\\\":0.0,\\\"z\\\":0.0},\\\"originWorldMeters\\\":{\\\"x\\\":-0.0050772735849022869,\\\"y\\\":1.4239964485168458,\\\"z\\\":0.010104995220899582},\\\"rightWorld\\\":{\\\"x\\\":1.0,\\\"y\\\":0.0,\\\"z\\\":0.0},\\\"upWorld\\\":{\\\"x\\\":0.0,\\\"y\\\":1.0,\\\"z\\\":0.0},\\\"forwardWorld\\\":{\\\"x\\\":0.0,\\\"y\\\":0.0,\\\"z\\\":1.0},\\\"pointWorldMeters\\\":{\\\"x\\\":-0.06757727265357971,\\\"y\\\":1.4239964485168458,\\\"z\\\":0.010104995220899582},\\\"pointVelocityWorldMetersPerSecond\\\":{\\\"x\\\":0.0,\\\"y\\\":0.0,\\\"z\\\":0.0},\\\"angularVelocityWorldRadiansPerSecond\\\":{\\\"x\\\":0.0,\\\"y\\\":0.0,\\\"z\\\":0.0},\\\"gravityWorldMetersPerSecondSquared\\\":{\\\"x\\\":0.0,\\\"y\\\":-9.8100004196167,\\\"z\\\":0.0},\\\"centerOfMassWorldMeters\\\":{\\\"x\\\":-0.0050772735849022869,\\\"y\\\":1.5239964723587037,\\\"z\\\":0.010104995220899582},\\\"centerOfMassVelocityWorldMetersPerSecond\\\":{\\\"x\\\":0.0,\\\"y\\\":0.0,\\\"z\\\":0.0},\\\"rotation\\\":{\\\"x\\\":0.0,\\\"y\\\":0.0,\\\"z\\\":0.0,\\\"w\\\":1.0},\\\"scale\\\":{\\\"x\\\":1.0,\\\"y\\\":1.0,\\\"z\\\":1.0},\\\"hierarchy\\\":[{\\\"name\\\":\\\"head\\\",\\\"localScale\\\":{\\\"x\\\":1.0,\\\"y\\\":1.0,\\\"z\\\":1.0}},{\\\"name\\\":\\\"chest\\\",\\\"localScale\\\":{\\\"x\\\":1.0,\\\"y\\\":1.0,\\\"z\\\":1.0}},{\\\"name\\\":\\\"pelvis\\\",\\\"localScale\\\":{\\\"x\\\":1.0,\\\"y\\\":1.0,\\\"z\\\":1.0}}],\\\"legacyScaleGuardPassed\\\":true}\",\"{\\\"version\\\":\\\"native-head-material-point-v2\\\",\\\"headBodyId\\\":\\\"head\\\",\\\"sensorId\\\":\\\"right\\\",\\\"physicsStep\\\":0,\\\"localPointMeters\\\":{\\\"x\\\":0.0625,\\\"y\\\":0.0,\\\"z\\\":0.0},\\\"originWorldMeters\\\":{\\\"x\\\":-0.0050772735849022869,\\\"y\\\":1.4239964485168458,\\\"z\\\":0.010104995220899582},\\\"rightWorld\\\":{\\\"x\\\":1.0,\\\"y\\\":0.0,\\\"z\\\":0.0},\\\"upWorld\\\":{\\\"x\\\":0.0,\\\"y\\\":1.0,\\\"z\\\":0.0},\\\"forwardWorld\\\":{\\\"x\\\":0.0,\\\"y\\\":0.0,\\\"z\\\":1.0},\\\"pointWorldMeters\\\":{\\\"x\\\":0.05742272734642029,\\\"y\\\":1.4239964485168458,\\\"z\\\":0.010104995220899582},\\\"pointVelocityWorldMetersPerSecond\\\":{\\\"x\\\":0.0,\\\"y\\\":0.0,\\\"z\\\":0.0},\\\"angularVelocityWorldRadiansPerSecond\\\":{\\\"x\\\":0.0,\\\"y\\\":0.0,\\\"z\\\":0.0},\\\"gravityWorldMetersPerSecondSquared\\\":{\\\"x\\\":0.0,\\\"y\\\":-9.8100004196167,\\\"z\\\":0.0},\\\"centerOfMassWorldMeters\\\":{\\\"x\\\":-0.0050772735849022869,\\\"y\\\":1.5239964723587037,\\\"z\\\":0.010104995220899582},\\\"centerOfMassVelocityWorldMetersPerSecond\\\":{\\\"x\\\":0.0,\\\"y\\\":0.0,\\\"z\\\":0.0},\\\"rotation\\\":{\\\"x\\\":0.0,\\\"y\\\":0.0,\\\"z\\\":0.0,\\\"w\\\":1.0},\\\"scale\\\":{\\\"x\\\":1.0,\\\"y\\\":1.0,\\\"z\\\":1.0},\\\"hierarchy\\\":[{\\\"name\\\":\\\"head\\\",\\\"localScale\\\":{\\\"x\\\":1.0,\\\"y\\\":1.0,\\\"z\\\":1.0}},{\\\"name\\\":\\\"chest\\\",\\\"localScale\\\":{\\\"x\\\":1.0,\\\"y\\\":1.0,\\\"z\\\":1.0}},{\\\"name\\\":\\\"pelvis\\\",\\\"localScale\\\":{\\\"x\\\":1.0,\\\"y\\\":1.0,\\\"z\\\":1.0}}],\\\"legacyScaleGuardPassed\\\":true}\"]}",
+      "observationsSha256": "B3CC32B5566E2D7834D23D809E12AF0F93CE01E012244A288D1E2892CCA9AD7A",
+      "samples": [
+        {
+          "sensorId": "centre",
+          "originalNativeJson": "{\"version\":\"native-head-material-point-v2\",\"headBodyId\":\"head\",\"sensorId\":\"centre\",\"physicsStep\":0,\"localPointMeters\":{\"x\":0.0,\"y\":0.0,\"z\":0.0},\"originWorldMeters\":{\"x\":-0.0050772735849022869,\"y\":1.4239964485168458,\"z\":0.010104995220899582},\"rightWorld\":{\"x\":1.0,\"y\":0.0,\"z\":0.0},\"upWorld\":{\"x\":0.0,\"y\":1.0,\"z\":0.0},\"forwardWorld\":{\"x\":0.0,\"y\":0.0,\"z\":1.0},\"pointWorldMeters\":{\"x\":-0.0050772735849022869,\"y\":1.4239964485168458,\"z\":0.010104995220899582},\"pointVelocityWorldMetersPerSecond\":{\"x\":0.0,\"y\":0.0,\"z\":0.0},\"angularVelocityWorldRadiansPerSecond\":{\"x\":0.0,\"y\":0.0,\"z\":0.0},\"gravityWorldMetersPerSecondSquared\":{\"x\":0.0,\"y\":-9.8100004196167,\"z\":0.0},\"centerOfMassWorldMeters\":{\"x\":-0.0050772735849022869,\"y\":1.5239964723587037,\"z\":0.010104995220899582},\"centerOfMassVelocityWorldMetersPerSecond\":{\"x\":0.0,\"y\":0.0,\"z\":0.0},\"rotation\":{\"x\":0.0,\"y\":0.0,\"z\":0.0,\"w\":1.0},\"scale\":{\"x\":1.0,\"y\":1.0,\"z\":1.0},\"hierarchy\":[{\"name\":\"head\",\"localScale\":{\"x\":1.0,\"y\":1.0,\"z\":1.0}},{\"name\":\"chest\",\"localScale\":{\"x\":1.0,\"y\":1.0,\"z\":1.0}},{\"name\":\"pelvis\",\"localScale\":{\"x\":1.0,\"y\":1.0,\"z\":1.0}}],\"legacyScaleGuardPassed\":true}",
+          "nativeSha256": "3CCF4DFE749E45D9D8C6146FD8C85E180F483D2D5D3BE06D0EF57A25882B35D0",
+          "observation": {
+            "physicsStep": 0,
+            "sampleId": "e6855b28-2ab9-8f3c-f421-74487b169ddd",
+            "headBodyId": "head",
+            "sensorId": "centre",
+            "localPointMeters": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "originWorldMeters": {
+              "x": -0.0050772735849022865,
+              "y": 1.4239964485168457,
+              "z": 0.010104995220899582
+            },
+            "rightWorld": {
+              "x": 1,
+              "y": 0,
+              "z": 0
+            },
+            "upWorld": {
+              "x": 0,
+              "y": 1,
+              "z": 0
+            },
+            "forwardWorld": {
+              "x": 0,
+              "y": 0,
+              "z": 1
+            },
+            "pointWorldMeters": {
+              "x": -0.0050772735849022865,
+              "y": 1.4239964485168457,
+              "z": 0.010104995220899582
+            },
+            "pointVelocityWorldMetersPerSecond": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "angularVelocityWorldRadiansPerSecond": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "gravityWorldMetersPerSecondSquared": {
+              "x": 0,
+              "y": -9.8100004196167,
+              "z": 0
+            }
+          },
+          "kinematics": {
+            "physicsStep": 0,
+            "physicalTimeMs": 0,
+            "neuralTimeMs": 1000,
+            "rawObservationJson": "{\"PhysicsStep\":0,\"SampleId\":\"e6855b28-2ab9-8f3c-f421-74487b169ddd\",\"HeadBodyId\":\"head\",\"SensorId\":\"centre\",\"LocalPointMeters\":{\"X\":0,\"Y\":0,\"Z\":0},\"OriginWorldMeters\":{\"X\":-0.0050772735849022865,\"Y\":1.4239964485168457,\"Z\":0.010104995220899582},\"RightWorld\":{\"X\":1,\"Y\":0,\"Z\":0},\"UpWorld\":{\"X\":0,\"Y\":1,\"Z\":0},\"ForwardWorld\":{\"X\":0,\"Y\":0,\"Z\":1},\"PointWorldMeters\":{\"X\":-0.0050772735849022865,\"Y\":1.4239964485168457,\"Z\":0.010104995220899582},\"PointVelocityWorldMetersPerSecond\":{\"X\":0,\"Y\":0,\"Z\":0},\"AngularVelocityWorldRadiansPerSecond\":{\"X\":0,\"Y\":0,\"Z\":0},\"GravityWorldMetersPerSecondSquared\":{\"X\":0,\"Y\":-9.8100004196167,\"Z\":0}}",
+            "rawObservationSha256": "D82598C0C7E5C72ECC9C210AC4C7B493EFF758E181BFFD457A9702162E9B02F8",
+            "previousObservationSha256": null,
+            "accelerationFromStep": null,
+            "averageAccelerationWorldMetersPerSecondSquared": null,
+            "vestibularInput": null
+          }
+        },
+        {
+          "sensorId": "left",
+          "originalNativeJson": "{\"version\":\"native-head-material-point-v2\",\"headBodyId\":\"head\",\"sensorId\":\"left\",\"physicsStep\":0,\"localPointMeters\":{\"x\":-0.0625,\"y\":0.0,\"z\":0.0},\"originWorldMeters\":{\"x\":-0.0050772735849022869,\"y\":1.4239964485168458,\"z\":0.010104995220899582},\"rightWorld\":{\"x\":1.0,\"y\":0.0,\"z\":0.0},\"upWorld\":{\"x\":0.0,\"y\":1.0,\"z\":0.0},\"forwardWorld\":{\"x\":0.0,\"y\":0.0,\"z\":1.0},\"pointWorldMeters\":{\"x\":-0.06757727265357971,\"y\":1.4239964485168458,\"z\":0.010104995220899582},\"pointVelocityWorldMetersPerSecond\":{\"x\":0.0,\"y\":0.0,\"z\":0.0},\"angularVelocityWorldRadiansPerSecond\":{\"x\":0.0,\"y\":0.0,\"z\":0.0},\"gravityWorldMetersPerSecondSquared\":{\"x\":0.0,\"y\":-9.8100004196167,\"z\":0.0},\"centerOfMassWorldMeters\":{\"x\":-0.0050772735849022869,\"y\":1.5239964723587037,\"z\":0.010104995220899582},\"centerOfMassVelocityWorldMetersPerSecond\":{\"x\":0.0,\"y\":0.0,\"z\":0.0},\"rotation\":{\"x\":0.0,\"y\":0.0,\"z\":0.0,\"w\":1.0},\"scale\":{\"x\":1.0,\"y\":1.0,\"z\":1.0},\"hierarchy\":[{\"name\":\"head\",\"localScale\":{\"x\":1.0,\"y\":1.0,\"z\":1.0}},{\"name\":\"chest\",\"localScale\":{\"x\":1.0,\"y\":1.0,\"z\":1.0}},{\"name\":\"pelvis\",\"localScale\":{\"x\":1.0,\"y\":1.0,\"z\":1.0}}],\"legacyScaleGuardPassed\":true}",
+          "nativeSha256": "9C7391AF37B26D56619A80C5D4626F6FF6ECF4B0C7B1CD562EE6A6BFE079963A",
+          "observation": {
+            "physicsStep": 0,
+            "sampleId": "e6855b28-2ab9-8f3c-f421-74487b169ddd",
+            "headBodyId": "head",
+            "sensorId": "left",
+            "localPointMeters": {
+              "x": -0.0625,
+              "y": 0,
+              "z": 0
+            },
+            "originWorldMeters": {
+              "x": -0.0050772735849022865,
+              "y": 1.4239964485168457,
+              "z": 0.010104995220899582
+            },
+            "rightWorld": {
+              "x": 1,
+              "y": 0,
+              "z": 0
+            },
+            "upWorld": {
+              "x": 0,
+              "y": 1,
+              "z": 0
+            },
+            "forwardWorld": {
+              "x": 0,
+              "y": 0,
+              "z": 1
+            },
+            "pointWorldMeters": {
+              "x": -0.06757727265357971,
+              "y": 1.4239964485168457,
+              "z": 0.010104995220899582
+            },
+            "pointVelocityWorldMetersPerSecond": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "angularVelocityWorldRadiansPerSecond": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "gravityWorldMetersPerSecondSquared": {
+              "x": 0,
+              "y": -9.8100004196167,
+              "z": 0
+            }
+          },
+          "kinematics": {
+            "physicsStep": 0,
+            "physicalTimeMs": 0,
+            "neuralTimeMs": 1000,
+            "rawObservationJson": "{\"PhysicsStep\":0,\"SampleId\":\"e6855b28-2ab9-8f3c-f421-74487b169ddd\",\"HeadBodyId\":\"head\",\"SensorId\":\"left\",\"LocalPointMeters\":{\"X\":-0.0625,\"Y\":0,\"Z\":0},\"OriginWorldMeters\":{\"X\":-0.0050772735849022865,\"Y\":1.4239964485168457,\"Z\":0.010104995220899582},\"RightWorld\":{\"X\":1,\"Y\":0,\"Z\":0},\"UpWorld\":{\"X\":0,\"Y\":1,\"Z\":0},\"ForwardWorld\":{\"X\":0,\"Y\":0,\"Z\":1},\"PointWorldMeters\":{\"X\":-0.06757727265357971,\"Y\":1.4239964485168457,\"Z\":0.010104995220899582},\"PointVelocityWorldMetersPerSecond\":{\"X\":0,\"Y\":0,\"Z\":0},\"AngularVelocityWorldRadiansPerSecond\":{\"X\":0,\"Y\":0,\"Z\":0},\"GravityWorldMetersPerSecondSquared\":{\"X\":0,\"Y\":-9.8100004196167,\"Z\":0}}",
+            "rawObservationSha256": "7338BBD3696329EA9A767F6FB2C0149267471F41C64806B708729E01AC30A301",
+            "previousObservationSha256": null,
+            "accelerationFromStep": null,
+            "averageAccelerationWorldMetersPerSecondSquared": null,
+            "vestibularInput": null
+          }
+        },
+        {
+          "sensorId": "right",
+          "originalNativeJson": "{\"version\":\"native-head-material-point-v2\",\"headBodyId\":\"head\",\"sensorId\":\"right\",\"physicsStep\":0,\"localPointMeters\":{\"x\":0.0625,\"y\":0.0,\"z\":0.0},\"originWorldMeters\":{\"x\":-0.0050772735849022869,\"y\":1.4239964485168458,\"z\":0.010104995220899582},\"rightWorld\":{\"x\":1.0,\"y\":0.0,\"z\":0.0},\"upWorld\":{\"x\":0.0,\"y\":1.0,\"z\":0.0},\"forwardWorld\":{\"x\":0.0,\"y\":0.0,\"z\":1.0},\"pointWorldMeters\":{\"x\":0.05742272734642029,\"y\":1.4239964485168458,\"z\":0.010104995220899582},\"pointVelocityWorldMetersPerSecond\":{\"x\":0.0,\"y\":0.0,\"z\":0.0},\"angularVelocityWorldRadiansPerSecond\":{\"x\":0.0,\"y\":0.0,\"z\":0.0},\"gravityWorldMetersPerSecondSquared\":{\"x\":0.0,\"y\":-9.8100004196167,\"z\":0.0},\"centerOfMassWorldMeters\":{\"x\":-0.0050772735849022869,\"y\":1.5239964723587037,\"z\":0.010104995220899582},\"centerOfMassVelocityWorldMetersPerSecond\":{\"x\":0.0,\"y\":0.0,\"z\":0.0},\"rotation\":{\"x\":0.0,\"y\":0.0,\"z\":0.0,\"w\":1.0},\"scale\":{\"x\":1.0,\"y\":1.0,\"z\":1.0},\"hierarchy\":[{\"name\":\"head\",\"localScale\":{\"x\":1.0,\"y\":1.0,\"z\":1.0}},{\"name\":\"chest\",\"localScale\":{\"x\":1.0,\"y\":1.0,\"z\":1.0}},{\"name\":\"pelvis\",\"localScale\":{\"x\":1.0,\"y\":1.0,\"z\":1.0}}],\"legacyScaleGuardPassed\":true}",
+          "nativeSha256": "CA30B938C21754D7DCDE69A5C97E46ED68B56D60BB2F32CBF3B447DE1461EE25",
+          "observation": {
+            "physicsStep": 0,
+            "sampleId": "e6855b28-2ab9-8f3c-f421-74487b169ddd",
+            "headBodyId": "head",
+            "sensorId": "right",
+            "localPointMeters": {
+              "x": 0.0625,
+              "y": 0,
+              "z": 0
+            },
+            "originWorldMeters": {
+              "x": -0.0050772735849022865,
+              "y": 1.4239964485168457,
+              "z": 0.010104995220899582
+            },
+            "rightWorld": {
+              "x": 1,
+              "y": 0,
+              "z": 0
+            },
+            "upWorld": {
+              "x": 0,
+              "y": 1,
+              "z": 0
+            },
+            "forwardWorld": {
+              "x": 0,
+              "y": 0,
+              "z": 1
+            },
+            "pointWorldMeters": {
+              "x": 0.05742272734642029,
+              "y": 1.4239964485168457,
+              "z": 0.010104995220899582
+            },
+            "pointVelocityWorldMetersPerSecond": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "angularVelocityWorldRadiansPerSecond": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "gravityWorldMetersPerSecondSquared": {
+              "x": 0,
+              "y": -9.8100004196167,
+              "z": 0
+            }
+          },
+          "kinematics": {
+            "physicsStep": 0,
+            "physicalTimeMs": 0,
+            "neuralTimeMs": 1000,
+            "rawObservationJson": "{\"PhysicsStep\":0,\"SampleId\":\"e6855b28-2ab9-8f3c-f421-74487b169ddd\",\"HeadBodyId\":\"head\",\"SensorId\":\"right\",\"LocalPointMeters\":{\"X\":0.0625,\"Y\":0,\"Z\":0},\"OriginWorldMeters\":{\"X\":-0.0050772735849022865,\"Y\":1.4239964485168457,\"Z\":0.010104995220899582},\"RightWorld\":{\"X\":1,\"Y\":0,\"Z\":0},\"UpWorld\":{\"X\":0,\"Y\":1,\"Z\":0},\"ForwardWorld\":{\"X\":0,\"Y\":0,\"Z\":1},\"PointWorldMeters\":{\"X\":0.05742272734642029,\"Y\":1.4239964485168457,\"Z\":0.010104995220899582},\"PointVelocityWorldMetersPerSecond\":{\"X\":0,\"Y\":0,\"Z\":0},\"AngularVelocityWorldRadiansPerSecond\":{\"X\":0,\"Y\":0,\"Z\":0},\"GravityWorldMetersPerSecondSquared\":{\"X\":0,\"Y\":-9.8100004196167,\"Z\":0}}",
+            "rawObservationSha256": "C9141D2D4781BD21EDD773760F22A546437EB80D5428ED9B72CF339A3C4994AB",
+            "previousObservationSha256": null,
+            "accelerationFromStep": null,
+            "averageAccelerationWorldMetersPerSecondSquared": null,
+            "vestibularInput": null
+          }
+        }
+      ]
+    },
+    {
+      "physicsStep": 1,
+      "physicalMs": 4.999999888241291,
+      "neuralMs": 1004.9999998882413,
+      "bodyStateSha256": "18F5D0815168DC9F186F52703B43343D7A2E69B9EC83BFF6AB5BCBFFFB90B119",
+      "originalObservationsJson": "{\"physicsStep\":1,\"bodyJson\":\"{\\\"neuralSubstrates\\\":{\\\"glucoseAvailability\\\":1.0,\\\"oxygenAvailability\\\":1.0,\\\"perfusionAvailability\\\":1.0,\\\"source\\\":\\\"avatar-reduced-availability-v1\\\"},\\\"sequence\\\":1,\\\"timestampMs\\\":1795430768610,\\\"linearVelocityXMetersPerSecond\\\":-3.7424974230759746e-10,\\\"linearVelocityYMetersPerSecond\\\":-0.04903774335980415,\\\"linearVelocityZMetersPerSecond\\\":-2.8603505675128817e-10,\\\"angularVelocityXRadiansPerSecond\\\":-2.362522621979224e-9,\\\"angularVelocityYRadiansPerSecond\\\":4.2746250983327629e-10,\\\"angularVelocityZRadiansPerSecond\\\":-1.5470540404294298e-9,\\\"storedEnergyJoules\\\":5999983.0,\\\"tissueIntegrityFraction\\\":1.0,\\\"coreTemperatureCelsius\\\":37.0,\\\"bloodOxygenSaturationFraction\\\":0.9800000190734863,\\\"hydrationFraction\\\":0.749998927116394,\\\"inputSource\\\":\\\"avatar_unity_body\\\",\\\"motorTrainingMode\\\":false,\\\"articulation\\\":{\\\"leftFootPressure\\\":{\\\"heelMedialLoadNewtons\\\":0.0,\\\"heelLateralLoadNewtons\\\":0.0,\\\"forefootMedialLoadNewtons\\\":0.0,\\\"forefootLateralLoadNewtons\\\":0.0},\\\"rightFootPressure\\\":{\\\"heelMedialLoadNewtons\\\":0.0,\\\"heelLateralLoadNewtons\\\":0.0,\\\"forefootMedialLoadNewtons\\\":0.0,\\\"forefootLateralLoadNewtons\\\":0.0},\\\"leftHipAngleRadians\\\":0.0,\\\"rightHipAngleRadians\\\":0.0,\\\"leftKneeAngleRadians\\\":3.86178333755538e-9,\\\"rightKneeAngleRadians\\\":1.720776549104673e-16,\\\"leftAnkleAngleRadians\\\":0.0,\\\"rightAnkleAngleRadians\\\":2.79396927815867e-9,\\\"leftFootLoadNewtons\\\":0.0,\\\"rightFootLoadNewtons\\\":0.0,\\\"leftShoulderAngleRadians\\\":-3.212638333138784e-8,\\\"rightShoulderAngleRadians\\\":-1.5373066375445889e-8,\\\"leftElbowAngleRadians\\\":5.915738984117118e-17,\\\"rightElbowAngleRadians\\\":2.4165824896726919e-9,\\\"leftHandLoadNewtons\\\":0.0,\\\"rightHandLoadNewtons\\\":0.0,\\\"manipulatorExtensionFraction\\\":0.0,\\\"trunkPitchRadians\\\":-2.8849294508859203e-8,\\\"trunkRollRadians\\\":-1.094883401719926e-7,\\\"leftShoulderAbductionRadians\\\":-8.534718887176496e-8,\\\"rightShoulderAbductionRadians\\\":1.0443898190715118e-7,\\\"neckYawRadians\\\":3.9322916478568007e-8,\\\"neckPitchRadians\\\":2.85845107583782e-8,\\\"supportPlaneOffsetMeters\\\":0.0,\\\"leftHipAbductionRadians\\\":0.0,\\\"rightHipAbductionRadians\\\":0.0,\\\"leftAnkleRollRadians\\\":0.0,\\\"rightAnkleRollRadians\\\":-5.122273805113764e-8,\\\"trunkYawRadians\\\":7.587289907462491e-9,\\\"musculoskeletal\\\":{\\\"posture\\\":\\\"upright\\\",\\\"bodyHeightMeters\\\":1.6237515211105347,\\\"uprightFraction\\\":1.0,\\\"supportFraction\\\":0.0,\\\"balanceError\\\":0.4545454680919647,\\\"muscles\\\":[],\\\"balance\\\":{\\\"centerOfMassXMeters\\\":-0.0014987827744334937,\\\"centerOfMassYMeters\\\":0.9134868383407593,\\\"centerOfMassZMeters\\\":-0.004628060385584831,\\\"centerOfMassVelocityXMetersPerSecond\\\":-1.699120878717597e-11,\\\"centerOfMassVelocityZMetersPerSecond\\\":-3.18723325509751e-10,\\\"extrapolatedCenterOfMassXMeters\\\":-0.0014987827744334937,\\\"extrapolatedCenterOfMassZMeters\\\":-0.004628060385584831,\\\"centerOfPressureXMeters\\\":0.0,\\\"centerOfPressureZMeters\\\":0.0,\\\"supportAreaSquareMeters\\\":0.0,\\\"supportMarginMeters\\\":-0.10000000149011612,\\\"fallPitchRadians\\\":2.647843611036649e-10,\\\"fallRollRadians\\\":2.1890776691346759e-10,\\\"fallPitchVelocityRadiansPerSecond\\\":-2.362522621979224e-9,\\\"fallRollVelocityRadiansPerSecond\\\":-1.5470540404294298e-9,\\\"rightingForceFraction\\\":0.0,\\\"dynamicStabilityAllowanceMeters\\\":0.0,\\\"phase\\\":\\\"airborne\\\"}}}}\",\"contactsJson\":[\"{\\\"sequence\\\":1,\\\"timestampMs\\\":1795430768610,\\\"bodyPositionX\\\":-1.8189089123765712e-10,\\\"bodyPositionY\\\":0.00024521350860595703,\\\"bodyPositionZ\\\":3.0770203052199465e-10,\\\"surfaceNormalX\\\":0.0,\\\"surfaceNormalY\\\":0.0,\\\"surfaceNormalZ\\\":0.0,\\\"forceNewtons\\\":0.0,\\\"impulseNewtonSeconds\\\":0.0,\\\"penetrationMillimeters\\\":0.0,\\\"tangentialSpeedMetersPerSecond\\\":0.0,\\\"contactAreaSquareMillimeters\\\":2000.0,\\\"durationMilliseconds\\\":0.0,\\\"inputSource\\\":\\\"avatar_unity_chest_contact\\\"}\",\"{\\\"sequence\\\":1,\\\"timestampMs\\\":1795430768610,\\\"bodyPositionX\\\":-1.8189089123765712e-10,\\\"bodyPositionY\\\":0.00024521350860595703,\\\"bodyPositionZ\\\":3.0770203052199465e-10,\\\"surfaceNormalX\\\":0.0,\\\"surfaceNormalY\\\":0.0,\\\"surfaceNormalZ\\\":0.0,\\\"forceNewtons\\\":0.0,\\\"impulseNewtonSeconds\\\":0.0,\\\"penetrationMillimeters\\\":0.0,\\\"tangentialSpeedMetersPerSecond\\\":0.0,\\\"contactAreaSquareMillimeters\\\":2000.0,\\\"durationMilliseconds\\\":0.0,\\\"inputSource\\\":\\\"avatar_unity_head_contact\\\"}\",\"{\\\"sequence\\\":1,\\\"timestampMs\\\":1795430768610,\\\"bodyPositionX\\\":-1.8189089123765712e-10,\\\"bodyPositionY\\\":0.00024521350860595703,\\\"bodyPositionZ\\\":3.0770203052199465e-10,\\\"surfaceNormalX\\\":0.0,\\\"surfaceNormalY\\\":0.0,\\\"surfaceNormalZ\\\":0.0,\\\"forceNewtons\\\":0.0,\\\"impulseNewtonSeconds\\\":0.0,\\\"penetrationMillimeters\\\":0.0,\\\"tangentialSpeedMetersPerSecond\\\":0.0,\\\"contactAreaSquareMillimeters\\\":2000.0,\\\"durationMilliseconds\\\":0.0,\\\"inputSource\\\":\\\"avatar_unity_left_arm_contact\\\"}\",\"{\\\"sequence\\\":1,\\\"timestampMs\\\":1795430768610,\\\"bodyPositionX\\\":-1.8189089123765712e-10,\\\"bodyPositionY\\\":0.00024521350860595703,\\\"bodyPositionZ\\\":3.0770203052199465e-10,\\\"surfaceNormalX\\\":0.0,\\\"surfaceNormalY\\\":0.0,\\\"surfaceNormalZ\\\":0.0,\\\"forceNewtons\\\":0.0,\\\"impulseNewtonSeconds\\\":0.0,\\\"penetrationMillimeters\\\":0.0,\\\"tangentialSpeedMetersPerSecond\\\":0.0,\\\"contactAreaSquareMillimeters\\\":8000.0,\\\"durationMilliseconds\\\":0.0,\\\"inputSource\\\":\\\"avatar_unity_left_foot_contact\\\"}\",\"{\\\"sequence\\\":1,\\\"timestampMs\\\":1795430768610,\\\"bodyPositionX\\\":-1.8189089123765712e-10,\\\"bodyPositionY\\\":0.00024521350860595703,\\\"bodyPositionZ\\\":3.0770203052199465e-10,\\\"surfaceNormalX\\\":0.0,\\\"surfaceNormalY\\\":0.0,\\\"surfaceNormalZ\\\":0.0,\\\"forceNewtons\\\":0.0,\\\"impulseNewtonSeconds\\\":0.0,\\\"penetrationMillimeters\\\":0.0,\\\"tangentialSpeedMetersPerSecond\\\":0.0,\\\"contactAreaSquareMillimeters\\\":2000.0,\\\"durationMilliseconds\\\":0.0,\\\"inputSource\\\":\\\"avatar_unity_left_forearm_contact\\\"}\",\"{\\\"sequence\\\":1,\\\"timestampMs\\\":1795430768610,\\\"bodyPositionX\\\":-1.8189089123765712e-10,\\\"bodyPositionY\\\":0.00024521350860595703,\\\"bodyPositionZ\\\":3.0770203052199465e-10,\\\"surfaceNormalX\\\":0.0,\\\"surfaceNormalY\\\":0.0,\\\"surfaceNormalZ\\\":0.0,\\\"forceNewtons\\\":0.0,\\\"impulseNewtonSeconds\\\":0.0,\\\"penetrationMillimeters\\\":0.0,\\\"tangentialSpeedMetersPerSecond\\\":0.0,\\\"contactAreaSquareMillimeters\\\":2000.0,\\\"durationMilliseconds\\\":0.0,\\\"inputSource\\\":\\\"avatar_unity_left_hand_contact\\\"}\",\"{\\\"sequence\\\":1,\\\"timestampMs\\\":1795430768610,\\\"bodyPositionX\\\":-1.8189089123765712e-10,\\\"bodyPositionY\\\":0.00024521350860595703,\\\"bodyPositionZ\\\":3.0770203052199465e-10,\\\"surfaceNormalX\\\":0.0,\\\"surfaceNormalY\\\":0.0,\\\"surfaceNormalZ\\\":0.0,\\\"forceNewtons\\\":0.0,\\\"impulseNewtonSeconds\\\":0.0,\\\"penetrationMillimeters\\\":0.0,\\\"tangentialSpeedMetersPerSecond\\\":0.0,\\\"contactAreaSquareMillimeters\\\":2000.0,\\\"durationMilliseconds\\\":0.0,\\\"inputSource\\\":\\\"avatar_unity_left_shin_contact\\\"}\",\"{\\\"sequence\\\":1,\\\"timestampMs\\\":1795430768610,\\\"bodyPositionX\\\":-1.8189089123765712e-10,\\\"bodyPositionY\\\":0.00024521350860595703,\\\"bodyPositionZ\\\":3.0770203052199465e-10,\\\"surfaceNormalX\\\":0.0,\\\"surfaceNormalY\\\":0.0,\\\"surfaceNormalZ\\\":0.0,\\\"forceNewtons\\\":0.0,\\\"impulseNewtonSeconds\\\":0.0,\\\"penetrationMillimeters\\\":0.0,\\\"tangentialSpeedMetersPerSecond\\\":0.0,\\\"contactAreaSquareMillimeters\\\":2000.0,\\\"durationMilliseconds\\\":0.0,\\\"inputSource\\\":\\\"avatar_unity_left_thigh_contact\\\"}\",\"{\\\"sequence\\\":1,\\\"timestampMs\\\":1795430768610,\\\"bodyPositionX\\\":-1.8189089123765712e-10,\\\"bodyPositionY\\\":0.00024521350860595703,\\\"bodyPositionZ\\\":3.0770203052199465e-10,\\\"surfaceNormalX\\\":0.0,\\\"surfaceNormalY\\\":0.0,\\\"surfaceNormalZ\\\":0.0,\\\"forceNewtons\\\":0.0,\\\"impulseNewtonSeconds\\\":0.0,\\\"penetrationMillimeters\\\":0.0,\\\"tangentialSpeedMetersPerSecond\\\":0.0,\\\"contactAreaSquareMillimeters\\\":2000.0,\\\"durationMilliseconds\\\":0.0,\\\"inputSource\\\":\\\"avatar_unity_pelvis_contact\\\"}\",\"{\\\"sequence\\\":1,\\\"timestampMs\\\":1795430768610,\\\"bodyPositionX\\\":-1.8189089123765712e-10,\\\"bodyPositionY\\\":0.00024521350860595703,\\\"bodyPositionZ\\\":3.0770203052199465e-10,\\\"surfaceNormalX\\\":0.0,\\\"surfaceNormalY\\\":0.0,\\\"surfaceNormalZ\\\":0.0,\\\"forceNewtons\\\":0.0,\\\"impulseNewtonSeconds\\\":0.0,\\\"penetrationMillimeters\\\":0.0,\\\"tangentialSpeedMetersPerSecond\\\":0.0,\\\"contactAreaSquareMillimeters\\\":2000.0,\\\"durationMilliseconds\\\":0.0,\\\"inputSource\\\":\\\"avatar_unity_right_arm_contact\\\"}\",\"{\\\"sequence\\\":1,\\\"timestampMs\\\":1795430768610,\\\"bodyPositionX\\\":-1.8189089123765712e-10,\\\"bodyPositionY\\\":0.00024521350860595703,\\\"bodyPositionZ\\\":3.0770203052199465e-10,\\\"surfaceNormalX\\\":0.0,\\\"surfaceNormalY\\\":0.0,\\\"surfaceNormalZ\\\":0.0,\\\"forceNewtons\\\":0.0,\\\"impulseNewtonSeconds\\\":0.0,\\\"penetrationMillimeters\\\":0.0,\\\"tangentialSpeedMetersPerSecond\\\":0.0,\\\"contactAreaSquareMillimeters\\\":8000.0,\\\"durationMilliseconds\\\":0.0,\\\"inputSource\\\":\\\"avatar_unity_right_foot_contact\\\"}\",\"{\\\"sequence\\\":1,\\\"timestampMs\\\":1795430768610,\\\"bodyPositionX\\\":-1.8189089123765712e-10,\\\"bodyPositionY\\\":0.00024521350860595703,\\\"bodyPositionZ\\\":3.0770203052199465e-10,\\\"surfaceNormalX\\\":0.0,\\\"surfaceNormalY\\\":0.0,\\\"surfaceNormalZ\\\":0.0,\\\"forceNewtons\\\":0.0,\\\"impulseNewtonSeconds\\\":0.0,\\\"penetrationMillimeters\\\":0.0,\\\"tangentialSpeedMetersPerSecond\\\":0.0,\\\"contactAreaSquareMillimeters\\\":2000.0,\\\"durationMilliseconds\\\":0.0,\\\"inputSource\\\":\\\"avatar_unity_right_forearm_contact\\\"}\",\"{\\\"sequence\\\":1,\\\"timestampMs\\\":1795430768610,\\\"bodyPositionX\\\":-1.8189089123765712e-10,\\\"bodyPositionY\\\":0.00024521350860595703,\\\"bodyPositionZ\\\":3.0770203052199465e-10,\\\"surfaceNormalX\\\":0.0,\\\"surfaceNormalY\\\":0.0,\\\"surfaceNormalZ\\\":0.0,\\\"forceNewtons\\\":0.0,\\\"impulseNewtonSeconds\\\":0.0,\\\"penetrationMillimeters\\\":0.0,\\\"tangentialSpeedMetersPerSecond\\\":0.0,\\\"contactAreaSquareMillimeters\\\":2000.0,\\\"durationMilliseconds\\\":0.0,\\\"inputSource\\\":\\\"avatar_unity_right_hand_contact\\\"}\",\"{\\\"sequence\\\":1,\\\"timestampMs\\\":1795430768610,\\\"bodyPositionX\\\":-1.8189089123765712e-10,\\\"bodyPositionY\\\":0.00024521350860595703,\\\"bodyPositionZ\\\":3.0770203052199465e-10,\\\"surfaceNormalX\\\":0.0,\\\"surfaceNormalY\\\":0.0,\\\"surfaceNormalZ\\\":0.0,\\\"forceNewtons\\\":0.0,\\\"impulseNewtonSeconds\\\":0.0,\\\"penetrationMillimeters\\\":0.0,\\\"tangentialSpeedMetersPerSecond\\\":0.0,\\\"contactAreaSquareMillimeters\\\":2000.0,\\\"durationMilliseconds\\\":0.0,\\\"inputSource\\\":\\\"avatar_unity_right_shin_contact\\\"}\",\"{\\\"sequence\\\":1,\\\"timestampMs\\\":1795430768610,\\\"bodyPositionX\\\":-1.8189089123765712e-10,\\\"bodyPositionY\\\":0.00024521350860595703,\\\"bodyPositionZ\\\":3.0770203052199465e-10,\\\"surfaceNormalX\\\":0.0,\\\"surfaceNormalY\\\":0.0,\\\"surfaceNormalZ\\\":0.0,\\\"forceNewtons\\\":0.0,\\\"impulseNewtonSeconds\\\":0.0,\\\"penetrationMillimeters\\\":0.0,\\\"tangentialSpeedMetersPerSecond\\\":0.0,\\\"contactAreaSquareMillimeters\\\":2000.0,\\\"durationMilliseconds\\\":0.0,\\\"inputSource\\\":\\\"avatar_unity_right_thigh_contact\\\"}\"],\"skullJson\":[\"{\\\"version\\\":\\\"native-head-material-point-v2\\\",\\\"headBodyId\\\":\\\"head\\\",\\\"sensorId\\\":\\\"centre\\\",\\\"physicsStep\\\":1,\\\"localPointMeters\\\":{\\\"x\\\":0.0,\\\"y\\\":0.0,\\\"z\\\":0.0},\\\"originWorldMeters\\\":{\\\"x\\\":-0.0050772265531122688,\\\"y\\\":1.4237514734268189,\\\"z\\\":0.010104979388415814},\\\"rightWorld\\\":{\\\"x\\\":1.0,\\\"y\\\":4.6565740152715309e-10,\\\"z\\\":-3.639755163931113e-12},\\\"upWorld\\\":{\\\"x\\\":-4.6565740152715309e-10,\\\"y\\\":1.0,\\\"z\\\":-9.106604359487847e-13},\\\"forwardWorld\\\":{\\\"x\\\":3.639755163931113e-12,\\\"y\\\":9.106604359487847e-13,\\\"z\\\":1.0},\\\"pointWorldMeters\\\":{\\\"x\\\":-0.0050772265531122688,\\\"y\\\":1.4237514734268189,\\\"z\\\":0.010104979388415814},\\\"pointVelocityWorldMetersPerSecond\\\":{\\\"x\\\":4.056534275154178e-10,\\\"y\\\":-0.04903774335980415,\\\"z\\\":-1.5705943212651619e-9},\\\"angularVelocityWorldRadiansPerSecond\\\":{\\\"x\\\":1.121831871842005e-8,\\\"y\\\":0.0,\\\"z\\\":-1.5467875869035197e-9},\\\"gravityWorldMetersPerSecondSquared\\\":{\\\"x\\\":0.0,\\\"y\\\":-9.8100004196167,\\\"z\\\":0.0},\\\"centerOfMassWorldMeters\\\":{\\\"x\\\":-0.0050772265531122688,\\\"y\\\":1.5237514972686768,\\\"z\\\":0.010104979388415814},\\\"centerOfMassVelocityWorldMetersPerSecond\\\":{\\\"x\\\":5.603322250635756e-10,\\\"y\\\":-0.04903774335980415,\\\"z\\\":-4.487621385607099e-10},\\\"rotation\\\":{\\\"x\\\":-4.553302179743923e-13,\\\"y\\\":1.8198775819655566e-12,\\\"z\\\":2.3282870076357654e-10,\\\"w\\\":1.0},\\\"scale\\\":{\\\"x\\\":1.0,\\\"y\\\":1.0,\\\"z\\\":1.0},\\\"hierarchy\\\":[{\\\"name\\\":\\\"head\\\",\\\"localScale\\\":{\\\"x\\\":1.0,\\\"y\\\":1.0,\\\"z\\\":1.0}},{\\\"name\\\":\\\"chest\\\",\\\"localScale\\\":{\\\"x\\\":1.0,\\\"y\\\":1.0,\\\"z\\\":1.0}},{\\\"name\\\":\\\"pelvis\\\",\\\"localScale\\\":{\\\"x\\\":1.0,\\\"y\\\":1.0,\\\"z\\\":1.0}}],\\\"legacyScaleGuardPassed\\\":true}\",\"{\\\"version\\\":\\\"native-head-material-point-v2\\\",\\\"headBodyId\\\":\\\"head\\\",\\\"sensorId\\\":\\\"left\\\",\\\"physicsStep\\\":1,\\\"localPointMeters\\\":{\\\"x\\\":-0.0625,\\\"y\\\":0.0,\\\"z\\\":0.0},\\\"originWorldMeters\\\":{\\\"x\\\":-0.0050772265531122688,\\\"y\\\":1.4237514734268189,\\\"z\\\":0.010104979388415814},\\\"rightWorld\\\":{\\\"x\\\":1.0,\\\"y\\\":4.6565740152715309e-10,\\\"z\\\":-3.639755163931113e-12},\\\"upWorld\\\":{\\\"x\\\":-4.6565740152715309e-10,\\\"y\\\":1.0,\\\"z\\\":-9.106604359487847e-13},\\\"forwardWorld\\\":{\\\"x\\\":3.639755163931113e-12,\\\"y\\\":9.106604359487847e-13,\\\"z\\\":1.0},\\\"pointWorldMeters\\\":{\\\"x\\\":-0.06757722795009613,\\\"y\\\":1.4237514734268189,\\\"z\\\":0.010104978457093239},\\\"pointVelocityWorldMetersPerSecond\\\":{\\\"x\\\":4.056534275154178e-10,\\\"y\\\":-0.04903774335980415,\\\"z\\\":-1.5705943212651619e-9},\\\"angularVelocityWorldRadiansPerSecond\\\":{\\\"x\\\":1.121831871842005e-8,\\\"y\\\":0.0,\\\"z\\\":-1.5467875869035197e-9},\\\"gravityWorldMetersPerSecondSquared\\\":{\\\"x\\\":0.0,\\\"y\\\":-9.8100004196167,\\\"z\\\":0.0},\\\"centerOfMassWorldMeters\\\":{\\\"x\\\":-0.0050772265531122688,\\\"y\\\":1.5237514972686768,\\\"z\\\":0.010104979388415814},\\\"centerOfMassVelocityWorldMetersPerSecond\\\":{\\\"x\\\":5.603322250635756e-10,\\\"y\\\":-0.04903774335980415,\\\"z\\\":-4.487621385607099e-10},\\\"rotation\\\":{\\\"x\\\":-4.553302179743923e-13,\\\"y\\\":1.8198775819655566e-12,\\\"z\\\":2.3282870076357654e-10,\\\"w\\\":1.0},\\\"scale\\\":{\\\"x\\\":1.0,\\\"y\\\":1.0,\\\"z\\\":1.0},\\\"hierarchy\\\":[{\\\"name\\\":\\\"head\\\",\\\"localScale\\\":{\\\"x\\\":1.0,\\\"y\\\":1.0,\\\"z\\\":1.0}},{\\\"name\\\":\\\"chest\\\",\\\"localScale\\\":{\\\"x\\\":1.0,\\\"y\\\":1.0,\\\"z\\\":1.0}},{\\\"name\\\":\\\"pelvis\\\",\\\"localScale\\\":{\\\"x\\\":1.0,\\\"y\\\":1.0,\\\"z\\\":1.0}}],\\\"legacyScaleGuardPassed\\\":true}\",\"{\\\"version\\\":\\\"native-head-material-point-v2\\\",\\\"headBodyId\\\":\\\"head\\\",\\\"sensorId\\\":\\\"right\\\",\\\"physicsStep\\\":1,\\\"localPointMeters\\\":{\\\"x\\\":0.0625,\\\"y\\\":0.0,\\\"z\\\":0.0},\\\"originWorldMeters\\\":{\\\"x\\\":-0.0050772265531122688,\\\"y\\\":1.4237514734268189,\\\"z\\\":0.010104979388415814},\\\"rightWorld\\\":{\\\"x\\\":1.0,\\\"y\\\":4.6565740152715309e-10,\\\"z\\\":-3.639755163931113e-12},\\\"upWorld\\\":{\\\"x\\\":-4.6565740152715309e-10,\\\"y\\\":1.0,\\\"z\\\":-9.106604359487847e-13},\\\"forwardWorld\\\":{\\\"x\\\":3.639755163931113e-12,\\\"y\\\":9.106604359487847e-13,\\\"z\\\":1.0},\\\"pointWorldMeters\\\":{\\\"x\\\":0.05742277577519417,\\\"y\\\":1.4237514734268189,\\\"z\\\":0.010104980319738388},\\\"pointVelocityWorldMetersPerSecond\\\":{\\\"x\\\":4.056534275154178e-10,\\\"y\\\":-0.04903774335980415,\\\"z\\\":-1.5705943212651619e-9},\\\"angularVelocityWorldRadiansPerSecond\\\":{\\\"x\\\":1.121831871842005e-8,\\\"y\\\":0.0,\\\"z\\\":-1.5467875869035197e-9},\\\"gravityWorldMetersPerSecondSquared\\\":{\\\"x\\\":0.0,\\\"y\\\":-9.8100004196167,\\\"z\\\":0.0},\\\"centerOfMassWorldMeters\\\":{\\\"x\\\":-0.0050772265531122688,\\\"y\\\":1.5237514972686768,\\\"z\\\":0.010104979388415814},\\\"centerOfMassVelocityWorldMetersPerSecond\\\":{\\\"x\\\":5.603322250635756e-10,\\\"y\\\":-0.04903774335980415,\\\"z\\\":-4.487621385607099e-10},\\\"rotation\\\":{\\\"x\\\":-4.553302179743923e-13,\\\"y\\\":1.8198775819655566e-12,\\\"z\\\":2.3282870076357654e-10,\\\"w\\\":1.0},\\\"scale\\\":{\\\"x\\\":1.0,\\\"y\\\":1.0,\\\"z\\\":1.0},\\\"hierarchy\\\":[{\\\"name\\\":\\\"head\\\",\\\"localScale\\\":{\\\"x\\\":1.0,\\\"y\\\":1.0,\\\"z\\\":1.0}},{\\\"name\\\":\\\"chest\\\",\\\"localScale\\\":{\\\"x\\\":1.0,\\\"y\\\":1.0,\\\"z\\\":1.0}},{\\\"name\\\":\\\"pelvis\\\",\\\"localScale\\\":{\\\"x\\\":1.0,\\\"y\\\":1.0,\\\"z\\\":1.0}}],\\\"legacyScaleGuardPassed\\\":true}\"]}",
+      "observationsSha256": "287FCAAF8B9D33BEA73B2118C9789EA82298B79590B74A1F5908A6B459AB5787",
+      "samples": [
+        {
+          "sensorId": "centre",
+          "originalNativeJson": "{\"version\":\"native-head-material-point-v2\",\"headBodyId\":\"head\",\"sensorId\":\"centre\",\"physicsStep\":1,\"localPointMeters\":{\"x\":0.0,\"y\":0.0,\"z\":0.0},\"originWorldMeters\":{\"x\":-0.0050772265531122688,\"y\":1.4237514734268189,\"z\":0.010104979388415814},\"rightWorld\":{\"x\":1.0,\"y\":4.6565740152715309e-10,\"z\":-3.639755163931113e-12},\"upWorld\":{\"x\":-4.6565740152715309e-10,\"y\":1.0,\"z\":-9.106604359487847e-13},\"forwardWorld\":{\"x\":3.639755163931113e-12,\"y\":9.106604359487847e-13,\"z\":1.0},\"pointWorldMeters\":{\"x\":-0.0050772265531122688,\"y\":1.4237514734268189,\"z\":0.010104979388415814},\"pointVelocityWorldMetersPerSecond\":{\"x\":4.056534275154178e-10,\"y\":-0.04903774335980415,\"z\":-1.5705943212651619e-9},\"angularVelocityWorldRadiansPerSecond\":{\"x\":1.121831871842005e-8,\"y\":0.0,\"z\":-1.5467875869035197e-9},\"gravityWorldMetersPerSecondSquared\":{\"x\":0.0,\"y\":-9.8100004196167,\"z\":0.0},\"centerOfMassWorldMeters\":{\"x\":-0.0050772265531122688,\"y\":1.5237514972686768,\"z\":0.010104979388415814},\"centerOfMassVelocityWorldMetersPerSecond\":{\"x\":5.603322250635756e-10,\"y\":-0.04903774335980415,\"z\":-4.487621385607099e-10},\"rotation\":{\"x\":-4.553302179743923e-13,\"y\":1.8198775819655566e-12,\"z\":2.3282870076357654e-10,\"w\":1.0},\"scale\":{\"x\":1.0,\"y\":1.0,\"z\":1.0},\"hierarchy\":[{\"name\":\"head\",\"localScale\":{\"x\":1.0,\"y\":1.0,\"z\":1.0}},{\"name\":\"chest\",\"localScale\":{\"x\":1.0,\"y\":1.0,\"z\":1.0}},{\"name\":\"pelvis\",\"localScale\":{\"x\":1.0,\"y\":1.0,\"z\":1.0}}],\"legacyScaleGuardPassed\":true}",
+          "nativeSha256": "781FC95607EC2EFDD06BA89096A70E73629C4769631AE73049AFFB5C1B5A3523",
+          "observation": {
+            "physicsStep": 1,
+            "sampleId": "3962eee4-adb5-5b56-6bcf-1752ba1174b0",
+            "headBodyId": "head",
+            "sensorId": "centre",
+            "localPointMeters": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "originWorldMeters": {
+              "x": -0.0050772265531122684,
+              "y": 1.4237514734268188,
+              "z": 0.010104979388415813
+            },
+            "rightWorld": {
+              "x": 1,
+              "y": 4.6565740152715307e-10,
+              "z": -3.639755163931113e-12
+            },
+            "upWorld": {
+              "x": -4.6565740152715307e-10,
+              "y": 1,
+              "z": -9.106604359487847e-13
+            },
+            "forwardWorld": {
+              "x": 3.639755163931113e-12,
+              "y": 9.106604359487847e-13,
+              "z": 1
+            },
+            "pointWorldMeters": {
+              "x": -0.0050772265531122684,
+              "y": 1.4237514734268188,
+              "z": 0.010104979388415813
+            },
+            "pointVelocityWorldMetersPerSecond": {
+              "x": 4.056534275154178e-10,
+              "y": -0.04903774335980415,
+              "z": -1.5705943212651619e-09
+            },
+            "angularVelocityWorldRadiansPerSecond": {
+              "x": 1.121831871842005e-08,
+              "y": 0,
+              "z": -1.5467875869035197e-09
+            },
+            "gravityWorldMetersPerSecondSquared": {
+              "x": 0,
+              "y": -9.8100004196167,
+              "z": 0
+            }
+          },
+          "kinematics": {
+            "physicsStep": 1,
+            "physicalTimeMs": 4.999999888241291,
+            "neuralTimeMs": 1004.9999998882413,
+            "rawObservationJson": "{\"PhysicsStep\":1,\"SampleId\":\"3962eee4-adb5-5b56-6bcf-1752ba1174b0\",\"HeadBodyId\":\"head\",\"SensorId\":\"centre\",\"LocalPointMeters\":{\"X\":0,\"Y\":0,\"Z\":0},\"OriginWorldMeters\":{\"X\":-0.0050772265531122684,\"Y\":1.4237514734268188,\"Z\":0.010104979388415813},\"RightWorld\":{\"X\":1,\"Y\":4.6565740152715307E-10,\"Z\":-3.639755163931113E-12},\"UpWorld\":{\"X\":-4.6565740152715307E-10,\"Y\":1,\"Z\":-9.106604359487847E-13},\"ForwardWorld\":{\"X\":3.639755163931113E-12,\"Y\":9.106604359487847E-13,\"Z\":1},\"PointWorldMeters\":{\"X\":-0.0050772265531122684,\"Y\":1.4237514734268188,\"Z\":0.010104979388415813},\"PointVelocityWorldMetersPerSecond\":{\"X\":4.056534275154178E-10,\"Y\":-0.04903774335980415,\"Z\":-1.5705943212651619E-09},\"AngularVelocityWorldRadiansPerSecond\":{\"X\":1.121831871842005E-08,\"Y\":0,\"Z\":-1.5467875869035197E-09},\"GravityWorldMetersPerSecondSquared\":{\"X\":0,\"Y\":-9.8100004196167,\"Z\":0}}",
+            "rawObservationSha256": "080C01E3A75BEC4F915D7818B61FC2968F6F7C6405CF7028C83AD3DEA9D6E21F",
+            "previousObservationSha256": "D82598C0C7E5C72ECC9C210AC4C7B493EFF758E181BFFD457A9702162E9B02F8",
+            "accelerationFromStep": 0,
+            "averageAccelerationWorldMetersPerSecondSquared": {
+              "x": 8.113068731649573e-08,
+              "y": -9.807548891176632,
+              "z": -3.141188712741363e-07
+            },
+            "vestibularInput": {
+              "physicsStep": 1,
+              "physicalSampleId": "3962eee4-adb5-5b56-6bcf-1752ba1174b0",
+              "physicalObservationSha256": "AD42004C81B3D63E6CBA0BC45B7E04D63B8F31EBADC566A39E604C5A99EC81D6",
+              "pitchVelocityRadiansPerSecond": 1.121831871842568e-08,
+              "yawVelocityRadiansPerSecond": -5.222484545664693e-18,
+              "rollVelocityRadiansPerSecond": -1.5467875868626878e-09,
+              "gravitoInertialRightMetersPerSecondSquared": -8.113182889000221e-08,
+              "gravitoInertialDownMetersPerSecondSquared": 0.0024515284400674258,
+              "gravitoInertialForwardMetersPerSecondSquared": 3.14118869041331e-07
+            }
+          }
+        },
+        {
+          "sensorId": "left",
+          "originalNativeJson": "{\"version\":\"native-head-material-point-v2\",\"headBodyId\":\"head\",\"sensorId\":\"left\",\"physicsStep\":1,\"localPointMeters\":{\"x\":-0.0625,\"y\":0.0,\"z\":0.0},\"originWorldMeters\":{\"x\":-0.0050772265531122688,\"y\":1.4237514734268189,\"z\":0.010104979388415814},\"rightWorld\":{\"x\":1.0,\"y\":4.6565740152715309e-10,\"z\":-3.639755163931113e-12},\"upWorld\":{\"x\":-4.6565740152715309e-10,\"y\":1.0,\"z\":-9.106604359487847e-13},\"forwardWorld\":{\"x\":3.639755163931113e-12,\"y\":9.106604359487847e-13,\"z\":1.0},\"pointWorldMeters\":{\"x\":-0.06757722795009613,\"y\":1.4237514734268189,\"z\":0.010104978457093239},\"pointVelocityWorldMetersPerSecond\":{\"x\":4.056534275154178e-10,\"y\":-0.04903774335980415,\"z\":-1.5705943212651619e-9},\"angularVelocityWorldRadiansPerSecond\":{\"x\":1.121831871842005e-8,\"y\":0.0,\"z\":-1.5467875869035197e-9},\"gravityWorldMetersPerSecondSquared\":{\"x\":0.0,\"y\":-9.8100004196167,\"z\":0.0},\"centerOfMassWorldMeters\":{\"x\":-0.0050772265531122688,\"y\":1.5237514972686768,\"z\":0.010104979388415814},\"centerOfMassVelocityWorldMetersPerSecond\":{\"x\":5.603322250635756e-10,\"y\":-0.04903774335980415,\"z\":-4.487621385607099e-10},\"rotation\":{\"x\":-4.553302179743923e-13,\"y\":1.8198775819655566e-12,\"z\":2.3282870076357654e-10,\"w\":1.0},\"scale\":{\"x\":1.0,\"y\":1.0,\"z\":1.0},\"hierarchy\":[{\"name\":\"head\",\"localScale\":{\"x\":1.0,\"y\":1.0,\"z\":1.0}},{\"name\":\"chest\",\"localScale\":{\"x\":1.0,\"y\":1.0,\"z\":1.0}},{\"name\":\"pelvis\",\"localScale\":{\"x\":1.0,\"y\":1.0,\"z\":1.0}}],\"legacyScaleGuardPassed\":true}",
+          "nativeSha256": "B479F69644AAA664B611E3066CE69B5A9CA9F6941323B4339FE84136F5E18C7C",
+          "observation": {
+            "physicsStep": 1,
+            "sampleId": "3962eee4-adb5-5b56-6bcf-1752ba1174b0",
+            "headBodyId": "head",
+            "sensorId": "left",
+            "localPointMeters": {
+              "x": -0.0625,
+              "y": 0,
+              "z": 0
+            },
+            "originWorldMeters": {
+              "x": -0.0050772265531122684,
+              "y": 1.4237514734268188,
+              "z": 0.010104979388415813
+            },
+            "rightWorld": {
+              "x": 1,
+              "y": 4.6565740152715307e-10,
+              "z": -3.639755163931113e-12
+            },
+            "upWorld": {
+              "x": -4.6565740152715307e-10,
+              "y": 1,
+              "z": -9.106604359487847e-13
+            },
+            "forwardWorld": {
+              "x": 3.639755163931113e-12,
+              "y": 9.106604359487847e-13,
+              "z": 1
+            },
+            "pointWorldMeters": {
+              "x": -0.06757722795009613,
+              "y": 1.4237514734268188,
+              "z": 0.010104978457093239
+            },
+            "pointVelocityWorldMetersPerSecond": {
+              "x": 4.056534275154178e-10,
+              "y": -0.04903774335980415,
+              "z": -1.5705943212651619e-09
+            },
+            "angularVelocityWorldRadiansPerSecond": {
+              "x": 1.121831871842005e-08,
+              "y": 0,
+              "z": -1.5467875869035197e-09
+            },
+            "gravityWorldMetersPerSecondSquared": {
+              "x": 0,
+              "y": -9.8100004196167,
+              "z": 0
+            }
+          },
+          "kinematics": {
+            "physicsStep": 1,
+            "physicalTimeMs": 4.999999888241291,
+            "neuralTimeMs": 1004.9999998882413,
+            "rawObservationJson": "{\"PhysicsStep\":1,\"SampleId\":\"3962eee4-adb5-5b56-6bcf-1752ba1174b0\",\"HeadBodyId\":\"head\",\"SensorId\":\"left\",\"LocalPointMeters\":{\"X\":-0.0625,\"Y\":0,\"Z\":0},\"OriginWorldMeters\":{\"X\":-0.0050772265531122684,\"Y\":1.4237514734268188,\"Z\":0.010104979388415813},\"RightWorld\":{\"X\":1,\"Y\":4.6565740152715307E-10,\"Z\":-3.639755163931113E-12},\"UpWorld\":{\"X\":-4.6565740152715307E-10,\"Y\":1,\"Z\":-9.106604359487847E-13},\"ForwardWorld\":{\"X\":3.639755163931113E-12,\"Y\":9.106604359487847E-13,\"Z\":1},\"PointWorldMeters\":{\"X\":-0.06757722795009613,\"Y\":1.4237514734268188,\"Z\":0.010104978457093239},\"PointVelocityWorldMetersPerSecond\":{\"X\":4.056534275154178E-10,\"Y\":-0.04903774335980415,\"Z\":-1.5705943212651619E-09},\"AngularVelocityWorldRadiansPerSecond\":{\"X\":1.121831871842005E-08,\"Y\":0,\"Z\":-1.5467875869035197E-09},\"GravityWorldMetersPerSecondSquared\":{\"X\":0,\"Y\":-9.8100004196167,\"Z\":0}}",
+            "rawObservationSha256": "D54E8B9C695D9FC1B81E9253515BC12545F74DDD3FB39C48CC62566A1692789C",
+            "previousObservationSha256": "7338BBD3696329EA9A767F6FB2C0149267471F41C64806B708729E01AC30A301",
+            "accelerationFromStep": 0,
+            "averageAccelerationWorldMetersPerSecondSquared": {
+              "x": 8.113068731649573e-08,
+              "y": -9.807548891176632,
+              "z": -3.141188712741363e-07
+            },
+            "vestibularInput": {
+              "physicsStep": 1,
+              "physicalSampleId": "3962eee4-adb5-5b56-6bcf-1752ba1174b0",
+              "physicalObservationSha256": "D4AE6DA80C736E0C088B4B51D656F27086E322D2558E8D8E9B4D1853E22A527E",
+              "pitchVelocityRadiansPerSecond": 1.121831871842568e-08,
+              "yawVelocityRadiansPerSecond": -5.222484545664693e-18,
+              "rollVelocityRadiansPerSecond": -1.5467875868626878e-09,
+              "gravitoInertialRightMetersPerSecondSquared": -8.113182889000221e-08,
+              "gravitoInertialDownMetersPerSecondSquared": 0.0024515284400674258,
+              "gravitoInertialForwardMetersPerSecondSquared": 3.14118869041331e-07
+            }
+          }
+        },
+        {
+          "sensorId": "right",
+          "originalNativeJson": "{\"version\":\"native-head-material-point-v2\",\"headBodyId\":\"head\",\"sensorId\":\"right\",\"physicsStep\":1,\"localPointMeters\":{\"x\":0.0625,\"y\":0.0,\"z\":0.0},\"originWorldMeters\":{\"x\":-0.0050772265531122688,\"y\":1.4237514734268189,\"z\":0.010104979388415814},\"rightWorld\":{\"x\":1.0,\"y\":4.6565740152715309e-10,\"z\":-3.639755163931113e-12},\"upWorld\":{\"x\":-4.6565740152715309e-10,\"y\":1.0,\"z\":-9.106604359487847e-13},\"forwardWorld\":{\"x\":3.639755163931113e-12,\"y\":9.106604359487847e-13,\"z\":1.0},\"pointWorldMeters\":{\"x\":0.05742277577519417,\"y\":1.4237514734268189,\"z\":0.010104980319738388},\"pointVelocityWorldMetersPerSecond\":{\"x\":4.056534275154178e-10,\"y\":-0.04903774335980415,\"z\":-1.5705943212651619e-9},\"angularVelocityWorldRadiansPerSecond\":{\"x\":1.121831871842005e-8,\"y\":0.0,\"z\":-1.5467875869035197e-9},\"gravityWorldMetersPerSecondSquared\":{\"x\":0.0,\"y\":-9.8100004196167,\"z\":0.0},\"centerOfMassWorldMeters\":{\"x\":-0.0050772265531122688,\"y\":1.5237514972686768,\"z\":0.010104979388415814},\"centerOfMassVelocityWorldMetersPerSecond\":{\"x\":5.603322250635756e-10,\"y\":-0.04903774335980415,\"z\":-4.487621385607099e-10},\"rotation\":{\"x\":-4.553302179743923e-13,\"y\":1.8198775819655566e-12,\"z\":2.3282870076357654e-10,\"w\":1.0},\"scale\":{\"x\":1.0,\"y\":1.0,\"z\":1.0},\"hierarchy\":[{\"name\":\"head\",\"localScale\":{\"x\":1.0,\"y\":1.0,\"z\":1.0}},{\"name\":\"chest\",\"localScale\":{\"x\":1.0,\"y\":1.0,\"z\":1.0}},{\"name\":\"pelvis\",\"localScale\":{\"x\":1.0,\"y\":1.0,\"z\":1.0}}],\"legacyScaleGuardPassed\":true}",
+          "nativeSha256": "9DD7311FAD17B286048403BDA5A563F0F39E2DC6E4C15EA6CC78CE1031D8608F",
+          "observation": {
+            "physicsStep": 1,
+            "sampleId": "3962eee4-adb5-5b56-6bcf-1752ba1174b0",
+            "headBodyId": "head",
+            "sensorId": "right",
+            "localPointMeters": {
+              "x": 0.0625,
+              "y": 0,
+              "z": 0
+            },
+            "originWorldMeters": {
+              "x": -0.0050772265531122684,
+              "y": 1.4237514734268188,
+              "z": 0.010104979388415813
+            },
+            "rightWorld": {
+              "x": 1,
+              "y": 4.6565740152715307e-10,
+              "z": -3.639755163931113e-12
+            },
+            "upWorld": {
+              "x": -4.6565740152715307e-10,
+              "y": 1,
+              "z": -9.106604359487847e-13
+            },
+            "forwardWorld": {
+              "x": 3.639755163931113e-12,
+              "y": 9.106604359487847e-13,
+              "z": 1
+            },
+            "pointWorldMeters": {
+              "x": 0.05742277577519417,
+              "y": 1.4237514734268188,
+              "z": 0.010104980319738388
+            },
+            "pointVelocityWorldMetersPerSecond": {
+              "x": 4.056534275154178e-10,
+              "y": -0.04903774335980415,
+              "z": -1.5705943212651619e-09
+            },
+            "angularVelocityWorldRadiansPerSecond": {
+              "x": 1.121831871842005e-08,
+              "y": 0,
+              "z": -1.5467875869035197e-09
+            },
+            "gravityWorldMetersPerSecondSquared": {
+              "x": 0,
+              "y": -9.8100004196167,
+              "z": 0
+            }
+          },
+          "kinematics": {
+            "physicsStep": 1,
+            "physicalTimeMs": 4.999999888241291,
+            "neuralTimeMs": 1004.9999998882413,
+            "rawObservationJson": "{\"PhysicsStep\":1,\"SampleId\":\"3962eee4-adb5-5b56-6bcf-1752ba1174b0\",\"HeadBodyId\":\"head\",\"SensorId\":\"right\",\"LocalPointMeters\":{\"X\":0.0625,\"Y\":0,\"Z\":0},\"OriginWorldMeters\":{\"X\":-0.0050772265531122684,\"Y\":1.4237514734268188,\"Z\":0.010104979388415813},\"RightWorld\":{\"X\":1,\"Y\":4.6565740152715307E-10,\"Z\":-3.639755163931113E-12},\"UpWorld\":{\"X\":-4.6565740152715307E-10,\"Y\":1,\"Z\":-9.106604359487847E-13},\"ForwardWorld\":{\"X\":3.639755163931113E-12,\"Y\":9.106604359487847E-13,\"Z\":1},\"PointWorldMeters\":{\"X\":0.05742277577519417,\"Y\":1.4237514734268188,\"Z\":0.010104980319738388},\"PointVelocityWorldMetersPerSecond\":{\"X\":4.056534275154178E-10,\"Y\":-0.04903774335980415,\"Z\":-1.5705943212651619E-09},\"AngularVelocityWorldRadiansPerSecond\":{\"X\":1.121831871842005E-08,\"Y\":0,\"Z\":-1.5467875869035197E-09},\"GravityWorldMetersPerSecondSquared\":{\"X\":0,\"Y\":-9.8100004196167,\"Z\":0}}",
+            "rawObservationSha256": "EE21B24AACB0982818CE2D51E8D3A759F00A639951C23FCD93E8CB52F02A9B35",
+            "previousObservationSha256": "C9141D2D4781BD21EDD773760F22A546437EB80D5428ED9B72CF339A3C4994AB",
+            "accelerationFromStep": 0,
+            "averageAccelerationWorldMetersPerSecondSquared": {
+              "x": 8.113068731649573e-08,
+              "y": -9.807548891176632,
+              "z": -3.141188712741363e-07
+            },
+            "vestibularInput": {
+              "physicsStep": 1,
+              "physicalSampleId": "3962eee4-adb5-5b56-6bcf-1752ba1174b0",
+              "physicalObservationSha256": "06042683328E62500974B457AE65C452FAAF774351CFD2C9D9A0AE4CA8C0C097",
+              "pitchVelocityRadiansPerSecond": 1.121831871842568e-08,
+              "yawVelocityRadiansPerSecond": -5.222484545664693e-18,
+              "rollVelocityRadiansPerSecond": -1.5467875868626878e-09,
+              "gravitoInertialRightMetersPerSecondSquared": -8.113182889000221e-08,
+              "gravitoInertialDownMetersPerSecondSquared": 0.0024515284400674258,
+              "gravitoInertialForwardMetersPerSecondSquared": 3.14118869041331e-07
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "originalStudyStatus": "FAILED; completed saved accounting review passed, physiological qualification remains absent",
+  "selection": "Only fields consumed by the original active-cell initializer; unused prescribed head trajectories and nested prior study evidence omitted. Every retained value is unchanged."
+}

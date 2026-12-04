@@ -78,3 +78,21 @@ remains FAILED; no native timestep is promoted by this component candidate.
 
 The test assembly compiles with zero warnings/errors. No tests or models ran
 during authoring. The new window has not yet been frozen or launched.
+
+## Frozen launch
+
+Both test and probe assemblies compiled with zero warnings/errors. Python and
+PowerShell syntax, exact 285-case inventory and unchanged biological source
+were checked without tests or model execution. The existing branch fixture
+has only its two declared visibility changes.
+
+Pushed revision 56693b2 is frozen in
+`D:/DNNE-build-work/recurrent-body-20261204-0a23db`. Working/frozen data-only
+preflights passed. The initial 2,374-file source/backup inventories plus
+manifest were verified before launch. Independent interactive task
+`DNNE-Recurrent-Body-e6eb68b79aa1` started the visible PowerShell window.
+Exactly one completion report is pending: 0a23db. No postlaunch process,
+status, log or result was inspected. Wait for Paul's final footer.
+
+The preceding 9daba5 six-file review and D: copy are verified. Its original
+mixed result and c63ffb failure remain preserved. The goal is active/incomplete.

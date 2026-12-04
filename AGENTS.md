@@ -1,3 +1,21 @@
+NEURONAL MUSCLE/BODY WINDOW LAUNCHED — 4 December, frozen at pushed `56693b2`:
+`D:/DNNE-build-work/recurrent-body-20261204-0a23db`, independent visible task
+`DNNE-Recurrent-Body-e6eb68b79aa1`. Working/frozen data-only preflights pass;
+initial D: copies verified (2,374 files plus manifest). Exactly ONE report
+pending: `0a23db` (285 cases: nine new and 276 regressions). No postlaunch
+process/status/log/output inspected. Wait for Paul's final footer.
+Original recurrent/motor cells feed actual axon lanes and two original slow
+units through real body receipts. Three 40 ms analytic-body cases: quiet,
+evoked, evoked with retry. Upstream input is prescribed; each muscle has one
+reference unit, not a complete population. This is not a native standing run.
+Both author assemblies compile with zero warnings/errors; inventory/syntax
+checks pass. No tests/models ran during authoring. Existing fixture visibility
+changed explicitly; biological equations and existing test logic unchanged.
+Finer 9daba5 is fully reviewed/D:-backed; original c63ffb remains FAILED.
+Standing intention belongs in DNNE; complete sensory feedback remains open.
+Goal active/incomplete. See docs/DNNE_Recurrent_Motor_Body_2026-12-04.md.
+This supersedes zero-pending below. No live monitoring.
+
 FINER HINGE REVIEWED — 4 December:
 Paul reported 9daba5 complete. Both 8,678-file copies and frozen Git identities
 verified; eleven saved analyses reproduce exactly. All force/spatial accounting

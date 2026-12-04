@@ -1,3 +1,19 @@
+RECURRENT MOTOR BRANCH PREPARED; SPATIAL RESULT REVIEWED — 4 December:
+Paul reported f3f458 complete. Both 2,715-file copies and the original c63ffb
+failure/copies verified. Twelve analytic controls, 196 spatial paths and 98
+power records pass; saved arithmetic reproduces exactly. Four-file review is
+D:-verified. Spatial rate/power agree with actual recorded body velocities;
+native ideal-hinge closure and coupled trajectories remain unqualified.
+Original c63ffb remains FAILED. ZERO experiment reports pending at this point.
+An optional recurrent RF-to-detailed-motor branch and 219-case window are
+authored, not launched. Core neuronal/receptor/muscle/Unity code is unchanged.
+Default recurrent circuit retained; actual source release needs both recipients,
+and pending motor output requires every body receipt. Two-cell anatomy is an
+explicit reference fixture, not anatomical recruitment. Goal active/incomplete.
+See docs/DNNE_Recurrent_Motor_Branch_2026-12-04.md. This supersedes pending
+f3f458 below. Tests must run only in a frozen, D:-backed visible PowerShell
+window, with no live monitoring; wait for Paul's completion footer.
+
 # Avatar and environment work
 SAVED SPATIAL DIAGNOSIS LAUNCHED — 4 December, frozen at pushed `b1fb205`:
 `D:/DNNE-build-work/routed-spatial-20261204-f3f458`, visible independent task

@@ -1,4 +1,15 @@
 # Avatar and environment work
+BENT-KNEE NATIVE WINDOW LAUNCHED — 4 December, frozen at pushed `cce4df3`:
+`D:/DNNE-build-work/native-routed-motion-20261204-c63ffb`, visible independent
+task `DNNE-Native-Routed-76003fa62c7a`. Working/frozen data-only preflights pass;
+initial D: copies verified (2,536 files plus manifest). Exactly ONE report
+pending: `c63ffb`. No postlaunch process/status/log/output inspected. Wait for
+Paul's final footer. Fourteen cases: original seven replayed, then the same
+seven with initially bent knees. All prior load limits and biological kernels
+retained. Native loads passed in completed `77c932`; movement, anatomy,
+neuronal authority and standing remain unqualified. Goal active/incomplete.
+See docs/DNNE_Routed_Motion_2026-12-04.md. This supersedes zero-pending below.
+
 NATIVE ROUTED LOADS REVIEWED; BENT-KNEE CANDIDATE READY — 4 December:
 Paul reported `77c932` complete. Both 2,829-file copies verified; all 26,215
 saved checks reproduce exactly. Native loads pass (7 cases / 56 steps /

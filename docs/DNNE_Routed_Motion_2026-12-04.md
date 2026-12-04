@@ -87,3 +87,20 @@ pushed source, check working/frozen data-only preflights, verify the initial
 D: backup, then launch the frozen PowerShell window. No live monitoring; inspect
 only after Paul's final footer. At this checkpoint zero experiments are pending.
 The goal remains active and incomplete.
+
+## Launched
+
+Frozen pushed revision: `cce4df3`.
+Results: `D:/DNNE-build-work/native-routed-motion-20261204-c63ffb`.
+Backup: `D:/DNNE-desktop-runs/UnityWorld/native-routed-motion-20261204-c63ffb`.
+Independent visible task: `DNNE-Native-Routed-76003fa62c7a`.
+
+Working and frozen data-only preflights passed. The initial D: copies contain
+2,536 verified files plus manifest. The independent window performs eight
+asset controls, a separate Unity build, all fourteen native cases and their
+saved-data analysis, then preserves the final D: backup and remains open.
+
+Exactly ONE report is now pending (`c63ffb`); the earlier zero-pending authoring
+status is superseded. No postlaunch process, status, log or result has been
+inspected. Wait for Paul's final footer before reviewing. Launch is not an
+outcome. The goal remains active and incomplete.

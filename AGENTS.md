@@ -1,3 +1,22 @@
+COMBINED FEEDBACK WINDOW LAUNCHED — 4 December, frozen at pushed `6fef573`:
+`D:/DNNE-build-work/native-feedback-20261204-ac5cba`, independent visible task
+`DNNE-Native-Feedback-eed14c2f8812`. Working/frozen data-only preflights pass;
+initial D: copies verified (2,383 files plus manifest). Exactly ONE completion
+report pending: ac5cba. No postlaunch process/status/log/result inspected.
+408 cases: ten new joined-loop/deferred-closure controls and 398 regressions.
+The new fixture is explicitly a prescribed protocol peer, passive sensory
+controls and reference one-unit muscles; no actual Unity feedback or standing
+qualification. Both probe/test author builds pass, zero warnings/errors.
+All original body/sensory packets and motor receipts are retained. Body starts
+paused and cannot advance another interval until the original sensory work is
+complete. No biological equation, delay, old test method or live host selection
+changed. Wait for Paul's final footer, verify both copies and saved analyses,
+then assess a separate actual Unity/active-sensory candidate. Preserve quiet
+activity and original limits; no manufactured posture command or firing.
+Prerequisites 3015e5/0a23db fully reviewed and D:-backed; goal active/incomplete.
+See docs/DNNE_Native_Feedback_Ownership_2026-12-04.md. This supersedes zero-
+pending/unlaunched below. No live monitoring.
+
 COMBINED FEEDBACK OWNER PREPARED; BOTH PREREQUISITES REVIEWED — 4 December:
 Paul reported 3015e5 and 0a23db complete. Both full source/backup inventories,
 Git archives, built binaries and runtime identities verified; all three saved

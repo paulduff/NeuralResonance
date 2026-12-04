@@ -72,3 +72,14 @@ This ownership check alone qualifies neither coupled numerical accuracy nor
 physiology, balance, recovery or standing. Standing intention and effective
 postural control must be implemented in DNNE, with Avatar supplying the body
 and sensory feedback.
+
+## Launch checkpoint
+
+Frozen revision `6fef573` is pushed. Package
+`D:/DNNE-build-work/native-feedback-20261204-ac5cba` passed both working and
+frozen data-only preflights; 2,383 files plus manifest were verified in its
+initial `D:/DNNE-desktop-runs/UnityWorld/native-feedback-20261204-ac5cba` backup.
+Independent visible task `DNNE-Native-Feedback-eed14c2f8812` was launched. No
+postlaunch process, status, log or result was inspected. Exactly one completion
+report is pending. Compilation and launch do not establish passing controls.
+Both earlier studies are reviewed, with their three/four-file reviews D: verified.

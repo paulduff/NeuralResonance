@@ -55,3 +55,16 @@ This repair does not establish closed-loop accuracy, sensory/motor physiology,
 native live-brain authority or standing. The earlier hip-coverage audit remains
 independent: the existing Avatar groups are preserved, while additional named
 hip paths and wrapped knee support still need anatomical/native integration.
+
+## Retry launch
+
+Candidate `c41060952f59388ec5def971b495f883a2031785` was committed and pushed before freezing
+`D:/DNNE-build-work/native-active-feedback-20261204-260ae9`. Both data-only
+preflights passed. The initial D: mirror contains 2,646 files plus manifest at
+`D:/DNNE-desktop-runs/UnityWorld/native-active-feedback-20261204-260ae9`.
+
+The frozen launcher started independent visible PowerShell task
+`DNNE-Active-Feedback-97001e4ffc72`. This is the only pending completion report.
+No postlaunch process, status, log or result was inspected. Wait for Paul's
+final backup/footer before evaluating it. Author builds passed with zero
+warnings/errors; runtime tests and native outcomes remain prospective.

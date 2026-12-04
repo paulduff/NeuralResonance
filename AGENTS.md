@@ -1,3 +1,20 @@
+LOSSLESS ACTUAL UNITY FEEDBACK RETRY LAUNCHED — 4 December, pushed c410609:
+`D:/DNNE-build-work/native-active-feedback-20261204-260ae9`, visible independent
+task `DNNE-Active-Feedback-97001e4ffc72`. Working/frozen data-only preflights
+passed; initial D: backup verified (2,646 files plus manifest). Exactly ONE
+completion report pending: 260ae9. No postlaunch process/status/log/result
+inspected. Await Paul's final footer; do not monitor or launch duplicates.
+64 component cases and independent archive readback/rejection controls precede
+the unchanged two actual native cases. Original evidence strings are preserved
+as exact hash-identified UTF-8 gzip blobs; the reader reconstructs them before
+the same accounting checks. Biological equations/owners and limits unchanged.
+ca873d remains FAILED and fully reviewed: 58 passed; both complete copies and
+three component analyses exact; first active physical step observed, but zero
+full feedback frames saved. Full-loop accuracy/control/standing unqualified.
+Goal active/incomplete. Hip mapping was inspected only, with no anatomy edit
+or independent pending study. See docs/DNNE_Active_Feedback_Logging_Repair_2026-12-04.md.
+This supersedes the unlaunched/zero-pending wording below.
+
 ACTUAL UNITY FAILURE REVIEWED; LOSSLESS EVIDENCE RETRY PREPARED — 4 December:
 Paul reported ca873d FAILED. Both 3,294-file copies (493,137,899 bytes each),
 2,389 Git files, runtime/binaries and all three saved component analyses exact.

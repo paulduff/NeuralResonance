@@ -20,6 +20,16 @@ def rows(path):
 def checked(row):
     key='CanonicalJson' if 'CanonicalJson' in row else 'canonicalJson';sha='Sha256' if 'Sha256' in row else 'sha256'
     assert n.sha(row[key])==row[sha];return json.loads(row[key])
+def checked_population_plan(row):
+    # This writer deliberately stores Fingerprint, whereas packet envelopes
+    # store Sha256. Keep both contracts strict instead of guessing hash fields.
+    if not isinstance(row,dict) or set(row)!={'canonicalJson','fingerprint'}:
+        raise ValueError('Population plan needs its exact canonicalJson/fingerprint envelope.')
+    text,digest=row['canonicalJson'],row['fingerprint']
+    if not isinstance(text,str) or not isinstance(digest,str) or n.sha(text)!=digest:
+        raise ValueError('Population plan canonical bytes differ from their original fingerprint.')
+    return archive.loads(text)
+
 def fold(value):
     if isinstance(value,dict):return {k.lower():fold(v) for k,v in value.items()}
     if isinstance(value,list):return [fold(v) for v in value]
@@ -31,7 +41,8 @@ def case(package,condition,paths,limits):
     assert result['completed'] and result['condition']==condition and result['physicalIntervals']==8
     assert initial['worldStartsPaused'] and initial['condition']==condition
     assert not any(result[k] for k in ('originalNeuronalEventsSuppliedByFixture','tendonForcesSuppliedByFixture','independentCoupledAccuracyQualified','physiologicalControlQualified','standingQualified'))
-    plan=checked(saved.read(folder/'population-plan.json'));assert len(plan['Bindings'])==294
+    plan_record=saved.read(folder/'population-plan.json');plan=checked_population_plan(plan_record);assert len(plan['Bindings'])==294
+    assert plan_record['fingerprint']==initial['planFingerprint'],'Population plan and original initialization disagree.'
     original_initial=json.loads(initial['loop']['retainedEvidenceJson'])
     assert not original_initial['MotorState']['Body']['Running']
     assert len(initial['sources'])==2 and all(s['cell']['completedSteps']==0 for s in initial['sources'])
@@ -40,6 +51,7 @@ def case(package,condition,paths,limits):
     last_head={};packet_sequences=Counter();packet_receipts=0
     for row in saved.rows(folder/'feedback.jsonl.gz'):
         sequence+=1;assert row['sequence']==sequence
+        if sequence==1 or sequence%16==0:print(condition['name'],'saved feedback frame',sequence,'/',result['publications'],flush=True)
         f=checked(row);assert f['Failure'] is None and f['CompletedIntervals']==len(closed)
         head=f['ObservedHead'];native=json.loads(f['NativeReplyJson']);physical=len(closed)+2
         assert native['physicsStep']==head['PhysicsStep']==physical and native['stateHash']==head['BodyStateSha256'] and native['observationsHash']==head['ObservationsSha256']
@@ -213,7 +225,7 @@ def wire_case(package,folder,initial,closed,paths,limits,saved):
     assert len(heartbeats)==read(folder/'result.json')['inspectionCount']
     return dict(physicalIntervals=8,originalHeadReceipts=30,nativePointForces=force_checks,readOnlyHeartbeats=len(heartbeats))
 
-def compare(package):
+def compare(package,output=None):
     cfg=read(package/'configuration.json');mapping=read(package/'inputs/mapping.json')
     overall=read(package/'native/result.json')
     assert overall['completed'] and overall['completedCases']==overall['expectedCases']==2 and overall['actualUnityExecuted'] is True
@@ -222,5 +234,7 @@ def compare(package):
     assert sum(r['sensorySteps'] for r in results)==393216 and sum(r['nativePointForces'] for r in results)==128
     result=dict(completed=True,cases=results,originalSourceAndNativeAccountingPassed=True,actualUnityExecuted=True,
         independentCoupledAccuracyQualified=False,physiologicalControlQualified=False,standingQualified=False)
-    (package/'native-analysis.json').write_text(json.dumps(result,indent=2,allow_nan=False)+'\n',encoding='utf-8')
+    destination=package/'native-analysis.json' if output is None else Path(output)
+    with destination.open('x',encoding='utf-8') as stream:json.dump(result,stream,indent=2,allow_nan=False);stream.write('\n')
     print('Two actual full-population feedback cases and 393,216 original sensory steps reconciled. Event counts are reported separately; standing and physiology remain unqualified.',flush=True)
+    return result

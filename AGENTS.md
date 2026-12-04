@@ -1,3 +1,20 @@
+ACTIVE FEEDBACK FAILURE DIAGNOSED; SAVED REANALYSIS PREPARED — 4 December:
+Paul reported final FAILED footer for 260ae9. Both Unity case summaries completed
+(128/256 publications, 131,072/262,144 sensory steps), but analysis stops at the
+population plan: its fingerprint field was incorrectly read as sha256.
+64 component passes are reported; complete saved TRX/inventory verification is
+deferred to the new visible window. Ten critical files in BOTH original copies
+and manifest identity verified; each complete original is 3,950 files / 11.45 GB.
+Reader repair retains all original assertions/bounds and strict canonical hash.
+Ten controls authored, not executed. Syntax/scope/inventory/runtime checks pass.
+Next: freeze/launch native_feedback_reanalysis.py, then await Paul's footer.
+The window verifies both originals before/after and analyses saved data only;
+no Unity/neuron/muscle rerun. Original 260ae9 remains FAILED. ZERO windows pending
+until that launch. Hip db1842 fully reviewed and passing within force scope.
+Otolith draft exists only in workspace native-feedback-work; uninstalled and
+uncompiled, not part of the new candidate. No runtime source edits in this repair.
+Goal active/incomplete. See docs/DNNE_Active_Feedback_Reanalysis_2026-12-04.md.
+
 NATIVE HIP FORCES REVIEWED — 4 December:
 db1842 completed and verified: 28 managed cases; 26 Unity cases, 208 steps,
 24 paths / 74 anchors / 13,468 point-force records. Both saved analyses reproduce

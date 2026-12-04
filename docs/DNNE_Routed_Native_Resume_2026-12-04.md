@@ -28,3 +28,16 @@ window runs eight existing build-input controls, a separate Unity build, seven
 native cases and their saved-result analysis. Record the exact launch folder
 below afterward. The November 23 checkpoint retains the detailed protocol and
 outstanding biological/anatomical work.
+
+## Launched
+
+Frozen revision `13885cb`; results:
+`D:/DNNE-build-work/native-routed-path-20261204-daad83`.
+Both working and frozen data-only preflights passed. The initial source and
+protected copy contain 2,348 verified files plus the backup manifest.
+Independent visible task: `DNNE-Native-Routed-93a0262b8153`.
+Exactly ONE report is now pending (`daad83`). No postlaunch process, status,
+log, output or result has been inspected. Wait for Paul's final footer before
+reviewing the capture. The Unity build, eight asset controls and seven native
+cases are part of that window; launch itself does not establish their outcome.
+Goal remains active and incomplete.

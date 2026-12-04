@@ -1,4 +1,14 @@
 # Avatar and environment work
+NATIVE ROUTED WINDOW LAUNCHED — 4 December, frozen at pushed `13885cb`:
+`D:/DNNE-build-work/native-routed-path-20261204-daad83`, visible independent task
+`DNNE-Native-Routed-93a0262b8153`. Working/frozen data-only preflights passed;
+initial D: copies verified (2,348 files plus manifest). Exactly ONE report
+pending: `daad83`. No postlaunch process/status/log/output inspected. Wait for
+Paul's final footer. Eight build-input controls, separate Unity build and seven
+native force-transfer cases execute only in that window. Earlier `7825f6` is a
+preserved preparation failure, not a running experiment. Goal active/incomplete.
+See docs/DNNE_Routed_Native_Resume_2026-12-04.md for the launch and prior reviews.
+
 RESUMED — 4 December: Paul resumed the goal. Clean starting revision `988618d`;
 no reports pending. Both completed November review copies reverified. Native
 routed harness review complete; first preparation `7825f6` failed before any

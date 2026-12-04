@@ -1,3 +1,18 @@
+SAVED ACTIVE-FEEDBACK REANALYSIS LAUNCHED — 4 December:
+Exactly ONE report pending: native-feedback-reanalysis-20261204-91eb8e.
+Visible task DNNE-Feedback-Reanalysis-0534710b0496, pushed candidate a2624c4.
+Working/frozen data-only preflights passed; initial D: backup verified,
+2,420 files plus manifest. No postlaunch process/status/log/result inspected.
+Ten envelope controls, then all SAVED 384 frames / 393,216 sensory steps.
+Both original 11.45 GB copies are verified before and after; no model/body rerun.
+Original 260ae9 stays FAILED. Its plan fingerprint was incorrectly read as
+sha256; both native case completion records exist, full accounting unqualified.
+Hip db1842 fully reviewed/passing within mechanical scope. Otolith owner draft
+remains only in workspace native-feedback-work, uninstalled/uncompiled/untested.
+Await Paul's final backup/footer for 91eb8e. Goal active/incomplete.
+See docs/DNNE_Active_Feedback_Reanalysis_2026-12-04.md.
+This supersedes the unlaunched/zero-pending checkpoint below.
+
 ACTIVE FEEDBACK FAILURE DIAGNOSED; SAVED REANALYSIS PREPARED — 4 December:
 Paul reported final FAILED footer for 260ae9. Both Unity case summaries completed
 (128/256 publications, 131,072/262,144 sensory steps), but analysis stops at the

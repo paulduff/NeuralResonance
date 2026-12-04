@@ -79,3 +79,16 @@ otolith-to-afferent owner is only an uninstalled draft in the workspace at
 `native-feedback-work/AvatarOtolithAfferentInput.cs`; it has not been compiled,
 tested, selected or included in this study. Resume that work after diagnosing
 the feedback outcome, without confusing the draft with a qualified gravity path.
+
+## Launch checkpoint
+
+Candidate `a2624c495babc6ee62f9490f8eaf39eb7a2ba98f` was committed and pushed, then frozen into
+`D:/DNNE-build-work/native-feedback-reanalysis-20261204-91eb8e`.
+Working and frozen data-only preflights passed. The initial verified D: mirror
+contains 2,420 files plus manifest at
+`D:/DNNE-desktop-runs/UnityWorld/native-feedback-reanalysis-20261204-91eb8e`.
+
+Visible independent task `DNNE-Feedback-Reanalysis-0534710b0496` was launched.
+It is the only pending report. No postlaunch process, status, log or result was
+inspected. Source/operator checks are prospective until Paul's completion footer;
+the original capture remains FAILED and all original bounds remain unchanged.

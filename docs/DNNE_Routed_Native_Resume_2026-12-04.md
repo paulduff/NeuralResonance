@@ -65,3 +65,18 @@ explicitly. This is an error-message/status change only. PowerShell syntax
 checks pass; the seven-case protocol, biological source and all numerical
 limits are unchanged. Official Unity guidance uses the Hub for licence
 management: https://docs.unity.com/en-us/hub/manage-license .
+
+## User-requested retry
+
+Paul said "please try again" after the licence-refresh request. A fresh package
+was prepared at pushed revision `256d7b4` with unchanged cases, geometry and
+numerical bounds. This records authorization to retry, not proof that licensing
+has recovered. The new build will determine whether the Editor can proceed.
+
+Results: `D:/DNNE-build-work/native-routed-path-20261204-77c932`.
+Visible independent task: `DNNE-Native-Routed-9714d6f7bfec`.
+Working and frozen data-only preflights passed; the initial D: copies contain
+2,349 verified files plus manifest. Exactly ONE report pending: `77c932`.
+No postlaunch process, status, log or output inspected. Preserve the original
+`daad83` failure and its review. No anatomy mapping edits were made while
+investigating licensing; that source review remains independent future work.

@@ -1,4 +1,13 @@
 # Avatar and environment work
+USER-REQUESTED NATIVE ROUTED RETRY LAUNCHED — 4 December, frozen at `256d7b4`:
+`D:/DNNE-build-work/native-routed-path-20261204-77c932`, task
+`DNNE-Native-Routed-9714d6f7bfec`. Paul explicitly asked to try again after the
+licence-refresh request; licence recovery is not yet established. Working and
+frozen data-only preflights pass; initial D: copies verified (2,349 files plus
+manifest). Exactly ONE report pending: `77c932`. No postlaunch process/status/
+log/output inspected. Preserve `daad83` and its completed failure review.
+Goal active/incomplete. See docs/DNNE_Routed_Native_Resume_2026-12-04.md.
+
 NATIVE ROUTED RESULT REVIEWED — 4 December: Paul reported `daad83` FAILED.
 Both 2,354-file inventories and frozen Git identities verified. Eight asset
 controls passed; Unity Editor exited 198 for missing licence/unavailable token,

@@ -70,3 +70,16 @@ gravity feedback, appropriate recruitment and Avatar standing remain open.
 Saved Unity reanalysis `native-feedback-reanalysis-20261204-91eb8e` is the
 only completion report pending at this preparation checkpoint. It has not
 been monitored. Original `native-active-feedback-20261204-260ae9` stays FAILED.
+
+## Launch checkpoint
+
+Candidate `aa94db3` was committed and pushed. Working and frozen preflights
+passed without executing a model or test. Initial backup verified 2,424 files
+plus manifest at `D:/DNNE-desktop-runs/UnityWorld/otolith-afferent-20261204-407464`.
+The independent visible PowerShell task `DNNE-Otolith-Afferent-1be346f0e9f6`
+was started successfully for
+`D:/DNNE-build-work/otolith-afferent-20261204-407464`.
+
+No postlaunch process, status, log or result was inspected. The new component
+study and saved feedback reanalysis `91eb8e` are the two outstanding completion
+reports. Wait for Paul's final footer before inspecting either outcome.

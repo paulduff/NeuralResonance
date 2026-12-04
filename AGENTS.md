@@ -1,3 +1,21 @@
+OTOLITH COMPONENT WINDOW LAUNCHED — 4 December:
+Exactly TWO completion reports pending, both unmonitored:
+1. native-feedback-reanalysis-20261204-91eb8e: saved 260ae9 reader/accounting.
+2. otolith-afferent-20261204-407464: 138 isolated component cases.
+New visible task DNNE-Otolith-Afferent-1be346f0e9f6, pushed candidate aa94db3.
+Working/frozen data-only preflights passed. Initial D: backup verified,
+2,424 files plus manifest. Launch returned successfully; no postlaunch
+process/status/log/result inspected for either pending window.
+New study checks 20 otolith/input/ownership controls and 118 retained cases;
+isolated neuronal fixtures run only in its visible PowerShell window.
+No Unity/live brain selected. Original 260ae9 remains FAILED; its schema-reader
+repair is awaiting saved-data reanalysis. Hip db1842 reviewed within force scope.
+Await Paul's final backup/footer before any outcome inspection. Full goal
+active/incomplete; sensory calibration, native otolith integration, biological
+control and Avatar standing remain unqualified. See
+docs/DNNE_Otolith_Afferent_Connection_2026-12-04.md.
+This supersedes the unlaunched/one-report checkpoint below.
+
 OTOLITH/SENSORY COMPONENT PREPARED, NOT LAUNCHED — 4 December:
 Optional AvatarOtolithAfferentInput now composes original skull g-minus-a,
 reduced otolith, actual sensory cell and original observer/packet owners.

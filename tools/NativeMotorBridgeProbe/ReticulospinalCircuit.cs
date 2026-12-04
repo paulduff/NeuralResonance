@@ -77,7 +77,7 @@ internal sealed class ReticulospinalCircuit : IDisposable
             if(!_reticular.CanAdvance||!_spinal.CanAdvance)
                 throw new ArgumentException("Each neuronal grid must fit within its guaranteed initial conduction interval; no invented progress.");
             if(motorBranch is not null)
-                _motor=motorBranch.Bind(_reticular.DescribePrimaryMotorOutputs(),reticularSpinal,
+                _motor=motorBranch.Bind(_reticular.DescribeMotorContacts(),reticularSpinal,
                     new(reticular.InstanceKey,rfOut.Fingerprint,epochMs,reticularStepMs,[reticularSpinal],reticular.StructureId));
             _reticularOut=new(_reticular,hemisphere,[reticularSpinal],rfRecipients);_spinalOut=new(_spinal,hemisphere,[spinalReticular],[reticular]);
             if(_reticularOut.Fingerprint!=rfOut.Fingerprint||_spinalOut.Fingerprint!=spinalOut.Fingerprint)

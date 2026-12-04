@@ -115,6 +115,13 @@ internal sealed class VestibularProjectionReceiver : IDisposable
         return _engine.DescribeDeclaredDescendingOutputs();
     }
 
+    internal IReadOnlyList<DescendingPrimaryOutput> DescribeMotorContacts()
+    {
+        Healthy();
+        if(_declaredOutput is null)throw new InvalidOperationException("No original motor anatomy was declared.");
+        return _engine.DescribeDeclaredDescendingContacts();
+    }
+
     internal VestibularProjectionReceipt Admit(VestibularProjectionPacket packet)
     {
         Healthy();ArgumentNullException.ThrowIfNull(packet);

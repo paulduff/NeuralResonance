@@ -58,11 +58,11 @@ internal sealed class DescendingMotorPool
 
 
     internal DescendingMotorPool(Guid session,string instance,IReadOnlyList<DescendingMotorCell> cells,
-        IReadOnlyList<VestibularProjectionInput> inputs)
+        IReadOnlyList<VestibularProjectionInput> inputs,int maximumCells=256)
     {
         ArgumentNullException.ThrowIfNull(cells);ArgumentNullException.ThrowIfNull(inputs);
         static bool Key(string? value)=>value is not null&&value.StartsWith("isolated-",StringComparison.Ordinal)&&value==value.Trim();
-        if(session==Guid.Empty||!Key(instance)||cells.Count is <1 or >256||inputs.Count is <1 or >256||
+        if(session==Guid.Empty||!Key(instance)||maximumCells is <1 or >4096||cells.Count<1||cells.Count>maximumCells||inputs.Count is <1 or >256||
             cells.Any(c=>c is null||c.Identity is null||!Key(c.Identity.Instance)||c.Contacts is null||c.Contacts.Count is <1 or >4096||c.Contacts.Any(d=>d is null))||
             cells.Select(c=>c.Identity.Instance).Distinct(StringComparer.Ordinal).Count()!=cells.Count||
             cells.Select(c=>c.Identity.Neuron).Distinct(StringComparer.Ordinal).Count()!=cells.Count||
@@ -98,6 +98,8 @@ internal sealed class DescendingMotorPool
         if(_inputs.Any(i=>i.Contacts.Length==0))throw new ArgumentException("Do not declare a source whose output has no receiving contact.");
         Fingerprint=Hash(JsonSerializer.Serialize(new{Version,session,instance,Cells=_cells.Select(c=>new{c.Definition,c.Source.ConfigurationFingerprint}),
             Inputs=_inputs.Select(i=>i.Definition),MaximumSamplesPerFrame,MaximumHeldPackets,MaximumHeldEvents}));
+        if(maximumCells!=256)Fingerprint=Hash(JsonSerializer.Serialize(new
+            {Version="declared-motor-pool-limit-v1",Original=Fingerprint,MaximumCells=maximumCells}));
     }
 
     internal VestibularProjectionReceipt Admit(VestibularProjectionPacket packet)

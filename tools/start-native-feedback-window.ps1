@@ -3,7 +3,7 @@ $ErrorActionPreference='Stop'
 . (Join-Path $PSScriptRoot '_start-dnne-project.ps1')
 $package=(Resolve-Path -LiteralPath $PackageDirectory).Path
 $configuration=Get-Content -LiteralPath (Join-Path $package 'configuration.json') -Raw | ConvertFrom-Json
-if(-not $configuration.NativeFeedbackStudy -or -not $configuration.NoLiveMonitoring -or $configuration.ExpectedTestCases -ne 408){throw 'Unexpected combined feedback protocol.'}
+if(-not $configuration.NativeFeedbackStudy -or -not $configuration.NoLiveMonitoring -or $configuration.ExpectedTestCases -ne 415){throw 'Unexpected combined feedback protocol.'}
 function Sha([string]$Path){(Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash}
 function Assert-Package {
  foreach($entry in $configuration.PackageFiles){if((Sha (Join-Path $package $entry.Path)) -ne $entry.Sha256){throw ('Frozen input changed: '+$entry.Path)}}
@@ -52,9 +52,9 @@ if(Test-Path -LiteralPath $statusPath){throw 'Refusing to overwrite an earlier r
 function Save-Status([string]$Name){$status['Stage']=$Name;$status | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath $statusPath -Encoding UTF8}
 try{
  Start-Transcript -Path (Join-Path $package 'powershell.log') | Out-Null;$transcribing=$true
- $Host.UI.RawUI.WindowTitle='DNNE combined body/sensory/motor owners - 408 checks'
+ $Host.UI.RawUI.WindowTitle='DNNE combined body/sensory/motor owners - 415 checks'
  Write-Host ('Results: '+$package) -ForegroundColor Cyan
- Write-Host '10 new combined-loop controls and 398 existing regressions. Explicit protocol peer and passive sensory controls; no Unity physics or standing qualification.'
+ Write-Host '17 new combined-loop/axon controls and 398 existing regressions. Explicit protocol peer and passive sensory controls; no Unity physics or standing qualification.'
  Write-Host 'All original sensory packets must complete before the next body step. This window stays open after its final backup.'
  Save-Status 'preflight';Assert-Package;Stage 'preflight'
  Invoke-Logged $configuration.DotnetExecutable @('--info') 'dotnet-info.log'
@@ -77,11 +77,12 @@ try{
  $env:NRE_RECURRENT_BODY_EVIDENCE_DIR=Join-Path $package 'recurrent-body-evidence'
  $env:NRE_CANAL_BOUNDARY_EVIDENCE_DIR=Join-Path $package 'boundary-evidence'
  $env:NRE_NATIVE_FEEDBACK_EVIDENCE_DIR=Join-Path $package 'native-feedback-evidence'
+ $env:NRE_DESCENDING_ARBOR_EVIDENCE_DIR=Join-Path $package 'arbor-evidence'
  $testOutput=Join-Path $package 'test-results';[IO.Directory]::CreateDirectory($testOutput) | Out-Null
  $status.TestExecutionAttempted=$true;Save-Status 'focused-tests'
  Invoke-Logged $configuration.DotnetExecutable @('vstest',$assembly,('/TestCaseFilter:'+$configuration.TestFilter),('/ResultsDirectory:'+$testOutput),'/Logger:trx;LogFileName=focused.trx') 'focused-tests.log'
  Save-Status 'saved-accounting';Stage 'check-tests'
- $status.ComponentChecksPassed=$true;$status['PassedTests']=408;$status.Status='DIAGNOSTICS_COMPLETE';$status.ExitCode=0
+ $status.ComponentChecksPassed=$true;$status['PassedTests']=415;$status.Status='DIAGNOSTICS_COMPLETE';$status.ExitCode=0
 }catch{
  $status.Status='FAILED';$status.ExitCode=1;$status['Error']=$_.Exception.ToString();Write-Host ('FAILED: '+$_.Exception.Message) -ForegroundColor Red
 }finally{

@@ -1,3 +1,28 @@
+FEEDBACK FAILURE REVIEWED; CORRECTED JOIN/AXON CANDIDATE PREPARED — 4 December:
+Paul reported ac5cba FAILED. Both 2,983-file copies, Git archive, binaries and
+runtime verified. 407/408 passed; sole failure armed lost-reply before the
+pre-step inspection, then incorrectly expected a physical step. The intended
+step-loss control now throws only on a step reply; a separate inspection-loss
+control preserves the earlier case. Runtime fault/closure behavior unchanged.
+Eight successful saved feedback frame hashes, two body intervals and 64 sensory
+steps checked; original complete analyzer did NOT execute. Failure stays FAILED.
+Separate three-file review D:-backed. ZERO completion reports pending.
+Preparing actual full slow populations exposed the diagnostic single-output/
+256-motor ceiling against 294 original units. Optional declared source axon
+boutons now retain original firing times, distinct contact identities/state,
+and explicit larger motor capacity (default remains 256). Default primary
+behavior preserved; no neuronal/receptor/muscle equation or live selection change.
+Six new controls include unchanged source-cell activity, original primary output,
+actual collateral receptor delivery and all 294 fresh motor owners. Full 294-cell
+evolution/anatomical mapping/native feedback still require later qualification.
+Updated runner has 415 cases: 17 new join/arbor controls and 398 regressions.
+Both author assemblies compile, zero warnings/errors. No new experiment has
+launched yet. Freeze/push the declared source and all three reviewed prerequisites,
+then use one independent visible PowerShell window. No live monitoring.
+See docs/DNNE_Descending_Axon_Branches_2026-12-04.md and
+docs/DNNE_Native_Feedback_Ownership_2026-12-04.md. Goal active/incomplete.
+This supersedes pending ac5cba and the earlier 408-case candidate below.
+
 COMBINED FEEDBACK WINDOW LAUNCHED — 4 December, frozen at pushed `6fef573`:
 `D:/DNNE-build-work/native-feedback-20261204-ac5cba`, independent visible task
 `DNNE-Native-Feedback-eed14c2f8812`. Working/frozen data-only preflights pass;

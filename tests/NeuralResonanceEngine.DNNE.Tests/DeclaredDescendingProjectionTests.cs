@@ -107,18 +107,18 @@ public sealed class DeclaredDescendingProjectionTests
         Assert.Equal(Build(ordinary,17,true).SynapseId,feedback.SynapseId);
     }
 
-    private sealed class Fixture : IDisposable
+    internal sealed class Fixture : IDisposable
     {
         internal readonly VestibularProjectionReceiver Receiver;
         internal readonly VestibularProjectionOutbox Source;
         internal string? InputEvidence;
-        internal Fixture(bool mapped=true)
+        internal Fixture(bool mapped=true,IsolatedDescendingProjection? anatomy=null)
         {
             var route=new SynapticConnection(StructureId.ReticularFormation,StableNeuralIdentity.Create("declared-descending-fixture-input"),
                 NTEnum.GLUTAMATE,"explicit-neuronal-input-control");
             Source=new(Input,"L",0,.125,[route],[new(StructureId.ReticularFormation,Instance,"L",new Uri("http://127.0.0.1:1"))]);
             Receiver=new(StructureId.ReticularFormation,Instance,DirectoryName(),.125,[new(Input,Source.Fingerprint,0,.125,[route])],
-                NeuralSubstrateSupply.ReferenceBath,declaredOutput:mapped?Map():null);
+                NeuralSubstrateSupply.ReferenceBath,declaredOutput:mapped?anatomy??Map():null);
         }
         internal void Send(long ticks=320)
         {
@@ -138,7 +138,7 @@ public sealed class DeclaredDescendingProjectionTests
         }
         public void Dispose()=>Receiver.Dispose();
     }
-    private static SpikeMessage[] Emissions(VestibularRecipientFrame frame)
+    internal static SpikeMessage[] Emissions(VestibularRecipientFrame frame)
     {
         using var doc=JsonDocument.Parse(frame.CanonicalJson);
         return doc.RootElement.GetProperty("ReceiverStepJson").EnumerateArray().SelectMany(r=>

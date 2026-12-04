@@ -139,11 +139,43 @@ public sealed class NativeCanalMotorLoopTests
     [Fact]
     public void ACompletedNativeStepWithLostReplyFaultsWithoutResendingItsCommand()
     {
-        using var rig=new Rig();var loop=rig.Connect();loop.InitializePaused();loop.Resume();rig.Peer.LoseReply=true;
+        using var rig=new Rig();var loop=rig.Connect();loop.InitializePaused();loop.Resume();
+        var originalHead=rig.Peer.Corrupt;
+        rig.Peer.Corrupt=reply=>
+        {
+            originalHead?.Invoke(reply);
+            if(reply.operation=="step")throw new TimeoutException("Prescribed lost reply to the completed physical step.");
+        };
         Assert.Throws<TimeoutException>(()=>loop.PublishNext());Assert.Equal(2,rig.Peer.PhysicalSteps);
+        Assert.Equal("step",rig.Peer.Commands[^1].operation);Assert.Equal(1,rig.Body.CompletedPhysicsStep);
         var failed=loop.Capture();Assert.NotNull(failed.Failure);int commands=rig.Peer.Commands.Count;
         Assert.Throws<InvalidOperationException>(()=>loop.PublishNext());Assert.Equal(commands,rig.Peer.Commands.Count);
         Assert.Equal(failed.RetainedEvidenceJson,loop.Capture().RetainedEvidenceJson);
         Assert.All(rig.Sensory.Capture().Sources,s=>Assert.Equal(0,s.CompletedSteps));
+        FaultEvidence("lost-step",rig,failed);
+    }
+
+    [Fact]
+    public void LostPreStepInspectionFaultsBeforeAnyAdditionalBodyOrSensoryAdvance()
+    {
+        using var rig=new Rig();var loop=rig.Connect();loop.InitializePaused();loop.Resume();rig.Peer.LoseReply=true;
+        Assert.Throws<TimeoutException>(()=>loop.PublishNext());Assert.Equal(1,rig.Peer.PhysicalSteps);
+        Assert.Equal("inspect",rig.Peer.Commands[^1].operation);Assert.Equal(1,rig.Body.CompletedPhysicsStep);
+        var failed=loop.Capture();Assert.NotNull(failed.Failure);int commands=rig.Peer.Commands.Count;
+        Assert.Throws<InvalidOperationException>(()=>loop.PublishNext());Assert.Equal(commands,rig.Peer.Commands.Count);
+        Assert.Equal(failed.RetainedEvidenceJson,loop.Capture().RetainedEvidenceJson);
+        Assert.All(rig.Sensory.Capture().Sources,s=>Assert.Equal(0,s.CompletedSteps));
+        FaultEvidence("lost-inspection",rig,failed);
+    }
+
+    static void FaultEvidence(string name,Rig rig,NativeCanalMotorStatus state)
+    {
+        string? root=Environment.GetEnvironmentVariable("NRE_NATIVE_FEEDBACK_EVIDENCE_DIR");if(string.IsNullOrWhiteSpace(root))return;
+        if(!Path.IsPathFullyQualified(root))throw new ArgumentException("Absolute evidence directory required.");
+        Directory.CreateDirectory(root);using var stream=new FileStream(Path.Combine(root,name+".json"),FileMode.CreateNew);
+        JsonSerializer.Serialize(stream,new{Name=name,State=state,PeerPhysicalSteps=rig.Peer.PhysicalSteps,
+            NativeAcknowledgedStep=rig.Body.CompletedPhysicsStep,NativeFaulted=rig.Body.Faulted,
+            CommandsJson=JsonSerializer.Serialize(rig.Peer.Commands,NativeArticulatedBody.Json),PrescribedFault=true,
+            NativeUnityExecuted=false,StandingQualified=false},Options);
     }
 }

@@ -21,13 +21,20 @@ boundary=module('feedback_boundary_controls',ROOT/'tools/canal_boundary_study.py
 h,epoch=motor.h,motor.epoch
 read,write,digest=h.read,h.write,h.digest
 COUNTS=dict(motor.COUNTS,**{k:v for k,v in boundary.COUNTS.items() if k not in motor.COUNTS})
-COUNTS.update(DeferredMotorBodyTests=4,NativeCanalMotorLoopTests=6,NativeArticulatedHeadInputTests=16,
+COUNTS.update(DescendingArborTests=6,DeferredMotorBodyTests=4,NativeCanalMotorLoopTests=7,NativeArticulatedHeadInputTests=16,
     ArticulatedTendonBridgeTests=34,MuscleHingeClockTests=18)
 assert all(COUNTS[k]==v for k,v in boundary.COUNTS.items())
-TOTAL=408
+TOTAL=415
 BASE='88c442e'
-REVIEWS=('recurrent-body-20261204-0a23db-review','canal-boundary-20261204-3015e5-review')
+REVIEWS=('recurrent-body-20261204-0a23db-review','canal-boundary-20261204-3015e5-review',
+    'native-feedback-20261204-ac5cba-review')
 EXPECTED=[
+    'Structures/_SharedRuntime/IsolatedDescendingProjection.cs',
+    'Structures/_SharedRuntime/StructureEngine.cs',
+    'tests/NeuralResonanceEngine.DNNE.Tests/DescendingArborTests.cs',
+    'tests/NeuralResonanceEngine.DNNE.Tests/DeclaredDescendingProjectionTests.cs',
+    *('tools/NativeMotorBridgeProbe/'+n for n in ('DescendingMotorPool.cs','ReticulospinalCircuit.cs',
+        'ReticulospinalMotorBranch.cs','VestibularProjectionReceiver.cs')),
     'src/NRE.SimAvatar/AvatarCanalAfferentInput.cs',
     *('tests/NeuralResonanceEngine.DNNE.Tests/'+n for n in ('DeferredMotorBodyTests.cs','NativeCanalMotorLoopTests.cs',
         'NativeArticulatedHeadInputTests.cs','NeuralResonanceEngine.DNNE.Tests.csproj',
@@ -49,6 +56,11 @@ def source_scope(base,revision):
     changes=h.git('diff','--name-only',base,revision,'--',*scopes).splitlines()
     assert sorted(changes)==sorted(EXPECTED),changes
     rules={
+        'tests/NeuralResonanceEngine.DNNE.Tests/DeclaredDescendingProjectionTests.cs':[
+            ('    private sealed class Fixture : IDisposable','    internal sealed class Fixture : IDisposable'),
+            ('        internal Fixture(bool mapped=true)','        internal Fixture(bool mapped=true,IsolatedDescendingProjection? anatomy=null)'),
+            ('declaredOutput:mapped?Map():null','declaredOutput:mapped?anatomy??Map():null'),
+            ('    private static SpikeMessage[] Emissions(','    internal static SpikeMessage[] Emissions(')],
         'src/NRE.SimAvatar/AvatarCanalAfferentInput.cs':[
             ('    public string Fingerprint { get; }','    public string Fingerprint { get; }\n    public int MaximumPacketSteps => _maximumPacketSteps;')],
         'tests/NeuralResonanceEngine.DNNE.Tests/NativeArticulatedHeadInputTests.cs':[
@@ -79,7 +91,12 @@ def prepare():
         source=ROOT/'artifacts'/name;backup=Path('D:/DNNE-desktop-runs/UnityWorld')/name
         manifest=read(source/'backup-manifest.json');assert digest(source/'backup-manifest.json')==digest(backup/'backup-manifest.json')
         for entry in manifest['Files']:assert digest(source/entry['Path'])==digest(backup/entry['Path'])==entry['Sha256']
-        review=read(source/'review.json');assert review['operatorReportedCompletion'] and review['savedArithmeticReproducedExactly']
+        review=read(source/'review.json');assert review['operatorReportedCompletion']
+        if name=='native-feedback-20261204-ac5cba-review':
+            assert review['originalStatus']=='FAILED' and review['totalCases']==408 and review['passedCases']==407
+            assert len(review['failedCases'])==1 and review['savedFrameHashesVerified']==8
+            assert review['originalCompleteAnalyzerExecuted'] is False and review['originalBoundsChanged'] is False
+        else:assert review['savedArithmeticReproducedExactly']
         assert review['newModelsExecuted'] is False and review['newTestsExecuted'] is False
         reviews.append(dict(name=name,manifestSha256=digest(source/'backup-manifest.json'),files=len(manifest['Files'])))
     name='native-feedback-'+datetime.now(timezone.utc).strftime('%Y%m%d')+'-'+uuid.uuid4().hex[:6]
@@ -100,6 +117,8 @@ def prepare():
     for name in REVIEWS:shutil.copytree(ROOT/'artifacts'/name,package/'completed-reviews'/name)
     write(package/'source-declaration.json',dict(baseRevision=base,candidateRevision=revision,changedFiles=changes,
         readOnlyAvatarPacketCapacityAdded=True,existingFixtureVisibilityChanged=True,existingTestLogicChanged=False,
+        declaredSourceAxonBranchesAdded=True,explicitMotorPoolCapacityAdded=True,
+        originalFeedbackStatus='FAILED',faultInjectionNowTargetsStep=True,preStepLossRetainedSeparately=True,
         biologicalEquationsChanged=False,liveHostSelected=False,completedReviews=reviews,pendingRunsAccessed=False))
     (package/'owner-change.patch').write_bytes(subprocess.check_output(['git','diff',base,revision,'--',*scopes],cwd=ROOT))
     dotnet=Path(shutil.which('dotnet'));python=Path(sys.executable)
@@ -126,6 +145,8 @@ def preflight(package):
     d=read(package/'source-declaration.json')
     assert d['candidateRevision']==cfg['Revision'] and d['baseRevision']==cfg['BaseRevision'] and sorted(d['changedFiles'])==sorted(EXPECTED)
     assert d['readOnlyAvatarPacketCapacityAdded'] and d['existingFixtureVisibilityChanged']
+    assert d['declaredSourceAxonBranchesAdded'] and d['explicitMotorPoolCapacityAdded']
+    assert d['originalFeedbackStatus']=='FAILED' and d['faultInjectionNowTargetsStep'] and d['preStepLossRetainedSeparately']
     assert not any(d[k] for k in ('existingTestLogicChanged','biologicalEquationsChanged','liveHostSelected','pendingRunsAccessed'))
     assert {r['name'] for r in d['completedReviews']}==set(REVIEWS)
     print('Completed prerequisite reviews, original biological equations, explicit owner changes and dependencies preserved. No model/test executed by preflight.',flush=True)
@@ -139,7 +160,7 @@ def check_tests(package):
         prior.write=lambda path,value,n=name:write(package/n if Path(path).name=='analysis.json' else path,value)
         prior.check_tests(package)
     path=package/'native-feedback-evidence'
-    assert {p.name for p in path.iterdir()}=={'peer-loop.jsonl.gz'}
+    assert {p.name for p in path.iterdir()}=={'peer-loop.jsonl.gz','lost-step.json','lost-inspection.json'}
     def checked(frame):
         assert hashlib.sha256(frame['CanonicalJson'].encode()).hexdigest().upper()==frame['Sha256']
         return json.loads(frame['CanonicalJson'])
@@ -200,12 +221,75 @@ def check_tests(package):
     assert final is not None and final['PrescribedProtocolPeer'] and final['PassiveSensoryControl']
     assert final['Final']['CompletedIntervals']==2 and final['Final']['Failure'] is None and final['Final']['Pending'] is None
     assert not any(final[k] for k in ('NativeUnityExecuted','PhysiologicalFeedbackQualified','StandingQualified'))
-    write(package/'analysis.json',dict(completed=True,componentChecksPassed=True,passedCases=TOTAL,newOwnerCases=10,
+    for name,operation,physical in [('lost-step','step',2),('lost-inspection','inspect',1)]:
+        failure=read(path/(name+'.json'));commands=json.loads(failure['CommandsJson'])
+        assert failure['PrescribedFault'] and failure['NativeFaulted'] and failure['NativeAcknowledgedStep']==1
+        assert failure['PeerPhysicalSteps']==physical and commands[-1]['operation']==operation
+        assert sum(c['operation']=='step' for c in commands)==physical-1
+        assert failure['State']['Failure'] is not None and failure['NativeUnityExecuted'] is False and failure['StandingQualified'] is False
+        retained=json.loads(failure['State']['RetainedEvidenceJson'])
+        assert all(s['CompletedSteps']==s['AcknowledgedSteps']==0 for s in retained['SensoryState']['Sources'])
+    check_arbor(package)
+    write(package/'analysis.json',dict(completed=True,componentChecksPassed=True,passedCases=TOTAL,newOwnerCases=17,
+        declaredAxonBranchChecksPassed=True,
         feedbackFrames=len(frames),physicalFeedbackIntervals=2,passivePreludeIntervals=1,
         originalPeripheralCells=2,originalSensorySteps=sum(steps.values()),originalMotorBatches=motor_batches,
         originalPacketAndBodyAccountingPassed=True,prescribedProtocolPeer=True,passiveSensoryControl=True,
         nativeUnityExecuted=False,independentCoupledAccuracyQualified=False,physiologicalFiringQualified=False,standingQualified=False))
     print('Two peer body intervals, eight feedback publications and 64 original sensory steps reconciled. Actual Unity feedback, physiology and standing remain unqualified.',flush=True)
+
+
+def check_arbor(package):
+    directory=package/'arbor-evidence'
+    assert {p.name for p in directory.iterdir()}=={'source.json','contacts.json','population.json'}
+    source=read(directory/'source.json');receiving=read(directory/'contacts.json');population=read(directory/'population.json')
+    def checked(frame):
+        assert hashlib.sha256(frame['CanonicalJson'].encode()).hexdigest().upper()==frame['Sha256']
+        return json.loads(frame['CanonicalJson'])
+    def events(frame):
+        return [e for step in checked(frame)['ReceiverStepJson'] for e in json.loads(step)['OutboundSpikes']]
+    original=events(source['Original']);branched=events(source['Candidate'])
+    assert original and len(branched)==2*len(original)
+    assert source['OriginalState']['Actual']['CellStateJson']==source['CandidateState']['Actual']['CellStateJson']
+    assert source['NumericalTolerance']==0 and source['UpstreamInputPrescribed']
+    contacts={(c['SourceNeuron'],c['TargetNeuron']):c for c in source['Contacts']}
+    assert len(contacts)==512 and len({c['SourceSynapse'] for c in contacts.values()})==512
+    assert len({e['MessageId'] for e in branched})==len(branched)
+    def omit(value,names):return {k:v for k,v in value.items() if k not in names}
+    for i,prior in enumerate(original):
+        primary,collateral=branched[2*i:2*i+2]
+        assert omit(prior,{'MessageId'})==omit(primary,{'MessageId'})
+        assert omit(primary,{'MessageId','SynapseId','ProjectionId','TargetNeuronId'})==omit(collateral,{'MessageId','SynapseId','ProjectionId','TargetNeuronId'})
+        assert primary['TargetNeuronId']=='motor-0' and collateral['TargetNeuronId']=='motor-1'
+        for emitted in (primary,collateral):
+            contact=contacts[(emitted['SourceNeuronId'],emitted['TargetNeuronId'])]
+            assert contact['SourceSynapse']==emitted['SynapseId'] and contact['Projection']==emitted['ProjectionId']
+            assert not emitted['IsFeedback'] and not emitted['IsSyntheticBackground']
+    source_events={e['MessageId']:e for e in events(receiving['OriginalSource'])}
+    output=receiving['Output'];assert output['SourceFrameSha256']==receiving['OriginalSource']['Sha256']
+    assert len(output['Packets'])==1;packet=output['Packets'][0];rows=checked(packet)['Events']
+    assert len(rows)==packet['EventCount']==len(source_events)
+    for row in rows:
+        e=json.loads(row['OriginalEventJson']);r=json.loads(row['RoutedEventJson'])
+        assert e==source_events[e['MessageId']]
+        for field in ('TargetNeuronId','SynapseId','TimestampMs','SourceNeuronId','VesicleQuanta','Neurotransmitter'):
+            assert e[field]==r[field]
+    receipt=receiving['Receipt'];assert receipt['PacketSha256']==packet['Sha256'] and receipt['AcceptedEvents']==len(rows)
+    cells=receiving['Motor']['Cells'];assert len(cells)==2 and sum(c['Cell']['AdmittedEvents'] for c in cells)==len(rows)
+    assert all(c['Cell']['AdmittedEvents']>0 and c['Cell']['DeliveredEvents']>0 and not c['Faulted'] for c in cells)
+    assert cells[0]['Cell']['AdmittedEvents']==cells[1]['Cell']['AdmittedEvents']
+    for frame in receiving['MotorFrames']:checked(frame)
+    full=population['Motor']['Cells'];assert len(full)==294 and population['MaximumCells']==294
+    assert len(population['DeclaredContacts'])==294 and len({c['TargetNeuron'] for c in population['DeclaredContacts']})==294
+    assert all(c['CompletedSamples']==0 and not c['Emissions'] and c['Cell']['AdmittedEvents']==0 for c in full)
+    assert population['NeuronalTrajectoryAdvanced'] is False and population['PopulationIsAnatomicallyCalibrated'] is False
+    for result in (source,receiving,population):assert result['StandingQualified'] is False
+    write(package/'arbor-analysis.json',dict(completed=True,originalCellTrajectoryExact=True,originalPrimaryOutputExact=True,
+        sourceEmissions=len(original),collateralEvents=len(original),distinctDeclaredBoutons=512,
+        detailedMotorContactEvents=len(rows),freshFullPopulationOwners=294,capacityExplicit=True,
+        upstreamInputPrescribed=True,physiologyQualified=False,standingQualified=False))
+    print('Original neuronal firing and separate axon boutons reconciled; all 294 motor owners explicitly retained. Physiology and standing remain unqualified.',flush=True)
+
 
 if __name__=='__main__':
     if not __debug__:raise RuntimeError('Assertions must remain enabled.')

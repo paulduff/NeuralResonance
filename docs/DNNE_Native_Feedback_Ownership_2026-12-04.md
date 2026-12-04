@@ -83,3 +83,30 @@ Independent visible task `DNNE-Native-Feedback-eed14c2f8812` was launched. No
 postlaunch process, status, log or result was inspected. Exactly one completion
 report is pending. Compilation and launch do not establish passing controls.
 Both earlier studies are reviewed, with their three/four-file reviews D: verified.
+
+## Completed failure review and corrected candidate
+
+Paul reported `ac5cba` complete with FAILED. Its two 2,983-file copies, frozen Git
+archive, binaries and runtime identities verified. 407 of 408 tests passed. The
+single failing test enabled the peer's unconditional lost-reply flag before
+`PublishNext`. The plant first checks its current geometry with an `inspect`
+command, so that reply was lost before any new physical step. The test expected
+the step count to increase to two. This is a fault-injection setup error; the
+original run remains FAILED and its complete analyzer did not execute.
+
+The corrected test drops only a completed `step` reply and keeps the expected
+physical step count at two. A separate new test retains the lost pre-step
+inspection, requiring one physical step including the passive prelude. Both
+require fault/pause without another command and preserve all source state.
+Neither changes runtime safety behavior or relaxes a bound. Their actual
+command sequences and retained failure states will be saved independently.
+
+Limited saved-prefix review verified eight successful frame hashes, two
+feedback intervals and 64 original sensory steps. It did not override the failed
+test guard or claim the unexecuted full analysis passed. The three-file review
+is separately preserved and D:-verified.
+
+The next candidate combines these controls with the optional axon-bouton work
+described in `DNNE_Descending_Axon_Branches_2026-12-04.md`: 415 cases, comprising
+17 new owner/arbor controls and 398 retained regressions. No new run is launched
+at this authoring checkpoint.

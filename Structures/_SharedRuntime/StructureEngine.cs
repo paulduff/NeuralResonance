@@ -640,6 +640,13 @@ public sealed partial class StructureEngine : IStructureHost, IDisposable
 					{
 						_outbound.Enqueue(BuildOutboundSpike(modelNeuron, substepSignal, modelNeuron.PreferredTarget, modelNeuron.PreferredNt, isFeedback: false));
 						Interlocked.Increment(ref _spikeOutCount);
+						if(_diagnosticDescendingProjection is { HasCollaterals: true } arbor)
+						foreach(string targetNeuron in arbor.Collaterals(modelNeuron.Index))
+						{
+							_outbound.Enqueue(BuildOutboundContact(modelNeuron,substepSignal,StructureId.SpinalCordMotor,
+								modelNeuron.PreferredNt,false,targetNeuron));
+							Interlocked.Increment(ref _spikeOutCount);
+						}
 					}
 					if (_profile.StructureId == StructureId.CA3)
 					{
@@ -1552,6 +1559,14 @@ public sealed partial class StructureEngine : IStructureHost, IDisposable
 		num = ResolveDeclaredRubralOutput(source.Index, target, isFeedback, num);
 		string targetNeuronId = $"auto-{target}-{num:000}";
 		ResolveDeclaredDescendingOutput(source.Index, isFeedback, ref target, ref targetNeuronId);
+		return BuildOutboundContact(source,tickSignal,target,neurotransmitter,isFeedback,targetNeuronId);
+	}
+
+	// Called only for actual fired-cell output. Each declared bouton uses its
+	// original persistence key and release state; no event is cloned downstream.
+	private SpikeMessage BuildOutboundContact(ModelNeuron source,TickSignal tickSignal,StructureId target,
+		NTEnum neurotransmitter,bool isFeedback,string targetNeuronId)
+	{
 		SynapseState synapseState = GetOrCreateOutboundSynapse(source, target, neurotransmitter, isFeedback, targetNeuronId);
 
 		SpikeMessage spikeMessage = new SpikeMessage();

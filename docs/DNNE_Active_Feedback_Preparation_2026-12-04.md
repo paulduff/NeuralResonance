@@ -73,3 +73,13 @@ postural recruitment, independent coupled trajectory accuracy, physiological
 sensory firing, anatomical calibration, live DNNE authority and recovery all
 remain open. The earlier moving-knee failure remains unresolved. No CUDA or
 whole-brain performance claim follows from this work.
+
+## Launch checkpoint
+
+The 24-case candidate was frozen from pushed `35816a0` and launched in the
+independent visible PowerShell task `DNNE-Feedback-Setup-047348faaada`.
+Results: `D:/DNNE-build-work/native-feedback-setup-20261204-80b501`.
+Both working and frozen data-only preflights passed; the initial 2,394-file
+D: backup and manifest were verified. This is the only pending completion
+report. No postlaunch process, status, log or result was inspected. The result
+must be reviewed after Paul's final footer; launch is not a passing outcome.

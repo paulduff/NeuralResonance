@@ -1,3 +1,22 @@
+FULL-POPULATION/ACTIVE INITIALIZATION WINDOW LAUNCHED — 4 December, pushed 35816a0:
+`D:/DNNE-build-work/native-feedback-setup-20261204-80b501`, independent visible
+task `DNNE-Feedback-Setup-047348faaada`. Working/frozen data-only preflights pass;
+initial D: backup verified (2,394 files plus manifest). Exactly ONE completion
+report pending: 80b501. No postlaunch process/status/log/result inspected.
+24 cases: seven new initialization controls plus 17 retained owner/axon cases.
+Candidate preserves 147 original slow rows per named TA muscle, 294 distinct
+motor/axon/NMJ declarations, and original active sensory loaded state. Exact
+saved-state/fingerprint comparison and row/epoch rejection are prospective.
+No full-population neuronal trajectory or actual Unity feedback is claimed.
+Original biological kernels and earlier tests unchanged. Wait for Paul's final
+backup/footer before inspecting results; no live monitoring or duplicate run.
+6d9bfa is fully reviewed (415 passed, both complete copies and five analyses
+verified, seven-file review D:-backed). ac5cba remains FAILED. Goal active.
+Next after review: actual Unity driver with original full populations and
+active cells, plus controlled read-only native keepalive; see
+docs/DNNE_Active_Feedback_Preparation_2026-12-04.md. Standing remains unqualified.
+This supersedes zero-pending/unlaunched wording below.
+
 CORRECTED FEEDBACK REVIEWED; FULL-POPULATION/ACTIVE INITIALIZATION PREPARED — 4 December:
 Paul reported 6d9bfa complete. All 415 cases passed; both 3,001-file copies
 (1,516,891,096 bytes each), 2,372 archived Git files, binaries and selected

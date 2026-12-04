@@ -1,4 +1,13 @@
 # Avatar and environment work
+RESUMED — 4 December: Paul resumed the goal. Clean starting revision `988618d`;
+no reports pending. Both completed November review copies reverified. Native
+routed harness review complete; first preparation `7825f6` failed before any
+Unity import/model/test on a malformed new script GUID. Original partial source
+and failure retained with a verified 2,330-file D: backup. Metadata repaired;
+all 63 metadata files/50 scripts validate. Numerical bounds and all simulation
+source unchanged. No new test has yet been launched at this checkpoint.
+See docs/DNNE_Routed_Native_Resume_2026-12-04.md and the November 23 checkpoint.
+
 
 EVENING CHECKPOINT — 23 November: Paul asked to note up for tomorrow and stop.
 Both `c6dcd3` and `61820b` are complete, reviewed and PASS; duplicate `c6dcd3`

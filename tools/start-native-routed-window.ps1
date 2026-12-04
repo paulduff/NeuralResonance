@@ -83,7 +83,16 @@ try {
   $arguments=@('-batchmode','-nographics','-projectPath',$workProject,'-executeMethod','Nre.UnityWorld.Editor.WorldBuild.BuildWindows','-quit','-logFile',(Join-Path $playerOutput 'build.log'))
   $editorProcess=Start-Process -FilePath $configuration.UnityExecutable -ArgumentList (($arguments | ForEach-Object {ConvertTo-ProcessArgument $_}) -join ' ') -WorkingDirectory $workProject -WindowStyle Hidden -PassThru
   if(-not $editorProcess.WaitForExit(1800000)){$editorProcess.Kill();$editorProcess.WaitForExit();throw 'Dedicated Unity build exceeded 30 minutes.'}
-  if($editorProcess.ExitCode -ne 0){throw 'Unity build failed; inspect saved build.log.'}
+  $status['UnityEditorExitCode']=$editorProcess.ExitCode
+  if($editorProcess.ExitCode -ne 0){
+   $buildLog=Join-Path $playerOutput 'build.log'
+   if((Test-Path -LiteralPath $buildLog) -and (Select-String -LiteralPath $buildLog -SimpleMatch 'No valid Unity Editor license found' -Quiet)){
+    $status['UnityBuildFailureKind']='LicenseUnavailable'
+    throw ('Unity Editor exited '+$editorProcess.ExitCode+': no valid Editor licence. Open Unity Hub, sign in if required, and refresh Settings > Licenses. No native case was run; keep this saved failure for review.')
+   }
+   $status['UnityBuildFailureKind']='EditorBuildFailure'
+   throw ('Unity build failed (Editor exit '+$editorProcess.ExitCode+'); inspect saved build.log.')
+  }
  }finally{[Environment]::SetEnvironmentVariable('NRE_UNITY_OUTPUT',$priorOutput,'Process')}
  $buildResult=Get-Content -LiteralPath (Join-Path $playerOutput 'build-result.json') -Raw | ConvertFrom-Json
  if($buildResult.result -ne 'Succeeded' -or $buildResult.errors -ne 0){throw 'Native Unity build did not succeed.'}

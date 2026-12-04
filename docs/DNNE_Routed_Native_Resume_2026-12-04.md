@@ -41,3 +41,27 @@ log, output or result has been inspected. Wait for Paul's final footer before
 reviewing the capture. The Unity build, eight asset controls and seven native
 cases are part of that window; launch itself does not establish their outcome.
 Goal remains active and incomplete.
+
+## Completed build failure: licence, not a native simulation
+
+Paul reported the final FAILED footer for `daad83`. Full original and protected
+inventories match (2,354 files per copy), and all frozen Git source identities
+were verified. All eight asset-input controls passed. Unity Editor exited 198
+with an unavailable access token and "No valid Unity Editor license found."
+No build result, native capture or native analysis exists; no Avatar case ran.
+The five-file review and its D: backup are verified at
+`artifacts/native-routed-path-20261204-daad83-review` and
+`D:/DNNE-desktop-runs/UnityWorld/native-routed-path-20261204-daad83-review`.
+
+Unity Hub was opened for the existing Personal licence. The user was asked to
+refresh Settings > Licenses after desktop control detected input in that
+window. Await that reply before a fresh retry; do not overwrite/restart `daad83`.
+Exactly zero experiment reports remain pending. The goal is active. The Windows
+helper's initial launch requests failed; direct launch of the already-installed
+Hub succeeded. No account security, Hub update or licence-plan change was made.
+
+The launcher now records the Editor exit code and reports a missing licence
+explicitly. This is an error-message/status change only. PowerShell syntax
+checks pass; the seven-case protocol, biological source and all numerical
+limits are unchanged. Official Unity guidance uses the Hub for licence
+management: https://docs.unity.com/en-us/hub/manage-license .

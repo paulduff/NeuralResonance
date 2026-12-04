@@ -1,4 +1,13 @@
 # Avatar and environment work
+NATIVE ROUTED RESULT REVIEWED — 4 December: Paul reported `daad83` FAILED.
+Both 2,354-file inventories and frozen Git identities verified. Eight asset
+controls passed; Unity Editor exited 198 for missing licence/unavailable token,
+before any native body case. Review (5 files) D:-verified. ZERO experiment
+reports pending. Unity Hub shows the existing Personal licence; awaiting Paul's
+reply after requesting Settings > Licenses > Refresh. No automatic retry yet.
+Launcher now reports the licensing failure explicitly; protocol and bounds
+unchanged. Goal active. See docs/DNNE_Routed_Native_Resume_2026-12-04.md.
+
 NATIVE ROUTED WINDOW LAUNCHED — 4 December, frozen at pushed `13885cb`:
 `D:/DNNE-build-work/native-routed-path-20261204-daad83`, visible independent task
 `DNNE-Native-Routed-93a0262b8153`. Working/frozen data-only preflights passed;

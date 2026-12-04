@@ -138,3 +138,27 @@ window requires 13 managed cases (12 schedule plus the manifest), the same
 build and capture. No source from either completed study is overwritten.
 Success must still report the original finest ideal bounds separately from
 successful acquisition and accounting. No live standing policy is changed.
+
+## Finer launch checkpoint
+
+The .NET author build passed with zero warnings/errors; the Unity C#9 source
+compile passed with zero errors and seven existing deserialization warnings.
+Syntax, exact 13-case inventory, metadata and the fixed matrix were checked.
+No tests or models ran during authoring.
+
+Pushed revision `780e6c8` is frozen in
+`D:/DNNE-build-work/routed-finer-20261204-9daba5`. Working and frozen data-only
+preflights passed; the initial 3,388-file D: copies plus manifest were verified.
+Task `DNNE-Routed-Refinement-8765305da5d0` was started independently in a visible
+PowerShell window. Exactly one report is pending: `9daba5`. No postlaunch
+process, status, log or output was inspected. Wait for Paul's final footer.
+
+Both preceding windows are fully reviewed. The next independent neuronal
+integration should use `ReticulospinalCircuit.Motor`, its original axon lanes
+and `AvatarCausalMotorPlant` with actual body receipts. The existing driven
+two-cell fixture has no attached muscle output; the body barrier control is
+quiet. Two reference motor cells must not silently become a complete 147-unit
+muscle population or substitute a firing-rate command. `NativeArticulatedBody`
+already supplies acknowledged full-body geometry and a passive initial
+attachment; its original head samples can feed the sensory owners later.
+The complete neuronal/sensory/native standing loop remains unfinished.

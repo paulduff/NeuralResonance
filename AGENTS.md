@@ -1,3 +1,18 @@
+FINER NATIVE HINGE WINDOW LAUNCHED — 4 December, frozen at pushed `780e6c8`:
+`D:/DNNE-build-work/routed-finer-20261204-9daba5`, visible independent task
+`DNNE-Routed-Refinement-8765305da5d0`. Working/frozen data-only preflights pass;
+initial D: copies verified (3,388 files plus manifest). Exactly ONE report
+pending: `9daba5`. No postlaunch status/process/log/output inspected. Wait for
+Paul's final footer. N=4/8/16, 21 cases, 1,568 steps, same force timings/bounds,
+exact replay of completed N=4. Author .NET build zero warnings/errors; Unity
+C#9 compile zero errors and seven existing deserialization warnings. Controls
+and model execution belong only to the independent window.
+2dd271 and f7e53f completed/reviewed below; original c63ffb remains FAILED.
+Next independent work: original RF/motor emissions into actual Avatar axon,
+muscle and body owners; no invented motor recruitment or population commands.
+Goal active/incomplete. See docs/DNNE_Routed_Hinge_Refinement_2026-12-04.md.
+This supersedes zero-pending/unlaunched status below.
+
 BOTH WINDOWS REVIEWED; FINER HINGE CANDIDATE PREPARED — 4 December:
 Paul reported 2dd271 and f7e53f complete. Both original/backup inventories and
 saved arithmetic verified. Recurrent: all 219 checks, 527 actual RF events

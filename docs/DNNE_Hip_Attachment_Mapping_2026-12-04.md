@@ -60,3 +60,17 @@ yet run. No native force application, physiological recruitment or standing
 is established by author compilation or a future coordinate-only pass.
 All execution stays in visible PowerShell without live monitoring; await Paul's
 final backup/footer before inspecting saved results.
+
+## Launch checkpoint
+
+Candidate `6751b7a4862eb032ed2d9b1bd7766d03ba9f870c` was committed and pushed before freezing
+`D:/DNNE-build-work/hip-muscle-mapping-20261204-b2ee23`. Both data-only preflights
+passed. The initial D: mirror contains 2,421 files plus manifest at
+`D:/DNNE-desktop-runs/UnityWorld/hip-muscle-mapping-20261204-b2ee23`.
+
+The frozen launcher started visible independent task
+`DNNE-Hip-Mapping-dc0aff4df852`. No postlaunch process, status, log or result
+was inspected. Both this geometry window and feedback window `260ae9` await
+Paul's final backup/footer. This source change does not alter the frozen
+feedback run. Compilation passed with zero warnings/errors; model control,
+anatomical fit and standing remain unqualified.

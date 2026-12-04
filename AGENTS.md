@@ -1,3 +1,19 @@
+HIP MAPPING WINDOW LAUNCHED; TWO COMPLETION REPORTS PENDING — 4 December:
+1. native-active-feedback-20261204-260ae9: original full-population/sensory/Unity
+   retry, task DNNE-Active-Feedback-97001e4ffc72. No outcome inspected.
+2. hip-muscle-mapping-20261204-b2ee23: 44 fixed-geometry controls, then 30 hip
+   and 44 lower-leg original points at 80/110 digits. Visible independent task
+   DNNE-Hip-Mapping-dc0aff4df852, pushed candidate 6751b7a. Working/frozen
+   data-only preflights passed; initial D: backup verified, 2,421 files+manifest.
+No postlaunch process/status/log/result inspected for either. Await Paul's
+final backup/footer for each; no duplicate launch or live monitoring.
+Hip mapper/source fixture is optional, not live-selected. All neuronal/native
+owners and pending feedback sources unchanged. ca873d remains FAILED/reviewed.
+Compile/static checks passed; runtime geometry checks remain prospective.
+No anatomical fit, native hip forces, recruited physiology or standing claim.
+Goal active/incomplete. See docs/DNNE_Hip_Attachment_Mapping_2026-12-04.md.
+This supersedes unlaunched/one-pending wording below.
+
 FIXED HIP ATTACHMENTS PREPARED WHILE FEEDBACK REPORT IS PENDING — 4 December:
 260ae9 remains the ONLY pending completion report; it was not inspected.
 Optional hip mapping uses preserved Rajagopal fixed glmed1-3/glmin1-3/piri paths

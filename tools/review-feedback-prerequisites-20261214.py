@@ -180,7 +180,45 @@ def standing_controls(pkg,status,proof):
                 recoveryDemonstrated=False),['test-results/focused.trx','focused-tests.log']
 
 
+def ankle(pkg,status,proof):
+    import ankle_moment_study as study
+    cfg=read(pkg/'configuration.json')
+    assert cfg['AnkleMomentStudy'] and status['TestExecutionAttempted']
+    assert cfg['ExpectedAnkleControls']==status['PassedAnkleControls']==17
+    log=(pkg/'ankle-controls.log').read_text(encoding='utf-8-sig')
+    assert 'Ran 17 tests in ' in log and log.strip().endswith('OK')
+    for key,(_,manifest,_,_) in study.SOURCES.items():
+        study.p.checked_subset(pkg/key,manifest,study.inputs(key))
+    result=read(pkg/'ankle-moments.json')
+    assert result['controlsAndAccountingPassed'] and result['recordedPullSteps']==84
+    assert result['passivePoses']==355 and result['pointApplications']==3696
+    assert not any(result[k] for k in ('directGeneralizedTorqueQualified','activePullsInPassiveTrials',
+        'neuronalRecruitmentQualified','physiologicalCalibrationQualified','standingQualified'))
+    assert [r['muscle'] for r in result['responses']]==study.NAMES
+    pulls=read(pkg/'projected-pulls.json')
+    assert set(pulls)==set(study.PULLS) and pulls['quiet']==pulls['quiet-inspected']
+    assert all(len(records)==7 for records in pulls.values())
+    assert all(len(r['paths'])==10 for records in pulls.values() for r in records)
+    assert result['commonPrePullGeometry']==pulls['quiet'][0]['directions']
+    assert all(len(r['appliedXZNm'])==7 and len(r['signedDeltaSlots01Radians'])==9 for r in result['responses'])
+    passive=read(pkg/'passive-geometry.json')
+    assert {k:len(v)-1 for k,v in passive.items()}==study.PASSIVE
+    assert passive['floor']==passive['floor-repeat']
+    assert set(result['passiveResolvedCounts'])==set(passive)
+    for case,groups in result['passiveResolvedCounts'].items():
+        assert set(groups)=={'l1','l2','l5','r1','r2','r5'}
+        for directions in groups.values():
+            assert set(directions)=={'+X','-X','+Z','-Z'}
+            assert all(0<=v<=len(passive[case]) for v in directions.values())
+    return dict(pythonControls=17,pullSteps=84,passivePoses=355,
+                projectedPullsSha256=digest(pkg/'projected-pulls.json'),
+                passiveGeometrySha256=digest(pkg/'passive-geometry.json'),
+                signedResponses=result['responses'],passiveCounts=result['passiveResolvedCounts']),[
+        'ankle-controls.log','analyse.log','ankle-moments.json','projected-pulls.json','passive-geometry.json']
+
+
 RUNS={
+    'fbfc4a':('ankle-moments-20261214-fbfc4a','3a5fa5ea45e512d46c238f0fb7bd94785ba74727',ankle),
     '76a7dd':('standing-controls-20261214-76a7dd','58cf60b6b31671f77e3532d3ccbe5cc9233f99aa',standing_controls),
     'ac895c':('floor-controls-20261214-ac895c','ef5f4e0c59ee0629f5808e1133e92166972a56f5',floor_controls),
     '7aaee4':('sole-population-20261214-7aaee4','416c1bc9eb9b011d6d5679abc19953b29a35823d',attachment),
@@ -198,7 +236,7 @@ def review(key,manifest):
     assert not out.exists() and not backup.exists() and digest(pkg/'backup-manifest.json')==manifest
     assert Path(read(pkg/'backup-manifest.json')['Destination'])==backup.parent/name
     managed=['test-binaries.json','probe-binaries.json']
-    binaries=[] if inspect is reader else ['probe-binaries.json'] if inspect is storage else managed
+    binaries=[] if inspect in (reader,ankle) else ['probe-binaries.json'] if inspect is storage else managed
     proof=common.verify(pkg,binaries,revision)
     proof['verifiedGitFiles']=archive.source_archive(common,pkg,revision)
     assert proof['manifestSha256']==manifest

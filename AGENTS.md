@@ -1,3 +1,13 @@
+EVENING CHECKPOINT — 14 December 2026
+Paul asked to note up, commit, push and finish for the day. No new launch.
+Supersedes the pending notes below. All five footers reported and both
+copies reviewed for fbfc4a, 90f2d9, 7aaee4, ac895c and 76a7dd. No pending
+report from this batch. See docs/DNNE_Floor_Feedback_Checkpoint_2026-12-14.md
+for manifests, limits and the next preparation command. On resumption
+prioritise the paired floor-start Unity feedback experiment. Verify space
+and backup first. World starts paused. Independent visible PowerShell only,
+no live monitoring. No standing, physiological control or speedup claim.
+
 SIGNED ANKLE ANALYSIS PREPARED — 14 December 2026
 See docs/DNNE_Ankle_Directions_2026-12-14.md. No analysis launched.
 Frozen ankle-moments-20261214-fbfc4a at 3a5fa5e, initial D backup

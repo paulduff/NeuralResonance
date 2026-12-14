@@ -188,7 +188,11 @@ public sealed class BlazorEditorHostTests
     {
         await using var runtime = new HeadlessWorldRuntime(new HeadlessWorldOptions(
             new Uri("http://127.0.0.1:5080"),
-            Seed: 911));
+            Seed: 911, StartPaused: true));
+        var paused = await new WorldStateReader(runtime).ReadAsync(CancellationToken.None);
+        Assert.Equal("stopped", paused.Status);
+        Assert.Null(paused.Support);
+        runtime.Resume();
         var result = await new WorldStateReader(runtime).ReadAsync(CancellationToken.None);
 
         Assert.True(result.Available);
@@ -255,7 +259,12 @@ public sealed class BlazorEditorHostTests
         Assert.Contains("clampJoint(state.articulation.leftElbow, 'elbow')", renderer, StringComparison.Ordinal);
         Assert.Contains("clampJoint(state.articulation.leftKnee, 'knee')", renderer, StringComparison.Ordinal);
         Assert.Contains("-clampJoint(state.articulation.leftHip, 'hip')", renderer, StringComparison.Ordinal);
-        Assert.Contains("./js/world-editor.js?v=137", page, StringComparison.Ordinal);
+        Assert.Contains("./js/world-editor.js?v=138", page, StringComparison.Ordinal);
+        Assert.Contains("Regional estimates use ankle angles", page, StringComparison.Ordinal);
+        Assert.Contains("id=\"leftFootLoadChannelValue\">—</output>", page, StringComparison.Ordinal);
+        Assert.Contains("id=\"avatarPosture\">—</dd>", page, StringComparison.Ordinal);
+        Assert.Contains("id=\"footLoadSource\"", page, StringComparison.Ordinal);
+        Assert.Contains("renderWorldSupport(null, null)", renderer, StringComparison.Ordinal);
     }
 
     [Fact]

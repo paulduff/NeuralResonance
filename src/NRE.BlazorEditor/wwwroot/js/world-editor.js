@@ -151,9 +151,6 @@ function createWorld(host) {
             leftKnee: 0, rightKnee: 0,
             leftAnkle: 0, rightAnkle: 0,
             leftAnkleRoll: 0, rightAnkleRoll: 0,
-            leftFootLoad: 0, rightFootLoad: 0,
-            leftFootPressure: { heelMedial: 0, heelLateral: 0, forefootMedial: 0, forefootLateral: 0 },
-            rightFootPressure: { heelMedial: 0, heelLateral: 0, forefootMedial: 0, forefootLateral: 0 },
             leftShoulder: 0, rightShoulder: 0,
             leftShoulderAbduction: 0, rightShoulderAbduction: 0,
             leftElbow: 0, rightElbow: 0,
@@ -162,16 +159,11 @@ function createWorld(host) {
             neckYaw: 0, neckPitch: 0,
             supportPlaneOffset: 0,
             posture: 'standing', bodyHeight: 1.74,
-            upright: 1, support: 0, balanceError: 0,
+            upright: 1, support: 0,
             balance: {
-                phase: 'stable', margin: 0,
-                centerOfMassX: 0, centerOfMassY: 0.94, centerOfMassZ: 0,
-                centerOfPressureX: 0, centerOfPressureZ: 0,
-                extrapolatedCenterOfMassX: 0, extrapolatedCenterOfMassZ: 0,
                 fallPitch: 0, fallRoll: 0,
                 fallPitchVelocity: 0, fallRollVelocity: 0
             },
-            muscles: []
         },
         previousTarget: new THREE.Vector3(Number.NaN, Number.NaN, Number.NaN),
         walkPhase: 0,
@@ -180,7 +172,7 @@ function createWorld(host) {
         disposed: false,
         cleanup: [],
         resizeObserver: null,
-        lastStateAt: 0,
+        pollSequence: 0,
         entitySignature: '',
         hasFramedAvatar: false,
         commandInFlight: false
@@ -1309,7 +1301,10 @@ function scheduleWorldPoll(state) {
     }, 700);
 }
 
-async function pollWorldState(state) {
+export async function pollWorldState(state) {
+    // The first fetch, timer and command refresh can overlap. A superseded
+    // response must never restore an earlier body or clear a newer reading.
+    const sequence = ++state.pollSequence;
     try {
         const response = await fetch('/editor/api/world-state', {
             cache: 'no-store',
@@ -1320,13 +1315,14 @@ async function pollWorldState(state) {
             throw new Error(`World gateway returned HTTP ${response.status}.`);
         }
         const envelope = await response.json();
+        if (state.disposed || sequence !== state.pollSequence) return;
         if (!envelope.available || !envelope.state) {
             applyWorldOffline(state, envelope.message ?? 'WorldSim is offline.');
             return;
         }
         applyWorldState(state, envelope.state, envelope);
     } catch (error) {
-        if (!state.disposed) {
+        if (!state.disposed && sequence === state.pollSequence) {
             applyWorldOffline(state, error instanceof Error ? error.message : String(error));
         }
     }
@@ -1337,7 +1333,6 @@ function applyWorldState(state, snapshot, envelope) {
     if (seed !== state.seed) {
         rebuildEnvironment(state, seed);
     }
-    state.lastStateAt = Date.now();
     const authoritativeX = numberValue(snapshot, 'avatarX');
     const authoritativeY = numberValue(snapshot, 'avatarY');
     const authoritativeZ = numberValue(snapshot, 'avatarZ');
@@ -1378,10 +1373,6 @@ function applyWorldState(state, snapshot, envelope) {
         state.articulation.rightAnkle = numberValue(articulation, 'rightAnkleAngleRadians');
         state.articulation.leftAnkleRoll = numberValue(articulation, 'leftAnkleRollRadians');
         state.articulation.rightAnkleRoll = numberValue(articulation, 'rightAnkleRollRadians');
-        state.articulation.leftFootLoad = numberValue(articulation, 'leftFootLoadNewtons');
-        state.articulation.rightFootLoad = numberValue(articulation, 'rightFootLoadNewtons');
-        readFootPressure(state.articulation.leftFootPressure, value(articulation, 'leftFootPressure'));
-        readFootPressure(state.articulation.rightFootPressure, value(articulation, 'rightFootPressure'));
         state.articulation.leftShoulder = numberValue(articulation, 'leftShoulderAngleRadians');
         state.articulation.rightShoulder = numberValue(articulation, 'rightShoulderAngleRadians');
         state.articulation.leftShoulderAbduction = numberValue(articulation, 'leftShoulderAbductionRadians');
@@ -1401,19 +1392,8 @@ function applyWorldState(state, snapshot, envelope) {
             state.articulation.bodyHeight = numberValue(musculoskeletal, 'bodyHeightMeters') || 1.74;
             state.articulation.upright = numberValue(musculoskeletal, 'uprightFraction');
             state.articulation.support = numberValue(musculoskeletal, 'supportFraction');
-            state.articulation.balanceError = numberValue(musculoskeletal, 'balanceError');
-            state.articulation.muscles = arrayValue(musculoskeletal, 'muscles') ?? [];
             const balance = value(musculoskeletal, 'balance');
             if (balance && typeof balance === 'object') {
-                state.articulation.balance.phase = textValue(balance, 'phase') || 'stable';
-                state.articulation.balance.margin = numberValue(balance, 'supportMarginMeters');
-                state.articulation.balance.centerOfMassX = numberValue(balance, 'centerOfMassXMeters');
-                state.articulation.balance.centerOfMassY = numberValue(balance, 'centerOfMassYMeters');
-                state.articulation.balance.centerOfMassZ = numberValue(balance, 'centerOfMassZMeters');
-                state.articulation.balance.centerOfPressureX = numberValue(balance, 'centerOfPressureXMeters');
-                state.articulation.balance.centerOfPressureZ = numberValue(balance, 'centerOfPressureZMeters');
-                state.articulation.balance.extrapolatedCenterOfMassX = numberValue(balance, 'extrapolatedCenterOfMassXMeters');
-                state.articulation.balance.extrapolatedCenterOfMassZ = numberValue(balance, 'extrapolatedCenterOfMassZMeters');
                 state.articulation.balance.fallPitch = numberValue(balance, 'fallPitchRadians');
                 state.articulation.balance.fallRoll = numberValue(balance, 'fallRollRadians');
                 state.articulation.balance.fallPitchVelocity = numberValue(balance, 'fallPitchVelocityRadiansPerSecond');
@@ -1424,8 +1404,11 @@ function applyWorldState(state, snapshot, envelope) {
     const worldRunning = booleanValue(snapshot, 'running');
     const resumeButton = document.querySelector('[data-world-command="resume"]');
     const pauseButton = document.querySelector('[data-world-command="pause"]');
-    if (resumeButton) resumeButton.hidden = worldRunning;
-    if (pauseButton) pauseButton.hidden = !worldRunning;
+    const external = envelope.status === 'external' || value(snapshot, 'externalWorldActive') === true;
+    if (resumeButton) resumeButton.hidden = worldRunning || external;
+    if (pauseButton) pauseButton.hidden = !worldRunning || external;
+    const resetButton = document.querySelector('[data-world-command="reset"]');
+    if (resetButton) resetButton.hidden = external;
     appendTrail(state, state.targetPosition);
 
     const foods = arrayValue(snapshot, 'foodPickups');
@@ -1462,13 +1445,13 @@ function applyWorldState(state, snapshot, envelope) {
         .map(candidate => Number(candidate))
         .filter(candidate => Number.isFinite(candidate));
     const brainLinkAge = brainLinkAges.length > 0 ? Math.min(...brainLinkAges) : Number.POSITIVE_INFINITY;
-    setText('avatarBrainLink', brainConnected ? 'Connected' : Number.isFinite(brainLinkAge) ? `Delayed ${Math.round(brainLinkAge)}s` : 'Waiting');
+    setText('avatarBrainLink', external ? 'Unity link unknown' :
+        brainConnected ? 'Connected' : Number.isFinite(brainLinkAge) ? `Delayed ${Math.round(brainLinkAge)}s` : 'Waiting');
     setText('avatarPhysiologyMode', booleanValue(snapshot, 'motorTrainingMode')
         ? 'Motor training | sustained metabolism'
         : 'Standard metabolism');
     setText('avatarDevelopmentStage', splitCamel(textValue(snapshot, 'developmentStage') || 'Terrain'));
     setText('avatarPosition', `${authoritativeX.toFixed(1)}, ${authoritativeY.toFixed(1)}, ${authoritativeZ.toFixed(1)}`);
-    setText('avatarPosture', capitalize(state.articulation.posture));
     const ascentMode = textValue(snapshot, 'terrainAscentMode') || 'none';
     const ascentProgress = clamp(numberValue(snapshot, 'terrainAscentProgress'), 0, 1);
     const ascentStarted = Math.max(0, Math.round(numberValue(snapshot, 'terrainAscentStarted')));
@@ -1478,8 +1461,6 @@ function applyWorldState(state, snapshot, envelope) {
     setText('avatarTerrainAscent', ascentMode === 'none'
         ? `${ascentCompleted}/${ascentStarted} complete | ${ascentAborted} aborted | ${ascentRejected} rejected`
         : `${capitalize(ascentMode)} ${Math.round(ascentProgress * 100)}% | ${ascentCompleted}/${ascentStarted} complete`);
-    const marginMillimeters = Math.round(state.articulation.balance.margin * 1_000);
-    setText('avatarBalance', `${capitalize(state.articulation.balance.phase.replaceAll('_', ' '))} | ${marginMillimeters} mm | ${Math.round(state.articulation.balanceError * 100)}% error`);
     setText('avatarDistance', numberValue(snapshot, 'distanceTravelled').toFixed(1));
     setText('avatarShelter', booleanValue(snapshot, 'inShelter') ? 'Yes' : 'No');
     setText('avatarSleep', booleanValue(snapshot, 'neuronalSleep') ? 'Sleeping' : 'Awake');
@@ -1501,9 +1482,6 @@ function applyWorldState(state, snapshot, envelope) {
     setDrive('crouchDrive', 'crouchDriveValue', state.motorDrive.crouch);
     setDrive('sitDrive', 'sitDriveValue', state.motorDrive.sit);
     setDrive('lieDrive', 'lieDriveValue', state.motorDrive.lie);
-    setText('motorChannelGroundState', ascentMode !== 'none'
-        ? ascentMode
-        : state.motion.grounded ? 'grounded' : 'airborne');
     setSignedChannel('leftShoulderChannel', 'leftShoulderChannelValue', state.articulation.leftShoulder, 1.2);
     setSignedChannel('rightShoulderChannel', 'rightShoulderChannelValue', state.articulation.rightShoulder, 1.2);
     setSignedChannel('leftShoulderAbductionChannel', 'leftShoulderAbductionChannelValue', state.articulation.leftShoulderAbduction, 1.2);
@@ -1539,31 +1517,7 @@ function applyWorldState(state, snapshot, envelope) {
         value => `${splitCamel(textValue(snapshot, 'leftHandPhase') || 'Open')} | ${Math.round(value)} N`);
     setUnsignedChannel('rightGripForceChannel', 'rightHandState', rightGripForce, 180.0,
         value => `${splitCamel(textValue(snapshot, 'rightHandPhase') || 'Open')} | ${Math.round(value)} N`);
-    setUnsignedChannel('leftFootLoadChannel', 'leftFootLoadChannelValue', state.articulation.leftFootLoad, 720.0,
-        value => `${Math.round(value)} N`);
-    setUnsignedChannel('rightFootLoadChannel', 'rightFootLoadChannelValue', state.articulation.rightFootLoad, 720.0,
-        value => `${Math.round(value)} N`);
-    setPressureBalanceChannel(
-        'leftFootLongitudinalChannel',
-        'leftFootLongitudinalChannelValue',
-        state.articulation.leftFootPressure.heelMedial + state.articulation.leftFootPressure.heelLateral,
-        state.articulation.leftFootPressure.forefootMedial + state.articulation.leftFootPressure.forefootLateral);
-    setPressureBalanceChannel(
-        'rightFootLongitudinalChannel',
-        'rightFootLongitudinalChannelValue',
-        state.articulation.rightFootPressure.heelMedial + state.articulation.rightFootPressure.heelLateral,
-        state.articulation.rightFootPressure.forefootMedial + state.articulation.rightFootPressure.forefootLateral);
-    setPressureBalanceChannel(
-        'leftFootLateralChannel',
-        'leftFootLateralChannelValue',
-        state.articulation.leftFootPressure.heelMedial + state.articulation.leftFootPressure.forefootMedial,
-        state.articulation.leftFootPressure.heelLateral + state.articulation.leftFootPressure.forefootLateral);
-    setPressureBalanceChannel(
-        'rightFootLateralChannel',
-        'rightFootLateralChannelValue',
-        state.articulation.rightFootPressure.heelMedial + state.articulation.rightFootPressure.forefootMedial,
-        state.articulation.rightFootPressure.heelLateral + state.articulation.rightFootPressure.forefootLateral);
-    renderMuscleTelemetry(state.articulation.muscles);
+    renderWorldSupport(snapshot, envelope);
     setText('worldElapsed', `${numberValue(snapshot, 'elapsedSeconds').toFixed(1)} s`);
     setText('worldVisited', `${integerValue(snapshot, 'visitedTerrainCells').toLocaleString()} / ${integerValue(snapshot, 'explorableTerrainCells').toLocaleString()}`);
     setText('worldMotorDispatch', integerValue(snapshot, 'neuronalMotorDispatchTotal').toLocaleString());
@@ -1574,7 +1528,8 @@ function applyWorldState(state, snapshot, envelope) {
     setText('worldHeading', `${String(Math.round(state.targetHeading)).padStart(3, '0')} deg`);
     document.querySelector('.world-compass > i').style.transform = `rotate(${state.targetHeading - 90}deg)`;
 
-    const status = envelope.status === 'live' ? 'Live world' : envelope.status === 'stale' ? 'Stale snapshot' : 'World paused';
+    const status = external ? 'Unity owns the body' : envelope.status === 'live' ? 'Live world' :
+        envelope.status === 'stale' ? 'Stale snapshot' : 'World paused';
     setText('worldPresence', status);
     setText('worldSnapshotAge', `${Math.round(envelope.ageSeconds)}s old`);
     setText('worldTelemetryAge', envelope.status);
@@ -1586,10 +1541,11 @@ function applyWorldState(state, snapshot, envelope) {
         'Live avatar pose; this older snapshot has no entity coordinates.';
     const handMisses = integerValue(snapshot, 'graspMisses');
     const fatigueReleases = integerValue(snapshot, 'fatigueReleases');
-    setText('worldTelemetryLog', `${status}. ${entityNote} Last interaction: ${textValue(snapshot, 'lastInteractionOutcome') || 'none'}. Hand misses: ${handMisses.toLocaleString()}; fatigue releases: ${fatigueReleases.toLocaleString()}.`);
+    setText('worldTelemetryLog', external ? 'WorldSim paused. Unity body readings are unavailable in this view.' : `${status}. ${entityNote} Last interaction: ${textValue(snapshot, 'lastInteractionOutcome') || 'none'}. Hand misses: ${handMisses.toLocaleString()}; fatigue releases: ${fatigueReleases.toLocaleString()}.`);
 }
 
 function applyWorldOffline(state, message) {
+    renderWorldSupport(null, null);
     setText('worldPresence', 'Offline preview');
     setText('worldSnapshotAge', 'Awaiting WorldSim');
     setText('worldTelemetryAge', 'offline');
@@ -1612,7 +1568,11 @@ function renderMuscleTelemetry(muscles) {
     const host = document.getElementById('muscleTelemetryList');
     if (!host) return;
     host.replaceChildren();
-    const ordered = [...(muscles ?? [])].sort((left, right) => {
+    if (!muscles) {
+        setText('muscleTelemetrySummary', '—');
+        return;
+    }
+    const ordered = [...muscles].sort((left, right) => {
         const side = textValue(left, 'side').localeCompare(textValue(right, 'side'));
         return side || textValue(left, 'name').localeCompare(textValue(right, 'name'));
     });
@@ -1646,12 +1606,61 @@ function capitalize(text) {
     return text ? `${text[0].toUpperCase()}${text.slice(1)}` : '';
 }
 
-function readFootPressure(target, source) {
-    if (!source || typeof source !== 'object') return;
-    target.heelMedial = numberValue(source, 'heelMedialLoadNewtons');
-    target.heelLateral = numberValue(source, 'heelLateralLoadNewtons');
-    target.forefootMedial = numberValue(source, 'forefootMedialLoadNewtons');
-    target.forefootLateral = numberValue(source, 'forefootLateralLoadNewtons');
+function footReading(articulation, support, side) {
+    const load = value(articulation, side + 'FootLoadNewtons');
+    const valid = x => Number.isFinite(x) && x >= 0 && x <= 20_000;
+    if (!valid(load)) return { load: null };
+    const pressure = value(articulation, side + 'FootPressure');
+    const regions = ['heelMedial', 'heelLateral', 'forefootMedial', 'forefootLateral']
+        .map(key => value(pressure, key + 'LoadNewtons'));
+    // The host validates the sum at the original float precision for this tick.
+    if (support[side + 'RegionsValid'] !== true || !regions.every(valid)) return { load };
+    const [hm, hl, fm, fl] = regions;
+    return { load, heel: hm + hl, forefoot: fm + fl, medial: hm + fm, lateral: hl + fl };
+}
+
+function forceLabel(value) {
+    return value > 0 && value < 0.5 ? '<1' : String(Math.round(value));
+}
+
+function renderWorldSupport(snapshot, envelope) {
+    const support = envelope?.support;
+    const tick = value(snapshot, 'worldTick');
+    const external = envelope?.status === 'external' || value(snapshot, 'externalWorldActive') === true;
+    const current = !external && value(snapshot, 'worldReady') === true &&
+        (envelope?.status === 'live' || envelope?.status === 'stopped') &&
+        support?.source === 'worldsim-ankle-estimate' && Number.isSafeInteger(tick) && tick > 0 &&
+        support.tick === tick && value(snapshot, 'bodySampleTick') === tick;
+    const frame = current ? value(snapshot, 'articulation') : null;
+    const left = footReading(frame, support, 'left');
+    const right = footReading(frame, support, 'right');
+    const note = external ? 'Unity owns the body' : !envelope ? 'WorldSim offline' :
+        envelope.status === 'stale' ? 'Stale snapshot' : !frame ? 'Awaiting body sample' :
+        left.load == null && right.load == null ? 'Foot loads unavailable' :
+        'WorldSim · ' + (envelope.status === 'stopped' ? 'paused at ' : '') + 'tick ' + tick;
+    setText('footLoadSource', note);
+    setUnsignedChannel('leftFootLoadChannel', 'leftFootLoadChannelValue', left.load, 720, n => forceLabel(n) + ' N');
+    setUnsignedChannel('rightFootLoadChannel', 'rightFootLoadChannelValue', right.load, 720, n => forceLabel(n) + ' N');
+    for (const [side, foot] of [['left', left], ['right', right]]) {
+        setPressureBalanceChannel(side + 'FootLongitudinalChannel', foot.heel, foot.forefoot);
+        setPressureBalanceChannel(side + 'FootLateralChannel', foot.medial, foot.lateral);
+    }
+
+    const body = value(frame, 'musculoskeletal');
+    const posture = value(body, 'posture');
+    const balance = value(body, 'balance');
+    const phase = value(balance, 'phase');
+    const margin = value(balance, 'supportMarginMeters');
+    const error = value(body, 'balanceError');
+    const grounded = value(snapshot, 'avatarGrounded');
+    const ascent = textValue(snapshot, 'terrainAscentMode');
+    setText('avatarPosture', typeof posture === 'string' && posture.trim() ? capitalize(posture) : '—');
+    setText('avatarBalance', typeof phase === 'string' && phase.trim() && Number.isFinite(margin) && Number.isFinite(error)
+        ? capitalize(phase.replaceAll('_', ' ')) + ' | ' + Math.round(margin * 1000) + ' mm | ' + Math.round(error * 100) + '% error'
+        : '—');
+    setText('motorChannelGroundState', !frame || typeof grounded !== 'boolean' ? '—' :
+        ascent && ascent !== 'none' ? ascent : grounded ? 'grounded' : 'airborne');
+    renderMuscleTelemetry(arrayValue(body, 'muscles'));
 }
 
 function setSignedChannel(id, outputId, value, fullScale) {
@@ -1670,21 +1679,29 @@ function setUnsignedChannel(id, outputId, value, fullScale, formatter) {
     const bar = document.getElementById(id);
     if (!bar) return;
     bar.style.left = '0';
-    bar.style.width = `${clamp(value / fullScale, 0, 1) * 100}%`;
+    bar.style.width = value == null ? '0%' : `${clamp(value / fullScale, 0, 1) * 100}%`;
     bar.classList.remove('negative');
-    setText(outputId, formatter(value));
+    setText(outputId, value == null ? '—' : formatter(value));
 }
 
-function setPressureBalanceChannel(id, outputId, firstLoad, secondLoad) {
+function setPressureBalanceChannel(id, firstLoad, secondLoad) {
     const bar = document.getElementById(id);
     if (!bar) return;
-    const total = Math.max(0, firstLoad) + Math.max(0, secondLoad);
+    const outputId = id + 'Value';
+    if (firstLoad == null || secondLoad == null) {
+        bar.style.left = '50%';
+        bar.style.width = '0%';
+        bar.classList.remove('negative');
+        setText(outputId, '—');
+        return;
+    }
+    const total = firstLoad + secondLoad;
     const normalized = total > 0.001 ? clamp((secondLoad - firstLoad) / total, -1, 1) : 0;
     const width = Math.abs(normalized) * 50;
     bar.style.left = `${normalized < 0 ? 50 - width : 50}%`;
     bar.style.width = `${width}%`;
     bar.classList.toggle('negative', normalized < 0);
-    setText(outputId, `${Math.round(firstLoad)} / ${Math.round(secondLoad)} N`);
+    setText(outputId, `${forceLabel(firstLoad)} / ${forceLabel(secondLoad)} N`);
 }
 
 function clampJoint(value, joint) {

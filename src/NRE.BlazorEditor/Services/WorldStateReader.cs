@@ -17,8 +17,8 @@ public sealed class WorldStateReader(HeadlessWorldRuntime runtime)
         var message = snapshot.ExternalWorldActive
             ? "Unity owns the body. WorldSim is paused."
             : snapshot.Running
-            ? "Authoritative headless WorldSim is live."
-            : "Authoritative headless WorldSim is paused.";
+                ? "Authoritative headless WorldSim is live."
+                : "Authoritative headless WorldSim is paused.";
         var state = JsonSerializer.SerializeToElement(snapshot, JsonOptions);
         return Task.FromResult(new WorldStateEnvelope(true, ageSeconds, status, message, state,
             WorldSupport.From(snapshot)));

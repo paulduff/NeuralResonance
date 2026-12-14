@@ -209,10 +209,10 @@
     <main class="world-workspace workspace-panel world-panel" data-workspace-panel="world" hidden>
         <div id="worldViewport" class="world-viewport" aria-label="Interactive 3D world simulation"></div>
         <div class="viewport-toolbar world-toolbar" aria-label="World view tools">
-            <button type="button" class="icon-command" data-world-command="resume" title="Resume world" aria-label="Resume world" hidden>
+            <button type="button" class="icon-command" data-world-command="resume" title="Resume world" aria-label="Resume world">
                 <i data-lucide="play"></i>
             </button>
-            <button type="button" class="icon-command" data-world-command="pause" title="Pause world" aria-label="Pause world">
+            <button type="button" class="icon-command" data-world-command="pause" title="Pause world" aria-label="Pause world" hidden>
                 <i data-lucide="pause"></i>
             </button>
             <button type="button" class="icon-command" data-world-command="reset" title="Reset world" aria-label="Reset world">
@@ -261,9 +261,9 @@
             <div><dt>Physiology</dt><dd id="avatarPhysiologyMode">Standard</dd></div>
             <div><dt>Development</dt><dd id="avatarDevelopmentStage">Terrain</dd></div>
             <div><dt>Position</dt><dd id="avatarPosition">0.0, 0.0, 0.0</dd></div>
-            <div><dt>Posture</dt><dd id="avatarPosture">Standing</dd></div>
+            <div><dt>Posture</dt><dd id="avatarPosture">—</dd></div>
             <div><dt>Terrain ascent</dt><dd id="avatarTerrainAscent">None</dd></div>
-            <div><dt>Balance</dt><dd id="avatarBalance">0%</dd></div>
+            <div><dt>Balance</dt><dd id="avatarBalance">—</dd></div>
             <div><dt>Distance</dt><dd id="avatarDistance">0.0</dd></div>
             <div><dt>Shelter</dt><dd id="avatarShelter">No</dd></div>
             <div><dt>Sleep</dt><dd id="avatarSleep">Awake</dd></div>
@@ -293,7 +293,7 @@
         <div class="motor-channel-panel">
             <div class="motor-channel-heading">
                 <small>Physical motor channels</small>
-                <output id="motorChannelGroundState">grounded</output>
+                <output id="motorChannelGroundState">—</output>
             </div>
             <section class="motor-channel-group" aria-label="Upper limb motor channels">
                 <strong>Upper limbs</strong>
@@ -325,25 +325,32 @@
                 <div class="channel-row"><span>Neck yaw</span><div class="channel-track signed"><i id="neckYawChannel"></i></div><output id="neckYawChannelValue">0.0 deg</output></div>
                 <div class="channel-row"><span>Neck pitch</span><div class="channel-track signed"><i id="neckPitchChannel"></i></div><output id="neckPitchChannelValue">0.0 deg</output></div>
             </section>
-            <section class="motor-channel-group" aria-label="Effector and support channels">
-                <strong>Effectors and support</strong>
+            <section class="motor-channel-group" aria-label="Hand channels">
+                <strong>Hands and reach</strong>
                 <div class="channel-row"><span>Reach</span><div class="channel-track"><i id="manipulatorExtensionChannel"></i></div><output id="manipulatorExtensionChannelValue">0%</output></div>
                 <div class="channel-row"><span>L hand aperture</span><div class="channel-track"><i id="leftHandApertureChannel"></i></div><output id="leftHandApertureChannelValue">100%</output></div>
                 <div class="channel-row"><span>R hand aperture</span><div class="channel-track"><i id="rightHandApertureChannel"></i></div><output id="rightHandApertureChannelValue">100%</output></div>
                 <div class="channel-row"><span>L hand phase</span><div class="channel-track"><i id="leftGripForceChannel"></i></div><output id="leftHandState">Open</output></div>
                 <div class="channel-row"><span>R hand phase</span><div class="channel-track"><i id="rightGripForceChannel"></i></div><output id="rightHandState">Open</output></div>
-                <div class="channel-row"><span>L foot</span><div class="channel-track"><i id="leftFootLoadChannel"></i></div><output id="leftFootLoadChannelValue">0 N</output></div>
-                <div class="channel-row"><span>R foot</span><div class="channel-track"><i id="rightFootLoadChannel"></i></div><output id="rightFootLoadChannelValue">0 N</output></div>
-                <div class="channel-row"><span>L heel / forefoot</span><div class="channel-track signed"><i id="leftFootLongitudinalChannel"></i></div><output id="leftFootLongitudinalChannelValue">0 / 0 N</output></div>
-                <div class="channel-row"><span>R heel / forefoot</span><div class="channel-track signed"><i id="rightFootLongitudinalChannel"></i></div><output id="rightFootLongitudinalChannelValue">0 / 0 N</output></div>
-                <div class="channel-row"><span>L medial / lateral</span><div class="channel-track signed"><i id="leftFootLateralChannel"></i></div><output id="leftFootLateralChannelValue">0 / 0 N</output></div>
-                <div class="channel-row"><span>R medial / lateral</span><div class="channel-track signed"><i id="rightFootLateralChannel"></i></div><output id="rightFootLateralChannelValue">0 / 0 N</output></div>
+            </section>
+            <section class="motor-channel-group foot-channels" aria-label="Foot loads" aria-describedby="footLoadNote">
+                <div class="motor-channel-heading">
+                    <strong>Foot loads</strong>
+                    <output id="footLoadSource">Awaiting body sample</output>
+                </div>
+                <div class="channel-row"><span>L foot</span><div class="channel-track"><i id="leftFootLoadChannel"></i></div><output id="leftFootLoadChannelValue">—</output></div>
+                <div class="channel-row"><span>R foot</span><div class="channel-track"><i id="rightFootLoadChannel"></i></div><output id="rightFootLoadChannelValue">—</output></div>
+                <small id="footLoadNote">Regional estimates use ankle angles. A dash means no reading.</small>
+                <div class="channel-row"><span>L heel / forefoot</span><div class="channel-track signed"><i id="leftFootLongitudinalChannel"></i></div><output id="leftFootLongitudinalChannelValue">—</output></div>
+                <div class="channel-row"><span>R heel / forefoot</span><div class="channel-track signed"><i id="rightFootLongitudinalChannel"></i></div><output id="rightFootLongitudinalChannelValue">—</output></div>
+                <div class="channel-row"><span>L medial / lateral</span><div class="channel-track signed"><i id="leftFootLateralChannel"></i></div><output id="leftFootLateralChannelValue">—</output></div>
+                <div class="channel-row"><span>R medial / lateral</span><div class="channel-track signed"><i id="rightFootLateralChannel"></i></div><output id="rightFootLateralChannelValue">—</output></div>
             </section>
         </div>
         <div class="muscle-telemetry-panel">
             <div class="motor-channel-heading">
                 <small>Muscle receptors</small>
-                <output id="muscleTelemetrySummary">40 muscles</output>
+                <output id="muscleTelemetrySummary">—</output>
             </div>
             <div id="muscleTelemetryList" class="muscle-telemetry-list" aria-label="Major muscle activity"></div>
         </div>
@@ -391,7 +398,7 @@
         }
 
         brainModule = await JS.InvokeAsync<IJSObjectReference>("import", "./js/brain-editor.js?v=132");
-        worldModule = await JS.InvokeAsync<IJSObjectReference>("import", "./js/world-editor.js?v=137");
+        worldModule = await JS.InvokeAsync<IJSObjectReference>("import", "./js/world-editor.js?v=138");
         await brainModule.InvokeVoidAsync("mountEditor");
         await worldModule.InvokeVoidAsync("mountWorld");
     }

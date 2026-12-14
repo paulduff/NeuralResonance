@@ -3,9 +3,13 @@ $ErrorActionPreference='Stop'
 . (Join-Path $PSScriptRoot '_start-dnne-project.ps1')
 $package=(Resolve-Path -LiteralPath $PackageDirectory).Path
 $configuration=Get-Content -LiteralPath (Join-Path $package 'configuration.json') -Raw | ConvertFrom-Json
-if(-not $configuration.PlantarPointStudy -or -not $configuration.NoLiveMonitoring){throw 'Wrong point-load study.'}
+$editor=($configuration.PSObject.Properties.Name -contains 'EditorSupportStudy') -and [bool]$configuration.EditorSupportStudy
+if($editor -eq [bool]$configuration.PlantarPointStudy -or -not $configuration.NoLiveMonitoring){throw 'Wrong foot-load study.'}
 $placement=($configuration.PSObject.Properties.Name -contains 'PlacementStudy') -and [bool]$configuration.PlacementStudy
-if($placement){
+if($editor){
+ if($placement -or $configuration.ExpectedTestCases -ne 17 -or $configuration.ExpectedRendererCases -ne 12){throw 'Incomplete editor checks.'}
+ $studyScript='source/tools/editor_support_study.py'
+}elseif($placement){
  if($configuration.ExpectedTestCases -ne 266 -or $configuration.ExpectedEndpoints -ne 355){throw 'Incomplete sole placement study.'}
  $studyScript='source/tools/sole_start_study.py'
  $probeMode='--initial-sole-load'
@@ -18,7 +22,8 @@ $total=$configuration.ExpectedTestCases
 function Sha([string]$Path){(Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash}
 function Assert-Package {
  foreach($entry in $configuration.PackageFiles){if((Sha (Join-Path $package $entry.Path)) -ne $entry.Sha256){throw ('Frozen input changed: '+$entry.Path)}}
- foreach($name in @('Python','Dotnet','Unity')){if((Sha $configuration.($name+'Executable')) -ne $configuration.($name+'ExecutableSha256')){throw ($name+' executable changed.')}}
+ $third=if($editor){'Node'}else{'Unity'}
+ foreach($name in @('Python','Dotnet',$third)){if((Sha $configuration.($name+'Executable')) -ne $configuration.($name+'ExecutableSha256')){throw ($name+' executable changed.')}}
 }
 if(-not $InWindow){
  if(Test-Path -LiteralPath (Join-Path $package 'launch.json')){throw 'Already launched; use a fresh package.'}
@@ -28,7 +33,8 @@ if(-not $InWindow){
   if((Sha (Join-Path $directory $entry.Path)) -ne $entry.Sha256){throw ('Initial source/backup differs: '+$entry.Path)}
  }}
  Assert-Package
- $taskName='DNNE-Plantar-Points-'+[Guid]::NewGuid().ToString('N').Substring(0,12)
+ $prefix=if($editor){'DNNE-Editor-Support-'}else{'DNNE-Plantar-Points-'}
+ $taskName=$prefix+[Guid]::NewGuid().ToString('N').Substring(0,12)
  $shell=Join-Path $env:SystemRoot 'System32/WindowsPowerShell/v1.0/powershell.exe'
  $arguments=@('-NoLogo','-NoProfile','-NoExit','-ExecutionPolicy','Bypass','-File',$PSCommandPath,'-InWindow','-LaunchTaskName',$taskName,'-PackageDirectory',$package)
  $action=New-ScheduledTaskAction -Execute $shell -Argument (($arguments | ForEach-Object {ConvertTo-ProcessArgument $_}) -join ' ') -WorkingDirectory $package
@@ -73,9 +79,10 @@ if(Test-Path -LiteralPath $statusPath){throw 'Refusing to overwrite an earlier r
 function Save-Status([string]$Name){$status['Stage']=$Name;$status | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath $statusPath -Encoding UTF8}
 try{
  Start-Transcript -Path (Join-Path $package 'powershell.log') | Out-Null;$transcribing=$true
- $Host.UI.RawUI.WindowTitle=if($placement){'Avatar | paused floor placement | isolated Unity'}else{'Avatar | individual foot contacts | isolated Unity'}
+ $Host.UI.RawUI.WindowTitle=if($editor){'Editor | foot loads and body sample ownership'}elseif($placement){'Avatar | paused floor placement | isolated Unity'}else{'Avatar | individual foot contacts | isolated Unity'}
  Write-Host ('Results: '+$package) -ForegroundColor Cyan
- Write-Host "$total focused tests and 8 Avatar build controls. Paused isolated Unity with zero tendon tension. No live DNNE."
+ if($editor){Write-Host "$total focused tests and 12 editor display checks. Local fixtures only. No live world or DNNE."}
+ else{Write-Host "$total focused tests and 8 Avatar build controls. Paused isolated Unity with zero tendon tension. No live DNNE."}
  if($placement){Write-Host 'Two original drops, two floor-level starts at matched step sizes and one repeat. No posture assistance.'}
  Save-Status 'preflight';Assert-Package;Stage 'preflight'
  Invoke-Logged $configuration.DotnetExecutable @('--info') 'dotnet-info.log'
@@ -92,11 +99,18 @@ try{
  Invoke-Logged $configuration.DotnetExecutable @($probe,'--runtime-fingerprint',(Join-Path $package 'managed-runtime-before.json')) 'managed-runtime-before.log'
  Stage 'runtime'
  $env:NRE_SYNAPSE_STATE_DIR=Join-Path $package 'isolated-synapses'
+ if($editor){
+  Save-Status 'editor-display'
+  Invoke-Logged $configuration.NodeExecutable @('--experimental-default-type=module',(Join-Path $package 'source/tools/test-world-support.mjs')) 'editor.log'
+  Stage 'check-renderer'
+  $status['PassedRendererCases']=12
+ }
  $testOutput=Join-Path $package 'test-results';[IO.Directory]::CreateDirectory($testOutput) | Out-Null
  $status.TestExecutionAttempted=$true;Save-Status 'focused-tests'
  Invoke-Logged $configuration.DotnetExecutable @('vstest',$assembly,('/TestCaseFilter:'+$configuration.TestFilter),('/ResultsDirectory:'+$testOutput),'/Logger:trx;LogFileName=focused.trx') 'focused-tests.log'
  Save-Status 'saved-accounting';Stage 'check-tests'
  $status.ComponentChecksPassed=$true;$status['PassedTests']=$total
+ if(-not $editor){
  Save-Status 'unity-input-checks'
  Invoke-Logged $configuration.PythonExecutable @('-I','-B',(Join-Path $package 'source/tools/test_unity_avatar_inputs.py')) 'avatar-input-controls.log'
  if(-not (Select-String -LiteralPath (Join-Path $package 'avatar-input-controls.log') -Pattern '^Ran 8 tests in ' -Quiet)){throw 'Required eight Avatar build-input controls incomplete.'}
@@ -142,6 +156,7 @@ try{
   $status['InitialPlacementPassed']=$support.mechanicalChecksPassed
   $status['EarlyBilateralInputSupported']=$support.earlyBilateralInputSupported
  }
+ }
  $status.Status='DIAGNOSTICS_COMPLETE';$status.ExitCode=0
 }catch{
  $status.Status='FAILED';$status.ExitCode=1;$status['Error']=$_.Exception.ToString();Write-Host ('FAILED: '+$_.Exception.Message) -ForegroundColor Red
@@ -179,6 +194,7 @@ try{
  if($LaunchTaskName){Unregister-ScheduledTask -TaskName $LaunchTaskName -Confirm:$false -ErrorAction SilentlyContinue}
  Write-Host ('========== '+$status.Status+' ==========') -ForegroundColor Cyan
  Write-Host ('Results: '+$package)
- if($placement){Write-Host 'Tell Orion the initial floor contact result. Early loading, neuronal control and standing are separate.'}
+ if($editor){Write-Host 'Tell Orion the editor support display result. Local readings and display checks do not establish standing.'}
+ elseif($placement){Write-Host 'Tell Orion the initial floor contact result. Early loading, neuronal control and standing are separate.'}
  else{Write-Host 'Tell Orion the individual foot contact result. Mechanical load, sensory firing and standing are separate.'}
 }

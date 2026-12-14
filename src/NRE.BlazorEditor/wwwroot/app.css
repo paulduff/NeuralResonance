@@ -1104,7 +1104,8 @@ input[type="range"] {
     gap: 6px;
 }
 
-.motor-channel-group > strong {
+.motor-channel-group > strong,
+.foot-channels .motor-channel-heading strong {
     color: var(--muted);
     font-size: 9px;
     font-weight: 600;
@@ -1155,6 +1156,21 @@ input[type="range"] {
     font-family: "Cascadia Mono", Consolas, monospace;
     font-size: 9px;
     text-align: right;
+}
+
+.foot-channels .channel-row {
+    grid-template-columns: 78px minmax(16px, 1fr) 84px;
+}
+
+.foot-channels small {
+    color: var(--muted);
+    font-size: 10px;
+    line-height: 1.4;
+}
+
+.foot-channels .motor-channel-heading output {
+    text-align: right;
+    text-transform: none;
 }
 
 .world-display-controls {

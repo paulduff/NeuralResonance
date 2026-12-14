@@ -50,6 +50,16 @@ internal sealed class VestibularConvergenceConnection : IDisposable
     internal string Fingerprint { get; }
     internal string Instance { get; }
     internal StructureEngine ReceiverForDiagnostics => _receiver;
+    private readonly List<ConvergentTickReading>? _targetReadings;
+    // Separate from the canonical frame so observation never changes its
+    // bytes, scheduling or acknowledgement. At most one bounded frame is held.
+    internal IReadOnlyList<ConvergentTickReading> ReadPendingTargets(CanalConvergenceFrame frame)
+    {
+        RequireHealthy();
+        if(_targetReadings is null||_pending is null||!ReferenceEquals(frame,_pending))
+            throw new InvalidOperationException("Read only the retained instrumented receiver frame before acknowledgement.");
+        return Array.AsReadOnly(_targetReadings.ToArray());
+    }
     internal PhysicalSampleClock PhysicalClock => _physical;
     internal double ReceiverStepMs => _receiverStepMs;
     internal CanalReceiverTimePolicy TimePolicy => _timePolicy;
@@ -58,9 +68,10 @@ internal sealed class VestibularConvergenceConnection : IDisposable
 
     internal VestibularConvergenceConnection(IEnumerable<VestibularConvergenceFibre> fibres,string instance,string stateDirectory,
         double receiverStepMs,NeuralSubstrateSupply supply,int queueCapacity=4096,
-        CanalReceiverTimePolicy timePolicy=CanalReceiverTimePolicy.KnownAfferentHorizon)
+        CanalReceiverTimePolicy timePolicy=CanalReceiverTimePolicy.KnownAfferentHorizon,bool observeTargets=false)
     {
         ArgumentNullException.ThrowIfNull(fibres);ArgumentNullException.ThrowIfNull(supply);
+        _targetReadings=observeTargets?[]:null;
         var declared=fibres.ToArray();
         if(!Enum.IsDefined(timePolicy)||declared.Length is <2 or >256||declared.Any(f=>f is null||f.Source is null||f.Routes is null)||
             !double.IsFinite(receiverStepMs)||receiverStepMs<=0||receiverStepMs>4||!supply.IsValid||
@@ -167,6 +178,7 @@ internal sealed class VestibularConvergenceConnection : IDisposable
                 if(count++==MaximumTicksPerFrame)throw new InvalidOperationException("Receiving frame capacity exceeded; preserve its completed prefix.");
                 var result=_receiver.ProcessStepAsync(new(tick,time,time-_through,new(),new Dictionary<BrainRhythm,double>(),0,NeuralSubstrates:_supply),0).GetAwaiter().GetResult();
                 _receiverSteps.Add(JsonSerializer.Serialize(result));_ticks=tick;_through=time;
+                _targetReadings?.Add(_receiver.ReadConvergentTargets(tick,time));
             }
             string json=AttemptJson();return _pending=new(checked(++_sequence),json,Hash(json));
         }
@@ -190,7 +202,7 @@ internal sealed class VestibularConvergenceConnection : IDisposable
             foreach(var p in _packets){p.Fibre.Source.AcknowledgePacket(p.Packet.Fingerprint);p.Fibre.Acknowledged=p.Packet.CompletedStep;p.Fibre.Sealed=null;}
         }
         catch(Exception e){_failure=e.ToString();throw;}
-        _lastAcknowledged=sha256;_pending=null;_packets.Clear();_admissions.Clear();_deliveries.Clear();_receiverSteps.Clear();
+        _lastAcknowledged=sha256;_pending=null;_packets.Clear();_admissions.Clear();_deliveries.Clear();_receiverSteps.Clear();_targetReadings?.Clear();
     }
 
     internal VestibularConvergenceStatus Capture()

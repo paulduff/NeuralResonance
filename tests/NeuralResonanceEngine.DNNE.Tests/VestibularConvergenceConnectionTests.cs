@@ -60,6 +60,55 @@ public sealed class VestibularConvergenceConnectionTests
     private static string Electrical(StructureEngine engine)=>Json(Cells(engine).Select(n=>new{n.MembranePotentialMillivolts,n.NetSynapticCurrent,Receptors=n.CaptureCorticalReceptors()}));
     private static string Sources(Rig r)=>Json(r.Fibres.Select(f=>f.Cell.Capture()).ToArray());
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void RecordingTargetsPreservesTheOriginalCellAndContactHistory(bool quiet)
+    {
+        (string Sources,string Cells,string Deliveries,long Ticks) Run(bool watch)
+        {
+            var r=Create(quiet:quiet);
+            using var c=new VestibularConvergenceConnection(Inputs(r),Instance,Folder(),.0625,
+                NeuralSubstrateSupply.ReferenceBath,observeTargets:watch);
+            Assert.Throws<InvalidOperationException>(()=>c.ReceiverForDiagnostics.ReadConvergentTargets(1,1000));
+            c.ConsumeHeads(Heads(r));foreach(var f in r.Fibres)Advance(c,f);
+            var frame=c.PublishCompleted();var state=c.Capture();
+            var before=Json(state);var engine=c.ReceiverForDiagnostics;
+            if(watch)
+            {
+                var readings=c.ReadPendingTargets(frame);
+                Assert.Equal(state.ReceiverTicks,readings.Count);
+                for(int i=0;i<readings.Count;i++)
+                {
+                    var row=readings[i];Assert.Equal(i+1,row.Tick);
+                    Assert.Equal(r.Clock.AtStep(51).NeuralMs+(i+1)*.0625,row.TimeMs);
+                    var cell=Assert.Single(row.Targets);Assert.Equal(17,cell.Index);
+                    Assert.Equal(Cells(engine)[17].Id,cell.NeuronId);
+                    Assert.True(double.IsFinite(cell.VoltageMv)&&double.IsFinite(cell.NetSynapticCurrent));
+                }
+                var last=readings[^1];var actual=Cells(engine)[17].ObserveIntegratedMembrane();
+                Assert.Equal(actual.VoltageMv,last.Targets[0].VoltageMv);
+                Assert.Equal(actual.NetSynapticCurrent,last.Targets[0].NetSynapticCurrent);
+                Assert.Equal(Cells(engine)[17].CaptureCorticalReceptors().Ampa,last.Targets[0].Ampa);
+                Assert.Equal(!quiet,last.Targets[0].Ampa>0);
+                Assert.Equal(Json(readings),Json(c.ReadPendingTargets(c.PublishCompleted())));
+                Assert.Throws<InvalidOperationException>(()=>c.ReadPendingTargets(frame with{}));
+                Assert.Throws<InvalidOperationException>(()=>engine.ReadConvergentTargets(last.Tick-1,last.TimeMs));
+                Assert.Throws<InvalidOperationException>(()=>engine.ReadConvergentTargets(last.Tick,Math.BitIncrement(last.TimeMs)));
+                Assert.Throws<ArgumentException>(()=>c.Acknowledge("wrong"));
+                Assert.Equal(Json(readings),Json(c.ReadPendingTargets(frame)));
+            }
+            else Assert.Throws<InvalidOperationException>(()=>c.ReadPendingTargets(frame));
+            Assert.Equal(before,Json(c.Capture()));
+            using var parsed=JsonDocument.Parse(frame.CanonicalJson);
+            var delivered=parsed.RootElement.GetProperty("ActualDeliveries").GetRawText();
+            c.Acknowledge(frame.Sha256);
+            Assert.Throws<InvalidOperationException>(()=>c.ReadPendingTargets(frame));
+            return(Sources(r),Electrical(engine),delivered,state.ReceiverTicks);
+        }
+        Assert.Equal(Run(false),Run(true));
+    }
+
     [Fact]
     public void MixedAttachmentPreservesBothSourcesAndRestoresEnvironment()
     {

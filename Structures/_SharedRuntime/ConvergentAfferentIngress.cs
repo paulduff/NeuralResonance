@@ -75,8 +75,37 @@ internal sealed class ConvergentAfferentIngress
     }
 }
 
+internal sealed record ConvergentTargetReading(int Index,string NeuronId,double VoltageMv,
+    double NetSynapticCurrent,double Ampa,double Nmda,bool Active);
+internal sealed record ConvergentTickReading(long Tick,double TimeMs,IReadOnlyList<ConvergentTargetReading> Targets);
+
 public sealed partial class StructureEngine
 {
+    // The owner calls this immediately after a successful receiver tick. Only
+    // actual routed cells are sampled. Nothing drains or acknowledges an event.
+    internal ConvergentTickReading ReadConvergentTargets(long tick,double timeMs)
+    {
+        lock(_stateGate)
+        {
+            if(_diagnosticAfferentConvergence is not { } convergence||_profile.StructureId!=StructureId.VestibularNuclei||
+                !_instanceKey.StartsWith("isolated-",StringComparison.Ordinal)||tick<1||tick!=_lastProcessedTick||
+                !double.IsFinite(timeMs)||timeMs!=_lastBiologicalTimestampMs)
+                throw new InvalidOperationException("Require the exact completed tick of an isolated convergent vestibular nucleus.");
+            var cells=convergence.Inputs.SelectMany(input=>input.Routes).Select(route=>route.TargetCell)
+                .Distinct().Order().Select(index=>
+            {
+                var neuron=_neurons[index];var membrane=neuron.ObserveIntegratedMembrane();
+                var receptors=neuron.CaptureCorticalReceptors();
+                if(neuron.Index!=index||!double.IsFinite(membrane.VoltageMv)||!double.IsFinite(membrane.NetSynapticCurrent)||
+                    !double.IsFinite(receptors.Ampa)||!double.IsFinite(receptors.Nmda))
+                    throw new InvalidOperationException("Invalid isolated receiving-cell observation.");
+                return new ConvergentTargetReading(index,neuron.Id,membrane.VoltageMv,membrane.NetSynapticCurrent,
+                    receptors.Ampa,receptors.Nmda,neuron.IsActive);
+            }).ToArray();
+            return new(tick,timeMs,Array.AsReadOnly(cells));
+        }
+    }
+
     private readonly ConvergentAfferentIngress? _diagnosticAfferentConvergence;
 
     private static void OrderConvergentInputs(List<SpikeEnvelope> due)=>due.Sort((a,b)=>

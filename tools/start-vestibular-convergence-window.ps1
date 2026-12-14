@@ -6,10 +6,12 @@ $configuration=Get-Content -LiteralPath (Join-Path $package 'configuration.json'
 $feedback=($configuration.PSObject.Properties.Name -contains 'VestibularFeedbackStudy') -and [bool]$configuration.VestibularFeedbackStudy
 $active=($configuration.PSObject.Properties.Name -contains 'ActiveVestibularStudy') -and [bool]$configuration.ActiveVestibularStudy
 $footLoad=($configuration.PSObject.Properties.Name -contains 'FootLoadStudy') -and [bool]$configuration.FootLoadStudy
-$studyScript=if($footLoad){'source/tools/native_foot_load_study.py'}else{'source/tools/vestibular_convergence_study.py'}
-$total=if($footLoad){317}elseif($active){293}elseif($feedback){275}else{261}
+$loadReplay=($configuration.PSObject.Properties.Name -contains 'VestibularLoadStudy') -and [bool]$configuration.VestibularLoadStudy
+if($loadReplay -and ($footLoad -or -not $active -or -not $feedback -or $configuration.ExpectedSensorySteps -ne 1851392)){throw 'Unexpected impact replay protocol.'}
+$studyScript=if($loadReplay){'source/tools/vestibular_load_replay.py'}elseif($footLoad){'source/tools/native_foot_load_study.py'}else{'source/tools/vestibular_convergence_study.py'}
+$total=if($loadReplay){319}elseif($footLoad){317}elseif($active){293}elseif($feedback){275}else{261}
 if($footLoad -and (-not $active -or -not $feedback -or $configuration.ExpectedPhysicalSteps -ne 200 -or -not $configuration.ZeroTension)){throw 'Unexpected passive foot-load study.'}
-if((-not $footLoad -and -not $configuration.VestibularConvergenceStudy) -or -not $configuration.NoLiveMonitoring -or $configuration.ExpectedTestCases -ne $total){throw 'Unexpected mixed vestibular protocol.'}
+if((-not $loadReplay -and -not $footLoad -and -not $configuration.VestibularConvergenceStudy) -or -not $configuration.NoLiveMonitoring -or $configuration.ExpectedTestCases -ne $total){throw 'Unexpected mixed vestibular protocol.'}
 function Sha([string]$Path){(Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash}
 function Assert-Package {
  foreach($entry in $configuration.PackageFiles){if((Sha (Join-Path $package $entry.Path)) -ne $entry.Sha256){throw ('Frozen input changed: '+$entry.Path)}}
@@ -58,9 +60,11 @@ if(Test-Path -LiteralPath $statusPath){throw 'Refusing to overwrite an earlier r
 function Save-Status([string]$Name){$status['Stage']=$Name;$status | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath $statusPath -Encoding UTF8}
 try{
  Start-Transcript -Path (Join-Path $package 'powershell.log') | Out-Null;$transcribing=$true
- $Host.UI.RawUI.WindowTitle=if($footLoad){'DNNE passive foot load and head motion'}elseif($active){'DNNE active vestibular cells - 293 controls'}elseif($feedback){'DNNE mixed vestibular feedback - 275 controls'}else{'DNNE mixed vestibular sources - 261 controls'}
+ $Host.UI.RawUI.WindowTitle=if($loadReplay){'DNNE saved contact to active balance nerves'}elseif($footLoad){'DNNE passive foot load and head motion'}elseif($active){'DNNE active vestibular cells - 293 controls'}elseif($feedback){'DNNE mixed vestibular feedback - 275 controls'}else{'DNNE mixed vestibular sources - 261 controls'}
  Write-Host ('Results: '+$package) -ForegroundColor Cyan
- if($footLoad){
+ if($loadReplay){
+  Write-Host '319 controls followed by two original unloaded recordings and two contact histories through 85 ms. 1,851,392 sensory steps. No new Unity session or live DNNE.'
+ }elseif($footLoad){
   Write-Host '317 checks, both saved head histories, then three visible isolated Unity drops. Zero tendon force. No live brain.'
  }elseif($active){
   Write-Host '18 new active controls and 275 retained cases. Prescribed support, free fall, tilt and translation. No Unity or live brain.'
@@ -96,6 +100,19 @@ try{
  Invoke-Logged $configuration.DotnetExecutable @('vstest',$assembly,('/TestCaseFilter:'+$configuration.TestFilter),('/ResultsDirectory:'+$testOutput),'/Logger:trx;LogFileName=focused.trx') 'focused-tests.log'
  Save-Status 'saved-accounting';Stage 'check-tests'
  $status.ComponentChecksPassed=$true;$status['PassedTests']=$total
+ if($loadReplay){
+  $status['SavedReplayAttempted']=$true
+  $results=Join-Path $package 'replay'
+  [IO.Directory]::CreateDirectory($results) | Out-Null
+  foreach($caseName in @('sensory-8192','sensory-16384','drop','half-step')){
+   Save-Status ('saved-head-'+$caseName)
+   Invoke-Logged $configuration.DotnetExecutable @($probe,'--replay-vestibular-head',(Join-Path $package 'saved/native'),$caseName,(Join-Path $results $caseName)) ($caseName+'.log')
+   Stage ('analyse-'+$caseName)
+  }
+  Save-Status 'load-replay-analysis'
+  Stage 'analyse'
+  $status['SavedReplayAccountingPassed']=$true
+ }
  if($footLoad){
   $status['NativeProbeAttempted']=$true;Save-Status 'passive-drop'
   $player=Join-Path $package $configuration.PlayerRelativePath
@@ -129,7 +146,9 @@ try{
  if($LaunchTaskName){Unregister-ScheduledTask -TaskName $LaunchTaskName -Confirm:$false -ErrorAction SilentlyContinue}
  Write-Host ('========== '+$status.Status+' ==========') -ForegroundColor Cyan
  Write-Host ('Results: '+$package)
- if($footLoad){
+ if($loadReplay){
+  Write-Host 'Tell Orion the saved foot-contact sensory result. Recorded input and cell responses are separate from live control or standing.'
+ }elseif($footLoad){
   Write-Host 'Tell Orion the passive foot-load result. Contact and head motion are separate from sensory firing and standing.'
  }elseif($active){
   Write-Host 'Tell Orion the active vestibular cell result. Prescribed motion and active membrane transfer are separate from native Unity control and standing.'

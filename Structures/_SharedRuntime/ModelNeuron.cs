@@ -126,6 +126,10 @@ internal sealed class ModelNeuron
 
 	public float MembranePotentialMillivolts => FiniteFloat(_v, -72f);
 
+	// Read the actual integrator values. Public float telemetry may round a
+	// small response or replace a nonfinite value with a display fallback.
+	internal (double VoltageMv, double NetSynapticCurrent) ObserveIntegratedMembrane() => (_v, _lastNetSynapticCurrent);
+
 	public float NetSynapticCurrent => FiniteFloat(_lastNetSynapticCurrent, 0f);
 
 	public float StriatalUpStateTrace => FiniteFloat(_striatalUpStateTrace, 0f);

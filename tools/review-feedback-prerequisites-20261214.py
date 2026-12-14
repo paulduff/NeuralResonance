@@ -91,7 +91,60 @@ def reader(pkg,status,proof):
         'response-controls.log','saved-controls.log','central-controls.json','prior/shared-spinal.json']
 
 
+def attachment(pkg,status,proof):
+    from sole_population_start import HISTORIES,SIDES,BODY_HASH,MUSCLE_HASH
+    assert status['PassedTests']==321 and status['PassiveBalancePassed'] and status['CheckedRoots']==20
+    checks.check_tests(pkg)
+    assert digest(pkg/'body/backup-manifest.json')==BODY_HASH
+    assert digest(pkg/'population/backup-manifest.json')==MUSCLE_HASH
+    data=read(pkg/'attachment-summary.json')
+    assert data['passed'] and data['repeatExact'] and data['staleFloorRejected']
+    assert data['measuredPathVelocityRetained'] and data['initialFiberSpeedAssumedZero']
+    assert not any(data[k] for k in ('activeMotionSimulated','physiologicalRestQualified','standingQualified'))
+    assert data['controls']==read(pkg/'input-controls.json')
+    assert data['controls']==dict(verifiedReceipts=5,rejected=['swap','reset','stale','thrust','lost'])
+    assert tuple(data['histories'])==HISTORIES
+    original=read(pkg/'population/population-input.json')
+    sessions=set()
+    summary={}
+    for name,history in data['histories'].items():
+        folder=pkg/'initial'/name
+        record=read(folder/'attachment.json')
+        assert record['history']==name and record['physicalStep']==1
+        assert record['sessionId'] not in sessions
+        sessions.add(record['sessionId'])
+        candidate=read(folder/'population.json')
+        solved=read(folder/'solve/result.json')
+        assert history['passed'] and history['unitsPerMuscle']==147 and history['originalLimitsRetained']
+        assert solved['completed'] and solved['passed'] and len(solved['cases'])==len(history['cases'])==4
+        assert candidate['parameterRows']==original['parameterRows'] and candidate['parameterSha256']==original['parameterSha256']
+        assert [entry['key'] for entry in candidate['cases']]==['left-mixed','right-mixed']
+        legs={}
+        for index,side in enumerate(SIDES):
+            measured=record['paths'][side]
+            entry=candidate['cases'][index]
+            row=solved['cases'][2*index+1]
+            metric=history['cases'][2*index+1]
+            state=row['result']['candidate']
+            assert row['key']==metric['key']==side+'-source-dimensions'
+            assert row['geometry']==entry['geometry']==original['cases'][2*index+1]['geometry']
+            assert entry['initialTimeMs']==state['timeMs']==record['timeMs']
+            assert entry['initialMusculotendonLengthMeters']==state['musculotendonLengthMeters']==measured['lengthMeters']
+            assert entry['initialFiberLengthMeters']==state['fiberLengthMeters']
+            assert metric['axialTendonForceNewtons']==state['forces']['tendonAxialForceNewtons']
+            legs[side]=dict(lengthMeters=measured['lengthMeters'],velocityMetersPerSecond=measured['velocityMetersPerSecond'],
+                initialFiberMeters=state['fiberLengthMeters'],initialTensionNewtons=metric['axialTendonForceNewtons'],
+                oldFiberResidualNewtons=metric['oldFiberAtMeasuredLength']['residualNewtons'])
+        assert all(c['passed'] for c in history['cases'])
+        summary[name]=dict(bodyTimeMs=record['timeMs'],legs=legs,
+            receiptSha256=digest(folder/'attachment.json'),populationSha256=digest(folder/'population.json'))
+    assert summary['floor']['populationSha256']==summary['floor-repeat']['populationSha256']
+    return dict(starts=summary,roots=20,sourceBodyManifest=BODY_HASH,sourceMuscleManifest=MUSCLE_HASH),[
+        'input-controls.json','attachment-summary.json']
+
+
 RUNS={
+    '7aaee4':('sole-population-20261214-7aaee4','416c1bc9eb9b011d6d5679abc19953b29a35823d',attachment),
     'f730ad':('plantar-reader-20261214-f730ad','a1aae116e75433a8e08f65bd327a1f261cd66f4e',reader),
     '73a1d6':('feedback-cost-controls-20261214-73a1d6','5563bab79dc16123f2f4ff117a2d0391b2e06780',timing),
     '90f2d9':('feedback-storage-20261214-90f2d9','9d5a573d2393e9965d26e89d0bc0e0592f43116a',storage)
@@ -105,7 +158,8 @@ def review(key,manifest):
     backup=Path('D:/DNNE-desktop-runs/UnityWorld')/out.name
     assert not out.exists() and not backup.exists() and digest(pkg/'backup-manifest.json')==manifest
     assert Path(read(pkg/'backup-manifest.json')['Destination'])==backup.parent/name
-    binaries={reader:[],storage:['probe-binaries.json'],timing:['test-binaries.json','probe-binaries.json']}[inspect]
+    managed=['test-binaries.json','probe-binaries.json']
+    binaries={reader:[],storage:['probe-binaries.json'],timing:managed,attachment:managed}[inspect]
     proof=common.verify(pkg,binaries,revision)
     proof['verifiedGitFiles']=archive.source_archive(common,pkg,revision)
     assert proof['manifestSha256']==manifest

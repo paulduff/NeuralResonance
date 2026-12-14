@@ -1,3 +1,12 @@
+AWAIT STORAGE AND MUSCLE REPORTS — 14 December 2026
+No monitoring. sole-population-20261214-7aaee4 at 416c1bc was
+launched in visible DNNE-Sole-Population-dd15798ce5aa with 2588
+files initially verified. Only after Paul's reported footer, inspect
+window-status.json and the final manifest. On success use the completed
+prerequisite review with 7aaee4 and the final hash. Review force
+residuals and velocities separately for each leg. The 90f2d9 storage
+window still needs a report before the paired Unity timing run.
+
 MEASURED MUSCLE START — 14 December 2026
 See docs/DNNE_Measured_Muscle_Start_2026-12-14.md. Saved floor and
 drop receipts only. Wait for the operator's footer before any review.

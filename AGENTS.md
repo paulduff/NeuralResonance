@@ -1,3 +1,9 @@
+PAIRED FOOT INPUT REVIEWED — 14 December 2026
+Paul reported 19ac8f complete. All 234 cases, both packet partitions,
+223 endpoints and 3,345 contact frames passed. Both 3,110 file copies verified.
+Only vestibular-load-20261214-9e7771 still awaits the operator's final footer.
+Leave it unmonitored. See docs/DNNE_Plantar_Input_2026-12-14.md.
+
 PAIRED FOOT INPUT LAUNCHED — 14 December 2026
 Two operator reports outstanding. Do not monitor either window or directory.
 - vestibular-load-20261214-9e7771 (f6fb7f7) replays head motion through contact.

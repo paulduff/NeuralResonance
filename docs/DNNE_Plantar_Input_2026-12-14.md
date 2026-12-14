@@ -14,11 +14,19 @@ AvatarPlantarInput takes a complete combined observation with explicit left and 
 
 Unity reports the sum of collision impulse magnitudes divided by the physical step duration. Its sole regions are allocations over qualifying contact points, expressed in newtons. They are estimates. These measurements alone cannot establish vertical ground reaction, skin pressure, anatomical fit or load receptor firing.
 
+## Reviewed result
+
+Paul reported the final footer. All 234 checks passed. The completed replay reconciled all 223 endpoints and 3,345 contact frames at both packet sizes, including the high impact. No input was rejected. The recorded foot histories from the two original short trials were unloaded. The loaded histories first registered force at about 70 ms. The two packet partitions yielded identical paired output files within each case.
+
+The [review](../tools/review-plantar-input-20261214.py) verified 3,110 files in each copy, 2,451 Git files, the selected managed runtime and both binary lists. The five review files also have a verified D drive copy. The original manifest starts 865473D1 and the review manifest starts A617487F.
+
+The legacy contact path selects hemispheres using pelvis-relative X with a bilateral band of ±35 mm. In the two distinct passive drops 7 of 74 and 14 of 145 loaded foot observations fell in this band. The repeat reproduced the first count. These are location counts, not measured dispatches. Anatomical source identity must follow the named sole field through the midline. The older contact path generates messages directly from normalized mechanical drive, so it cannot establish observed primary fibre firing.
+
 ## Frozen replay
 
 - Pushed source `6749e07180529c42d440c7fc70ba58db0622383a` relative to `6443730`.
-- Package `D:\DNNE-build-work\plantar-input-20261214-19ac8f`. Initial backup verified 2,506 files plus manifest under `D:\DNNE-desktop-runs\UnityWorld`. The independent visible PowerShell task was started. Await the operator's final backup and footer.
+- Package `D:\DNNE-build-work\plantar-input-20261214-19ac8f`. Initial backup verified 2,506 files plus manifest under `D:\DNNE-desktop-runs\UnityWorld`. The independent visible PowerShell task completed.
 - Require all 234 controls across 183 test methods, including 23 new cases. Replay the two short original recordings and the three passive histories from the verified foot-load archive. Use all 223 endpoints and 3,345 link contacts. Partition into packets of one and seventeen, retry each packet and each paired reading, and require identical saved output bytes between partitions.
 - Check both descriptors, both impulses, all regional values, source identity and the original head clock. Preserve any rejected frame and its error. The study does not run Unity, create sensory spikes, drive muscles, change neuronal equations or access live saves.
 
-After the operator reports completion, inspect window-status.json, focused.trx, paired.log, analyse.log and plantar-analysis.json where available. Verify the source archive, both inventories, managed runtime and backups. Resolve any failure against the original data. Keep the independent vestibular replay `9e7771` separate. If the paired input is sound, trace the existing Avatar cutaneous pathway before connecting it to this clock. Preserve the distinction between measured link load and estimated sole support.
+The saved measurements do not supply internal stress at a skin receptor. Validate a neuronal response to prescribed internal stress separately before studying the mechanical transfer from the Avatar sole.

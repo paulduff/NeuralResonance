@@ -1,3 +1,15 @@
+AWAIT REPORTS FOR THREE WINDOWS — 14 December 2026
+Do not monitor the windows, files, backups or processes. After Paul's
+report inspect only those confirmed complete. No Unity session launched.
+- plantar-reader-20261214-f730ad at a1aae11, independent visible
+  DNNE-Plantar-Reader-64c3046c054d, 2541 files initially verified.
+  Check 26 response controls and all five original central histories
+  in central-controls.json. This study has no managed binary or player.
+- feedback-cost-controls-20261214-73a1d6 and
+  feedback-storage-20261214-90f2d9 still need confirmed reports.
+  See review tool and frozen preparation below. Verify D space before
+  the eight visible sessions. Retain all prior saves and failures.
+
 NATIVE PLANTAR RUNNER — 14 December 2026
 See docs/DNNE_Native_Plantar_Run_2026-12-14.md. The standalone reader
 uses only the completed shared spinal 5201af data and 26 synthetic

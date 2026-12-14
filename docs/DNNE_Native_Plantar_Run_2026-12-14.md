@@ -6,6 +6,10 @@ Before using the new [reader](DNNE_Native_Plantar_Accounting_2026-12-14.md) on n
 
 The [study](../tools/native_plantar_study.py) has a separate `prepare-reader` mode. It requires the two verified copies of the original files and their review. Freeze those files, the original connectivity, the repository revision and Python dependencies. Back up the new package before starting the [PowerShell window](../tools/start-plantar-point-window.ps1). This mode runs 26 synthetic controls followed by the five recorded histories. It exits through the normal preservation and backup step without building a player, advancing the neural model or accessing unrelated runs.
 
+### Reader launch
+
+The standalone reader package `plantar-reader-20261214-f730ad` uses source revision `a1aae116e75433a8e08f65bd327a1f261cd66f4e`. Preparation verified the original records, review, connectivity and frozen dependencies. The initial D drive backup verified 2,541 files plus its manifest. Interactive task `DNNE-Plantar-Reader-64c3046c054d` received the launch request. Await the final footer before review. The native candidate below has not launched.
+
 ## Native candidate
 
 Use the separate `prepare --timing-review <sha256> --storage-review <sha256>` mode only after completed timing and storage reviews. Arguments identify the two actual review manifests. The source must match the reviewed runtime from `9d5a573`. Pin the five original mechanical and sensory inputs to the protected version in `260ae9`, retaining that failed run and its separate successful analysis. Preserve the current connectivity, explicit otolith selection, Avatar assets, Unity metadata, numerical settings, program identities, entire source archive and control inventory.

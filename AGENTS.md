@@ -1,3 +1,15 @@
+SAVED FOOT CONTACT TO SPINAL CELLS — 14 December 2026
+Four operator reports pending. Check each only when Paul reports its
+final footer. No live monitoring, including processes or saved outputs.
+- plantar-transfer-20261214-23069f at 6d94620, independent of all three
+  below. Verify both complete copies, source, binaries, runtime, 364 cases,
+  all 15 histories and transfer-analysis.json. See
+  docs/DNNE_Plantar_Transfer_2026-12-14.md. Compare field placement,
+  physical resolution, cut controls and spikes due vs queued at the end.
+  No assumed skin calibration, motor commands or live brain.
+- ea0e01 editor, 4c1b0c sole placement, 6392b1 hair-cell currents remain
+  unreviewed. See below for their scopes. No standing claim. Goal active.
+
 SAVED LANDING CURRENT REPLAY — 14 December 2026
 Three independent Windows PowerShell reports outstanding. Wait for Paul
 to report each final footer before accessing that run. No monitoring.

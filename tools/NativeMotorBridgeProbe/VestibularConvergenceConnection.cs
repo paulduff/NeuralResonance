@@ -26,6 +26,7 @@ internal sealed class VestibularConvergenceConnection : IDisposable
         internal object Head=head;
         internal AvatarSkullObservation Observation=observation;
         internal long Steps,Acknowledged;
+        internal ObservedAfferentPacket? Sealed;
     }
     private readonly Fibre[] _fibres;
     private readonly Dictionary<Guid,Fibre> _byCell;
@@ -144,7 +145,11 @@ internal sealed class VestibularConvergenceConnection : IDisposable
         if(_fibres.All(f=>f.Steps==f.Acknowledged))throw new InvalidOperationException("No original sensory progress to publish.");
         try
         {
-            foreach(var f in _fibres.Where(f=>f.Steps>f.Acknowledged))_packets.Add((f,f.Source.Seal()));
+            foreach(var f in _fibres.Where(f=>f.Steps>f.Acknowledged))
+            {
+                f.Sealed=f.Source.Seal();
+                _packets.Add((f,f.Sealed));
+            }
             foreach(var p in _packets)
             {
                 var receipt=_receiver.EnqueueConvergentAfferentPacketAsync(p.Packet).GetAwaiter().GetResult();_admissions.Add(receipt);
@@ -182,7 +187,7 @@ internal sealed class VestibularConvergenceConnection : IDisposable
         if(sha256!=_pending.Sha256)throw new ArgumentException("Acknowledge the exact retained shared output.");
         try
         {
-            foreach(var p in _packets){p.Fibre.Source.AcknowledgePacket(p.Packet.Fingerprint);p.Fibre.Acknowledged=p.Packet.CompletedStep;}
+            foreach(var p in _packets){p.Fibre.Source.AcknowledgePacket(p.Packet.Fingerprint);p.Fibre.Acknowledged=p.Packet.CompletedStep;p.Fibre.Sealed=null;}
         }
         catch(Exception e){_failure=e.ToString();throw;}
         _lastAcknowledged=sha256;_pending=null;_packets.Clear();_admissions.Clear();_deliveries.Clear();_receiverSteps.Clear();
@@ -232,13 +237,15 @@ internal sealed class VestibularConvergenceConnection : IDisposable
     private static bool Close(AvatarSkullVector a,AvatarSkullVector b)=>
         Math.Abs(a.X-b.X)<=RigidVelocityToleranceMetersPerSecond&&Math.Abs(a.Y-b.Y)<=RigidVelocityToleranceMetersPerSecond&&Math.Abs(a.Z-b.Z)<=RigidVelocityToleranceMetersPerSecond;
     private static string Hash(string text)=>Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(text)));
+    // A direct call to a child must be caught before another owner commits work.
+    internal void VerifyOwnership(){RequireHealthy();EnsureSources();}
     private void EnsureSources()
     {
         foreach(var f in _fibres)
         {
             var s=f.Source.Capture();
             if(s.CompletedSteps!=f.Steps||s.AcknowledgedSteps!=f.Acknowledged||s.Neuronal.CompletedSteps!=f.Steps||
-                s.Observer.ObservedThroughStep!=f.Steps||s.Failed||!ReferenceEquals(s.Head,f.Head))
+                s.Observer.ObservedThroughStep!=f.Steps||s.Failed||!ReferenceEquals(s.Head,f.Head)||!ReferenceEquals(s.PendingPacket,f.Sealed))
                 throw new InvalidOperationException("A sensory owner advanced, failed or was acknowledged outside the shared connection.");
         }
     }

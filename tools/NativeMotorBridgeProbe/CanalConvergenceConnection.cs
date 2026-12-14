@@ -23,6 +23,7 @@ internal sealed class CanalConvergenceConnection : IDisposable
     private readonly VestibularConvergenceConnection _connection;
     // Retained for the existing independent recipient-state diagnostic controls.
     private readonly StructureEngine _receiver;
+    internal VestibularConvergenceConnection Connection => _connection;
     internal string Fingerprint => _connection.Fingerprint;
     internal string Instance => _connection.Instance;
     internal PhysicalSampleClock PhysicalClock => _connection.PhysicalClock;
@@ -46,9 +47,9 @@ internal sealed class CanalConvergenceConnection : IDisposable
         (AvatarCanalAfferentReceipt)_connection.AdvanceNext(cellId,startingStep).Original;
     internal CanalConvergenceFrame PublishCompleted() => _connection.PublishCompleted();
     internal void Acknowledge(string sha256) => _connection.Acknowledge(sha256);
-    internal CanalConvergenceStatus Capture()
+    internal CanalConvergenceStatus Capture() => AsCanalStatus(_connection.Capture());
+    internal static CanalConvergenceStatus AsCanalStatus(VestibularConvergenceStatus s)
     {
-        var s=_connection.Capture();
         return new(s.ReceiverTicks,s.ReceiverThroughMs,Array.AsReadOnly(s.Sources.Select(f=>
             new CanalConvergenceSourceStatus(f.CellId,f.CompletedSteps,f.AcknowledgedSteps,(AvatarCanalAfferentState)f.Actual.Original)).ToArray()),
             s.Pending,s.Failure,s.AttemptJson);

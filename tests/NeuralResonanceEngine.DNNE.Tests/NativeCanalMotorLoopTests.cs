@@ -21,6 +21,8 @@ public sealed class NativeCanalMotorLoopTests
         internal readonly Peer Peer;
         internal readonly NativeArticulatedBody Body;
         internal readonly NativeArticulatedHeadInput Head;
+        internal readonly ArticulatedHeadFrame Baseline;
+        internal readonly Func<int,AvatarCanalAfferentInput> MakeCanal;
         internal readonly PhysicalSampleClock Clock;
         internal readonly CausalMotorAttachment Attachment;
         internal readonly CanalConvergenceConnection Sensory;
@@ -30,7 +32,7 @@ public sealed class NativeCanalMotorLoopTests
         {
             Peer=NativeArticulatedHeadInputTests.Prepared();Body=Peer.Host();
             Clock=new(Session,"full-body-peer","avatar_unity_body",0,Body.PhysicsStepMs,0,1000);
-            Head=new(Body,Clock);var first=Head.ReadAcknowledgedEndpoint();Attachment=Body.InitializePassiveInterval(Clock);var second=Head.ReadAcknowledgedEndpoint();
+            Head=new(Body,Clock);var first=Baseline=Head.ReadAcknowledgedEndpoint();Attachment=Body.InitializePassiveInterval(Clock);var second=Head.ReadAcknowledgedEndpoint();
             AvatarCanalAfferentInput Source(int index)
             {
                 var clock=new AvatarCanalAfferentClock(Clock,32,16);Guid id=StableNeuralIdentity.Create("native-loop-passive-cell",index);
@@ -49,6 +51,7 @@ public sealed class NativeCanalMotorLoopTests
                 mechanics.Consume(a.Observation);mechanics.Consume(b.Observation);
                 return new(mechanics,cell,new("isolated-native-loop-afferent-"+index,"fibre-"+index,"a",100),clock,16);
             }
+            MakeCanal=Source;
             var sources=new[]{Source(0),Source(1)};
             Sensory=new(sources.Select(s=>new CanalConvergenceFibre(s,[new(StableNeuralIdentity.Create("native-loop-input"),Instance,17,.25,1,8)])),
                 Instance,Path.Combine(Path.GetTempPath(),"native-loop-sensory",Guid.NewGuid().ToString("N")),.0625,NeuralSubstrateSupply.ReferenceBath,timePolicy:policy);

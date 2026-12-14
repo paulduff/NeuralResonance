@@ -4,7 +4,7 @@ using System.Text.Json.Serialization;
 using NeuralResonanceEngine.Shared.Contracts;
 using NRE.SimAvatar;
 
-internal sealed record NativeCanalSensoryStep(Guid CellId,AvatarCanalAfferentReceipt Original,AvatarAfferentDynamicsState State);
+internal sealed record NativeCanalSensoryStep(Guid CellId,object Original,AvatarAfferentDynamicsState State);
 internal sealed record NativeCanalMotorFrame(long Sequence,string CanonicalJson,string Sha256,bool IntervalComplete);
 internal sealed record NativeCanalMotorStatus(bool Initialized,long CompletedIntervals,NativeCanalMotorFrame? Pending,
     string? Failure,string RetainedEvidenceJson);
@@ -15,16 +15,19 @@ internal sealed record NativeCanalMotorStatus(bool Initialized,long CompletedInt
 internal sealed class NativeCanalMotorLoop
 {
     internal const string Version="native-canal-recurrent-motor-loop-v1";
+    internal const string MixedVersion="native-mixed-vestibular-recurrent-motor-loop-v1";
     internal const int MaximumSensoryStepsPerFrame=1024;
+    private readonly bool _canalOnly;
+    private string EvidenceVersion => _canalOnly ? Version : MixedVersion;
     private static readonly JsonSerializerOptions Json=new(){NumberHandling=JsonNumberHandling.AllowNamedFloatingPointLiterals};
     private readonly NativeArticulatedBody _native;
     private readonly NativeFeedbackKeepalive? _keepalive;
     private readonly NativeArticulatedHeadInput _head;
-    private readonly CanalConvergenceConnection _sensory;
-    private readonly CanalNucleusProjection _projection;
+    private readonly VestibularConvergenceConnection _sensory;
+    private readonly VestibularNucleusProjection _projection;
     private readonly RecurrentMotorBodyConnection _motor;
     private readonly PhysicalSampleClock _clock;
-    private readonly AvatarCanalAfferentInput[] _sources;
+    private readonly OwnedVestibularAfferentSource[] _sources;
     private readonly Dictionary<Guid,string> _sensorIds;
     private readonly Dictionary<Guid,long> _targets=[];
     private readonly CausalMotorAttachment _attachment;
@@ -34,7 +37,7 @@ internal sealed class NativeCanalMotorLoop
     private long _sequence,_intervals;
     private CausalMotorPendingStep? _physical;
     private ArticulatedHeadFrame _observed;
-    private IReadOnlyList<AvatarCanalBundleReceipt>? _mechanics;
+    private IReadOnlyList<object>? _mechanics;
     private CanalConvergenceFrame? _originalNucleus;
     private VestibularProjectionFrame? _projected;
     private IReadOnlyList<VestibularProjectionReceipt>? _receipts;
@@ -46,10 +49,17 @@ internal sealed class NativeCanalMotorLoop
     internal NativeCanalMotorLoop(NativeArticulatedBody body,NativeArticulatedHeadInput head,
         CausalMotorAttachment attachment,CanalConvergenceConnection sensory,ReticulospinalCircuit circuit,
         string hemisphere,IEnumerable<CausalMuscleDefinition> muscles,int muscleSubsteps,int sensoryStepsPerFibre=512,NativeFeedbackKeepalive? keepalive=null)
+        : this(body,head,attachment,(sensory??throw new ArgumentNullException(nameof(sensory))).Connection,
+            circuit,hemisphere,muscles,muscleSubsteps,sensoryStepsPerFibre,keepalive) { }
+
+    internal NativeCanalMotorLoop(NativeArticulatedBody body,NativeArticulatedHeadInput head,
+        CausalMotorAttachment attachment,VestibularConvergenceConnection sensory,ReticulospinalCircuit circuit,
+        string hemisphere,IEnumerable<CausalMuscleDefinition> muscles,int muscleSubsteps,int sensoryStepsPerFibre=512,NativeFeedbackKeepalive? keepalive=null)
     {
         ArgumentNullException.ThrowIfNull(body);ArgumentNullException.ThrowIfNull(head);ArgumentNullException.ThrowIfNull(attachment);
         ArgumentNullException.ThrowIfNull(sensory);ArgumentNullException.ThrowIfNull(circuit);ArgumentNullException.ThrowIfNull(muscles);
         _native=body;_head=head;_attachment=attachment;_sensory=sensory;_clock=sensory.PhysicalClock;
+        _canalOnly=sensory.Version==CanalConvergenceConnection.Version;
         _keepalive=keepalive;
         if(keepalive is not null&&(!keepalive.Owns(body,head,_clock)||keepalive.Failure is not null))
             throw new ArgumentException("Keepalive must belong to the same original body/head/clock owners.");
@@ -67,19 +77,19 @@ internal sealed class NativeCanalMotorLoop
         _sensorIds=[];
         foreach(var source in _sources)
         {
-            var state=source.Capture();var original=state.Mechanical.LastReceipt?.Mechanics.Input.Skull;
+            var state=source.Capture();var original=state.Skull;
             if(source.Clock.PhysicalClock.Fingerprint!=_clock.Fingerprint||source.Clock.SourceEpochMs!=attachment.NeuralEpochMs||
-                state.CompletedSteps!=0||state.AcknowledgedSteps!=0||state.PendingPacket is not null||state.Failure is not null||
+                state.CompletedSteps!=0||state.AcknowledgedSteps!=0||state.PendingPacket is not null||state.Failed||state.HasPendingInterval||
                 original is null||_stepsPerFibre>source.MaximumPacketSteps||
                 !_observed.Samples.Any(s=>s.Kinematics==original))
-                throw new ArgumentException("Every original peripheral cell must retain this body's actual first angular observation, clock and packet capacity.");
+                throw new ArgumentException("Every original peripheral cell must retain this body's actual first acceleration observation, clock and packet capacity.");
             _sensorIds.Add(source.Source.CellId,_observed.Samples.Single(s=>s.Kinematics==original).SensorId);
         }
         _projection=new(sensory,sensory.Instance,hemisphere,sensory.ReceiverStepMs,circuit.InputRoutes,circuit.InputRecipients);
         if(_projection.Fingerprint!=circuit.InputFingerprint)
             throw new ArgumentException("The actual sensory nucleus must be the declared original source of this recurrent circuit.");
         _motor=new(circuit,_clock,body,muscles,muscleSubsteps,attachment);
-        Fingerprint=VestibularProjectionOutbox.Hash(Serialize(new{Version,Native=body.Fingerprint,Head=head.Fingerprint,
+        Fingerprint=VestibularProjectionOutbox.Hash(Serialize(new{Version=EvidenceVersion,Native=body.Fingerprint,Head=head.Fingerprint,
             Attachment=attachment.Fingerprint,Sensory=sensory.Fingerprint,Projection=_projection.Fingerprint,
             Motor=_motor.Fingerprint,StepsPerFibre=_stepsPerFibre,MaximumSensoryStepsPerFrame,
             Sensors=_sensorIds.OrderBy(p=>p.Key).ToArray()}));
@@ -91,6 +101,7 @@ internal sealed class NativeCanalMotorLoop
         Healthy();if(_initialized)throw new InvalidOperationException("The original loop is already initialized; no reset.");
         try
         {
+            _sensory.VerifyOwnership();
             _native.Bind(_motor.PlantFingerprint);var actual=_motor.CaptureInitial();
             var ordered=actual with{Paths=Array.AsReadOnly(actual.Paths.OrderBy(p=>p.MuscleId,StringComparer.Ordinal).ToArray())};
             if(Serialize(ordered)!=Serialize(_attachment.Frame)||!ReferenceEquals(_observed,_head.ReadAcknowledgedEndpoint()))
@@ -123,7 +134,7 @@ internal sealed class NativeCanalMotorLoop
                     {
                         _keepalive?.InspectIfDue();
                         var actual=_sensory.AdvanceNext(source.Source.CellId,step);
-                        _sensorySteps.Add(new(source.Source.CellId,actual,source.Capture().Neuronal));
+                        _sensorySteps.Add(new(source.Source.CellId,actual.Original,source.Capture().Neuronal));
                         _keepalive?.InspectIfDue();
                     }
                 }
@@ -142,7 +153,7 @@ internal sealed class NativeCanalMotorLoop
             {
                 if(_motorFrame.Outcome!=CausalMotorAdvance.Advanced||_motorFrame.ClosedStep is null||
                     _motorFrame.ClosedStep.After.PhysicsStep!=_physical!.After.PhysicsStep||
-                    _sources.Any(s=>s.Capture().AcknowledgedSteps!=_targets[s.Source.CellId]||s.Capture().Mechanical.PendingTrace is not null))
+                    _sources.Any(s=>s.Capture().AcknowledgedSteps!=_targets[s.Source.CellId]||s.Capture().HasPendingInterval))
                     throw new InvalidOperationException("Full original sensory progress did not close this body interval; do not invent missing motor completeness.");
             }
             else if(!_finalSensoryChunk&&_motorFrame.ClosedStep is not null)
@@ -154,8 +165,9 @@ internal sealed class NativeCanalMotorLoop
     }
     private void BeginPhysicalInterval()
     {
+        _sensory.VerifyOwnership();
         var prior=_sensory.Capture();
-        if(prior.Pending is not null||prior.Sources.Any(s=>s.CompletedSteps!=s.AcknowledgedSteps||s.Actual.Mechanical.PendingTrace is not null))
+        if(prior.Pending is not null||prior.Sources.Any(s=>s.CompletedSteps!=s.AcknowledgedSteps||s.Actual.HasPendingInterval))
             throw new InvalidOperationException("Finish every original peripheral interval before another physical step.");
         var advance=_motor.AdvanceBody();_physical=advance.Step;
         if(advance.Outcome!=CausalBodyAdvance.Advanced||_physical is null)
@@ -184,11 +196,24 @@ internal sealed class NativeCanalMotorLoop
     {Owner();return _motor.CaptureMuscles();}
     internal NativeCanalMotorStatus Capture()
     {Owner();return new(_initialized,_intervals,_pending,_failure,EvidenceJson(null));}
-    private string EvidenceJson(bool? complete)=>Serialize(new{Version,Fingerprint,Initialized=_initialized,CompletedIntervals=_intervals,
+    private string EvidenceJson(bool? complete)=>Serialize(new{Version=EvidenceVersion,Fingerprint,Initialized=_initialized,CompletedIntervals=_intervals,
         PhysicalStep=_physical,ObservedHead=_observed,MechanicalInputs=_mechanics,Targets=_targets,SensorySteps=_sensorySteps,
         OriginalNucleus=_originalNucleus,Projected=_projected,ActualSourceReceipts=_receipts,MotorFrame=_motorFrame,
         IntervalComplete=complete,NativeReplyJson=JsonSerializer.Serialize(_native.Last,NativeArticulatedBody.Json),
-        SensoryState=_sensory.Capture(),ProjectionState=_projection.Capture(),MotorState=_motor.Capture(),Failure=_failure});
+        SensoryState=SensoryEvidence(),ProjectionState=ProjectionEvidence(),MotorState=_motor.Capture(),Failure=_failure});
+
+    // Keep each original typed receipt. The legacy packet reader requires the
+    // exact canal-only shape, while the mixed schema also identifies otoliths.
+    private object SensoryEvidence()
+    {
+        var state=_sensory.Capture();
+        return _canalOnly ? CanalConvergenceConnection.AsCanalStatus(state) : state;
+    }
+    private object ProjectionEvidence()
+    {
+        var state=_projection.Capture();
+        return _canalOnly ? state.AsCanalStatus() : state;
+    }
     private void Fault(Exception error){_failure=error.ToString();_motor.Pause();}
     private void Owner(){if(Environment.CurrentManagedThreadId!=_owner)throw new InvalidOperationException("One thread owns the original native feedback loop.");}
     private void Healthy(){Owner();if(_failure is not null)throw new InvalidOperationException("Preserve the failed native feedback prefix; no reset or replay.");}

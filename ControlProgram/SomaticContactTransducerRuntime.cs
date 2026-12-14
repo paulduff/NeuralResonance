@@ -21,7 +21,7 @@ internal sealed record SomaticContactDescriptor(
     string InputSource)
 {
     private const float MaximumBodyCoordinateMeters = 5f;
-    private const float MaximumForceNewtons = 20_000f;
+    private const float MaximumForceNewtons = PhysicalContactLimits.MaximumForceNewtons;
     private const float MaximumImpulseNewtonSeconds = 1_000f;
     private const float MaximumPenetrationMillimeters = 250f;
     private const float MaximumTangentialSpeedMetersPerSecond = 100f;

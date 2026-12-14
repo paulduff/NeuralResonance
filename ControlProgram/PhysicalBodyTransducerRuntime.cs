@@ -175,8 +175,8 @@ internal sealed record PhysicalBodyFrameDescriptor(
             ("rightAnkleAngleRadians", value.RightAnkleAngleRadians, -4f, 4f),
             ("leftAnkleRollRadians", value.LeftAnkleRollRadians, -4f, 4f),
             ("rightAnkleRollRadians", value.RightAnkleRollRadians, -4f, 4f),
-            ("leftFootLoadNewtons", value.LeftFootLoadNewtons, 0f, 5_000f),
-            ("rightFootLoadNewtons", value.RightFootLoadNewtons, 0f, 5_000f),
+            ("leftFootLoadNewtons", value.LeftFootLoadNewtons, 0f, PhysicalContactLimits.MaximumForceNewtons),
+            ("rightFootLoadNewtons", value.RightFootLoadNewtons, 0f, PhysicalContactLimits.MaximumForceNewtons),
             ("leftShoulderAngleRadians", value.LeftShoulderAngleRadians, -4f, 4f),
             ("rightShoulderAngleRadians", value.RightShoulderAngleRadians, -4f, 4f),
             ("leftShoulderAbductionRadians", value.LeftShoulderAbductionRadians, -4f, 4f),
@@ -216,8 +216,8 @@ internal sealed record PhysicalBodyFrameDescriptor(
             }
         }
 
-        if (!TryValidateFootPressure("leftFootPressure", value.LeftFootPressure, out error) ||
-            !TryValidateFootPressure("rightFootPressure", value.RightFootPressure, out error))
+        if (!TryValidateFootPressure("leftFootPressure", value.LeftFootPressure, value.LeftFootLoadNewtons, out error) ||
+            !TryValidateFootPressure("rightFootPressure", value.RightFootPressure, value.RightFootLoadNewtons, out error))
         {
             return false;
         }
@@ -229,8 +229,21 @@ internal sealed record PhysicalBodyFrameDescriptor(
     private static bool TryValidateFootPressure(
         string name,
         PhysicalFootPressureFrame? value,
+        float footLoad,
         out string? error)
     {
+        // Keep the previous contract for ordinary loads. A short impact that
+        // exceeds it must have a complete, load-conserving plantar allocation.
+        if (footLoad > 5_000f)
+        {
+            if (!PhysicalContactLimits.MatchesPlantarLoad(footLoad, value))
+            {
+                error = $"Articulation measurement '{name}' must account for the full foot load above 5000 N.";
+                return false;
+            }
+            error = null;
+            return true;
+        }
         if (value is null)
         {
             error = null;

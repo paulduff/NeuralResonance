@@ -1,3 +1,10 @@
+PASSIVE FOOT LOAD LAUNCHED — 14 December 2026
+Two outstanding operator reports at this checkpoint. Leave both unmonitored.
+- native-feedback-signal-20261214-15951b at 12c1f8b. Paul reports still running.
+- foot-load-20261214-6f5d22 at 31db722. Await final backup and footer.
+The second is a zero-tension mechanical control. Keep all live services and
+saves separate. See docs/DNNE_Passive_Foot_Load_2026-12-14.md. Keep goal active.
+
 ACTIVE CELL REVIEW — 14 December 2026
 Paul reported 8f9390 complete. All 293 checks passed, both copies and
 five-file review verified. Directional voltage changes and no active spikes

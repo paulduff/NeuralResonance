@@ -5,7 +5,7 @@ using NRE.SimAvatar;
 // Reconstructs the already reviewed active sensory fixture at the actual body
 // epoch. A second identity is a separately owned reference cell in the SAME
 // right-canal model; it is not a newly calibrated left labyrinth or firing source.
-internal static class NativeActiveCanalSource
+internal static partial class NativeActiveCanalSource
 {
     internal sealed record Identity(Guid CellId,string Instance,string Neuron);
     internal sealed record Built(AvatarCanalAfferentInput Source,AvatarVestibularAfferentDynamics Cell,

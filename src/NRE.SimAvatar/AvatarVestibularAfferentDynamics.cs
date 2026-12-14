@@ -10,7 +10,8 @@ public sealed record AvatarAfferentDynamicsState(Guid SessionId,Guid CellId,stri
     AvatarAfferentHeldInput? MostRecentHeldInput,AvatarCleftDynamicsFailure? Failure);
 
 // Isolated full sensory nerve owner. Initial voltage/ions/gates are explicit;
-// no settling, prescribed axon current, event synthesis or live selection.
+// no settling, event synthesis or live selection. Only the internal diagnostic
+// constructor accepts a separately accounted test current.
 // A numerical trajectory is not physiological calibration or afferent firing.
 // Two-stage, second-order L-stable SDIRK: gamma=1-1/sqrt(2), a21=1-gamma,
 // b=(1-gamma,gamma). Every Newton evaluation uses the complete same-stage
@@ -48,6 +49,30 @@ public sealed class AvatarVestibularAfferentDynamics
     public AvatarVestibularCleftAfferent Kernel { get; }
     public AvatarCleftIntegrationSettings Settings { get; }
     public string Fingerprint { get; }
+
+    // A test electrode is a signed source of charge. The physiological constructor
+    // below has no electrode, no extra ledger entry and its original fingerprint.
+    internal sealed record TestPulse(string NodeId,long FirstStep,long EndExclusive,double InwardPa);
+    internal TestPulse? Electrode { get; }
+    private readonly int _electrodeIndex = -1;
+    private double TestCurrent => Electrode is { } e && _steps>=e.FirstStep && _steps<e.EndExclusive ? e.InwardPa : 0;
+
+    internal AvatarVestibularAfferentDynamics(TestPulse pulse, Guid sessionId, Guid cellId,
+        AvatarVestibularCleftAfferent kernel, AvatarCleftIntegrationSettings settings,
+        double hairMv, double perilymphMv, IReadOnlyList<AvatarCleftCompartmentState> states,
+        IReadOnlyList<AvatarCleftGateState> gates, IReadOnlyList<AvatarAfferentCableState> cableStates, double epochMs)
+        : this(sessionId,cellId,kernel,settings,hairMv,perilymphMv,states,gates,cableStates,epochMs)
+    {
+        ArgumentNullException.ThrowIfNull(pulse);
+        if (string.IsNullOrWhiteSpace(pulse.NodeId) || !_cableIndices.TryGetValue(pulse.NodeId,out var index) ||
+            pulse.FirstStep<0 || pulse.EndExclusive<=pulse.FirstStep || pulse.EndExclusive>MaximumExactStep ||
+            !double.IsFinite(pulse.InwardPa) || !double.IsFinite(pulse.InwardPa*settings.StepMs*(pulse.EndExclusive-pulse.FirstStep)))
+            throw new ArgumentException("Declare a finite local current interval and one existing cable node.");
+        Electrode=pulse; _electrodeIndex=index;
+        _ledgerLabels=[.._ledgerLabels,"test-electrode/"+pulse.NodeId+"/inwardChargeFc"];
+        _ledger=new double[_ledgerLabels.Length];_ledgerError=new double[_ledger.Length];
+        Fingerprint=CleftNumbers.Fingerprint(new { Reference=Fingerprint, Test="isolated-current-v1", Pulse=pulse });
+    }
 
     public AvatarVestibularAfferentDynamics(Guid sessionId, Guid cellId, AvatarVestibularCleftAfferent kernel,
         AvatarCleftIntegrationSettings settings, double hairMv, double perilymphMv,
@@ -251,6 +276,9 @@ public sealed class AvatarVestibularAfferentDynamics
         {
             int o=CableOffset(i);var n=r.Cable.Nodes[i];if(n.Id!=_cableNodes[i].Id)throw new InvalidOperationException("Cable derivative identity/order changed.");
             var g=n.Membrane.GateDerivatives;rates[o]=n.PotentialMvPerMs;
+            // pA / pF = mV / ms. Both implicit stages use the same held
+            // current. The local completed-step count changes only on commit.
+            if (i==_electrodeIndex) rates[o]+=TestCurrent/n.CapacitancePf;
             rates[o+1]=g.SodiumActivationPerMs;rates[o+2]=g.SodiumInactivationPerMs;rates[o+3]=g.Kv1ActivationPerMs;
             rates[o+4]=g.Kv7ActivationPerMs;rates[o+5]=g.Kv34ActivationPerMs;rates[o+6]=g.Kv34InactivationPerMs;
         }
@@ -295,6 +323,7 @@ public sealed class AvatarVestibularAfferentDynamics
             var t=joint.Cable.Terminals[i];if(t.Id!=_cableTerminals[i].Id)throw new InvalidOperationException("Cable terminal ledger identity changed.");
             values[CableTerminalLedger(i)]=t.NodeToTerminalPa;
         }
+        if (Electrode is not null) values[^1]=TestCurrent;
         foreach (double value in values) CleftNumbers.Finite(value); return values;
     }
 
@@ -337,6 +366,7 @@ public sealed class AvatarVestibularAfferentDynamics
         charge=Math.Max(charge,Math.Max(Math.Abs(qh-expectedHair),Math.Max(Math.Abs(qe-ledger[0]-ledger[1]),Math.Abs(qp-expectedBath))));
         var cableExpected=new double[_cableNodes.Length];
         for (int i=0;i<_cableNodes.Length;i++) cableExpected[i]=-ledger[CableNodeLedger(i)];
+        if (Electrode is not null) cableExpected[_electrodeIndex]+=ledger[^1];
         for (int i=0;i<_cableEdges.Length;i++)
         {
             var e=_cableEdges[i];double q=ledger[CableEdgeLedger(i)];cableExpected[_cableIndices[e.LeftId]]-=q;cableExpected[_cableIndices[e.RightId]]+=q;

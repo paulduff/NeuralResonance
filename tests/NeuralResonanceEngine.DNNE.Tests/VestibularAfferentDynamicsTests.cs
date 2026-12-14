@@ -8,7 +8,7 @@ public sealed class VestibularAfferentDynamicsTests
     private static readonly Guid Session=Guid.Parse("e4e955ab-784d-4dbc-bd51-567e6f8f55d5");
     private static readonly Guid Cell=Guid.Parse("7211cd58-ffaf-4ef9-b1c7-9173a2bddf8f");
     private static readonly AvatarAfferentGates AxonGates=new(.2,.3,.4,.5,.6,.7);
-    private static AvatarVestibularCleftAfferent Kernel(bool passive=false,double terminal=.2,int patches=1)
+    internal static AvatarVestibularCleftAfferent Kernel(bool passive=false,double terminal=.2,int patches=1)
     {
         var hp=AvatarHairCellParameters.TypeIReference;var cp=AvatarCalyxParameters.DepositedReference;
         if(passive)
@@ -27,10 +27,10 @@ public sealed class VestibularAfferentDynamicsTests
         var cable=new AvatarAfferentCable([new("a",1,1,ap),new("b",1,1,ap)],[new("ab","a","b",1,2,1)],terminals);
         return new(sensory,cable,Enumerable.Range(0,patches).Select(i=>new AvatarCleftAfferentAttachment("calyx"+i,"p"+i)));
     }
-    private static AvatarCleftCompartmentState[] States(int patches,bool passive,double gauge=0)=>Enumerable.Range(0,patches)
+    internal static AvatarCleftCompartmentState[] States(int patches,bool passive,double gauge=0)=>Enumerable.Range(0,patches)
         .Select(i=>new AvatarCleftCompartmentState("p"+i,gauge,gauge+(passive?0:-60),5,140)).ToArray();
-    private static AvatarCleftGateState[] Gates(int patches)=>Enumerable.Range(0,patches).Select(i=>new AvatarCleftGateState("p"+i,new(.2,.3,.4),new(.2,.3,.4,.5))).ToArray();
-    private static AvatarAfferentCableState[] Axon(double first,double second,double gauge=0)=>[new("b",gauge+second,AxonGates),new("a",gauge+first,AxonGates)];
+    internal static AvatarCleftGateState[] Gates(int patches)=>Enumerable.Range(0,patches).Select(i=>new AvatarCleftGateState("p"+i,new(.2,.3,.4),new(.2,.3,.4,.5))).ToArray();
+    internal static AvatarAfferentCableState[] Axon(double first,double second,double gauge=0)=>[new("b",gauge+second,AxonGates),new("a",gauge+first,AxonGates)];
     private static AvatarVestibularAfferentDynamics Model(bool passive=false,double step=.00025,double terminal=.2,int patches=1,
         double? first=null,double? second=null,double gauge=0,double epoch=0,bool reverse=false)=>new(Session,Cell,Kernel(passive,terminal,patches),new(step),
             gauge+(passive?0:-70),gauge,reverse?States(patches,passive,gauge).Reverse().ToArray():States(patches,passive,gauge),

@@ -41,10 +41,14 @@ public sealed class AvatarAfferentEventObserver
         var state=model.Capture();
         if(state.CompletedSteps!=0||state.Failure is not null)throw new ArgumentException("Attach at an explicit fresh epoch; omitted history cannot be invented.");
         if(!model.Kernel.Cable.Nodes.Any(n=>n.Id==site.CableNodeId))throw new ArgumentException("Observation node is absent from the actual cable.");
+        if(model.Electrode?.NodeId==site.CableNodeId)
+            throw new ArgumentException("Observe a different cable node from the diagnostic current source.");
         _model=model;_site=site;_session=state.SessionId;_cell=state.CellId;_modelFingerprint=state.Fingerprint;
         _labels=(string[])state.StateLabels.Clone();_indices=_labels.Select((n,i)=>(n,i)).ToDictionary(x=>x.n,x=>x.i,StringComparer.Ordinal);
         Fingerprint=CleftNumbers.Fingerprint(new { Version,Crossing=AvatarAfferentCrossing.Version,state.Fingerprint,site,
-            Ownership="one complete source step; actual endpoint derivatives; no reset, current injection, firing-rate encoding or refractory suppression" });
+            Ownership=model.Electrode is null
+                ? "one complete source step; actual endpoint derivatives; no reset, current injection, firing-rate encoding or refractory suppression"
+                : "isolated remote observation under an identified test pulse; no injection at the observed site or delivery" });
         Source=new(_session,_cell,site.SourceInstanceKey,site.SourceNeuronId,site.CableNodeId,Fingerprint,state.EpochMs,state.Settings.StepMs);
         Source.Validate();
         // No kernel evaluation or advance during attachment.

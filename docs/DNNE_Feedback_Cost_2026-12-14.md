@@ -20,3 +20,7 @@ Use the [plantar protocol](DNNE_Native_Plantar_Feedback_2026-12-14.md) with a fr
 - The [reader](../tools/analyse_feedback_cost.py) reconciles phases, step ownership, expected inspections including keepalives, command and response identities, session, clock frequencies, step totals and the gaps between intervals. Startup, passive preparation, shutdown and backup fall outside the active interval. The first cold interval is included.
 
 Before interpreting cost, compare instrumented and uninstrumented histories at matched inputs and visibility. Check physical endpoints, original firing times, contact identities, conduction delays, force and receiver state. Preserve the original failure if a reader or a trajectory disagrees. A single recording cannot establish repeatable speed, whole-brain throughput, physiological recruitment or standing. Choose the next optimisation only after measuring observer cost and identifying a repeatable bottleneck.
+
+## Controls launch
+
+Source revision `5563bab79dc16123f2f4ff117a2d0391b2e06780` was pushed and frozen for `feedback-cost-controls-20261214-73a1d6`. The inventory contained 396 cases across 300 managed methods. Initial backup to `D:\DNNE-desktop-runs\UnityWorld` verified 2,530 files plus manifest. The interactive PowerShell task `DNNE-Vestibular-Convergence-fc5a9861e934` was launched. Await Paul's final footer before reading the results. Check the saved and new peer records separately, timing control output, case inventory, shared spinal records, managed runtime, binaries and both final copies.

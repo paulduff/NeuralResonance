@@ -1,4 +1,25 @@
-ACTIVE BODY FOOT PATH — 14 December 2026
+FOOT CONTACT AND FEEDBACK TIMING — 14 December 2026
+One independent visible PowerShell launch awaits Paul's report. Do not
+inspect this window, process, files or backup until its final footer.
+- feedback-cost-controls-20261214-73a1d6 at 5563bab. Initial D: backup
+  verified 2,530 files. See docs/DNNE_Feedback_Cost_2026-12-14.md.
+  Check the retained failed peer first (saved-peer.json), eight timing
+  controls, 396 managed cases, paired spinal and fresh peer outputs,
+  source, runtime, binaries and both final manifests on completion.
+  No Unity launch or benchmark in this window.
+- All six earlier reports reviewed. See
+  docs/DNNE_Avatar_Contact_Results_2026-12-14.md. Preserve 56aa59 FAILED.
+  Its reader missed a second pose inspection. The short shared heel
+  pulses changed two spinal voltages without changing motor discharge.
+  Recorded landing inputs did produce spinal output in separate replays.
+- Next, if controls hold, prepare a separately frozen plantar Unity
+  comparison with a matching plain recording. Review the player build,
+  recorder and end-to-end event/force analysis first. Preserve original
+  drop geometry and 16 active intervals for plantar only. Check actual
+  contact onset. A floor start requires new passive muscle equilibria.
+  CPU reference stays in use. Standing and recovery remain open.
+
+HISTORICAL ACTIVE BODY FOOT PATH — 14 December 2026
 Six separate operator reports pending. No monitoring of any windows,
 files or processes. Wait for Paul to report each completion before review.
 - plantar-peer-20261214-56aa59 at 6684874. See

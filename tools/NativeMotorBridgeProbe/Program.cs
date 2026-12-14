@@ -70,6 +70,12 @@ if (args.Length == 6 && args[0] == "--hip-muscle-native" && args[5] is "visible"
     HipMuscleNativeStudy.Run(args[1], args[2], args[3], args[4], args[5] == "visible");
     return;
 }
+if (args.Length == 5 && (args[0] is "--native-floor-plantar-feedback" or "--profile-floor-plantar-feedback") && args[4] == "visible")
+{
+    NativeActiveFeedbackStudy.Run(args[1],args[2],args[3],true,mixed:true,plantar:true,
+        profile:args[0]=="--profile-floor-plantar-feedback",floor:true);
+    return;
+}
 if (args.Length == 5 && args[0] == "--profile-native-plantar-feedback" && args[4] is "visible" or "headless")
 {
     NativeActiveFeedbackStudy.Run(args[1],args[2],args[3],args[4]=="visible",mixed:true,plantar:true,profile:true);

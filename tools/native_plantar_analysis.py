@@ -223,6 +223,12 @@ def wire_case(package,folder,initial,closed,paths,limits,saved):
     assert canonical.replace(quoted,json.dumps(old_geometry['declarationsJson'],ensure_ascii=False),1)==old_canonical
     original_quiet=list(rows(package/'inputs/quiet.jsonl'))
     assert [a['stateJson'] for a in ack[:2]]==[a['stateJson'] for a in original_quiet[:2]]
+    placement={}
+    if (package/'inputs/floor-reference.json').exists():
+        from native_floor_input import audit_player
+        placement['floorAttachment']=audit_player(package,folder,initial,ack)
+    else:
+        assert not (folder/'floor-attachment.json').exists() and not list(wire.glob('start-*.json'))
     declarations=json.loads(geometry['declarationsJson'])['paths']
     assert declarations==[dict(id=d['muscleId'],provenance=d['provenance'],anchors=[dict(id=a['id'],bodyId=a['bodyId'],
         xBits=a['x']['bits'],yBits=a['y']['bits'],zBits=a['z']['bits']) for a in d['anchors']]) for d in config['declarations']]
@@ -291,7 +297,8 @@ def wire_case(package,folder,initial,closed,paths,limits,saved):
         assert before['physicsStep']==after['physicsStep'] and before['stateJson']==after['stateJson'] and before['observationsJson']==after['observationsJson']
     assert len(heartbeats)==read(folder/'result.json')['inspectionCount']
     assert force_checks==8*INTERVALS
-    return dict(physicalIntervals=INTERVALS,originalHeadReceipts=len(heads)*3,nativePointForces=force_checks,readOnlyHeartbeats=len(heartbeats))
+    return dict(physicalIntervals=INTERVALS,originalHeadReceipts=len(heads)*3,nativePointForces=force_checks,
+                readOnlyHeartbeats=len(heartbeats),**placement)
 
 
 def first_difference(left,right,time):

@@ -1,3 +1,10 @@
+FLOOR ATTACHMENT CANDIDATE — 14 December 2026
+See docs/DNNE_Measured_Muscle_Start_2026-12-14.md. Use the separate
+prepare-floor-controls mode for the 40 embedded controls. A successful
+reported and reviewed muscle attachment and storage run are needed for
+the floor player. The original drop uses its own revision. No standing
+claim. Keep timing runs separate and first check D capacity for backups.
+
 AWAIT STORAGE AND MUSCLE REPORTS — 14 December 2026
 No monitoring. sole-population-20261214-7aaee4 at 416c1bc was
 launched in visible DNNE-Sole-Population-dd15798ce5aa with 2588

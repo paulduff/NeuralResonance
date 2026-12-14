@@ -14,6 +14,7 @@ sys.path.insert(0,str(ROOT/'tools'))
 import feedback_storage_study as storage
 import native_active_feedback_study as motor
 import native_plantar_analysis as analysis
+import native_floor_input as floor
 from native_plantar_receipts import CentralRoutes,unique
 import plantar_point_study as point
 import shared_spinal_study as neural
@@ -24,6 +25,9 @@ protect=point.paired.head.protected_copy
 WORK=Path('D:/DNNE-build-work')
 PROTECTED=Path('D:/DNNE-desktop-runs/UnityWorld')
 BASE='9d5a573d2393e9965d26e89d0bc0e0592f43116a'
+# Freeze the original-height timing control independently of later floor
+# attachment development. The runner, probe, Unity and tests come together.
+DROP_REVISION='6beb649433fba82c60fe79dbdd87d84b02f7a003'
 REQUIRED={
     'timing':('feedback-cost-controls-20261214-73a1d6','5563bab79dc16123f2f4ff117a2d0391b2e06780'),
     'storage':('feedback-storage-20261214-90f2d9',BASE)
@@ -33,12 +37,26 @@ COUNTS=sole.COUNTS|motor.COUNTS|neural.COST_COUNTS
 FILTER='|'.join('FullyQualifiedName~'+name for name in COUNTS)
 PROTOCOL=dict(version=analysis.VERSION,bodyIntervals=analysis.INTERVALS,cases=analysis.CASES)
 MODES=('plain','profile')
+FLOOR_COUNTS=dict(COUNTS,MuscleInitialBalanceTests=20,NativeFloorAttachmentTests=13)
+FLOOR_FILTER='|'.join('FullyQualifiedName~'+name for name in FLOOR_COUNTS)
+GATE_COUNTS={k:FLOOR_COUNTS[k] for k in ('NativeFeedbackSetupTests','MuscleInitialBalanceTests','NativeFloorAttachmentTests')}
+GATE_FILTER='|'.join('FullyQualifiedName~'+name for name in GATE_COUNTS)
+FLOOR_FILES={
+    'tests/NeuralResonanceEngine.DNNE.Tests/NativeFloorAttachmentTests.cs',
+    'tests/NeuralResonanceEngine.DNNE.Tests/NeuralResonanceEngine.DNNE.Tests.csproj',
+    'tools/NativeMotorBridgeProbe/NativeFloorAttachment.cs',
+    'tools/NativeMotorBridgeProbe/NativeActiveFeedbackStudy.cs',
+    'tools/NativeMotorBridgeProbe/Program.cs'}
 
 
-def inventory():
+def inventory(on_floor=False):
     assert all(COUNTS[k]==n for group in (sole.COUNTS,motor.COUNTS,neural.COST_COUNTS) for k,n in group.items())
     result=point.inventory(COUNTS)
     assert len(COUNTS)==45 and len(result)==513 and sum(result.values())==690
+    if on_floor:
+        extended=point.inventory(FLOOR_COUNTS)
+        assert sum(extended.values())==723 and all(extended[k]==v for k,v in result.items())
+        return extended
     return result
 
 
@@ -80,7 +98,7 @@ def reviewed(folder,key,manifest):
     return data
 
 
-def freeze_inputs(pkg,manifests):
+def freeze_inputs(pkg,manifests,attachment):
     for key,(name,_) in REQUIRED.items():
         review=ROOT/'artifacts'/(name+'-review')
         assert digest(review/'backup-manifest.json')==manifests[key]
@@ -93,34 +111,49 @@ def freeze_inputs(pkg,manifests):
     protect(storage.signal.REVIEW,pkg/'accounting',['window-status.json','original-preservation-after.json'])
     inputs=pkg/'inputs'
     inputs.mkdir()
-    for name in INPUTS:shutil.copyfile(pkg/'original/inputs'/name,inputs/name)
+    for name in INPUTS:
+        if not attachment or name not in floor.REPLACED:shutil.copyfile(pkg/'original/inputs'/name,inputs/name)
+    if attachment:floor.freeze(pkg,attachment,sys.modules[__name__])
     shutil.copyfile(pkg/'source/connectivity/dnne-connectivity.json',inputs/'connectivity.json')
     write(inputs/'otoliths.json',analysis.selection())
     write(inputs/'protocol.json',PROTOCOL)
 
 
-def check_inputs(pkg):
+def check_inputs(pkg,attachment):
     checked_subset(pkg/'original',storage.signal.CAPTURE,['inputs/'+name for name in INPUTS]+['window-status.json'])
     checked_subset(pkg/'accounting',storage.signal.MANIFEST,['window-status.json','original-preservation-after.json'])
     assert read(pkg/'original/window-status.json')['Status']=='FAILED'
     assert read(pkg/'accounting/window-status.json')['OriginalFeedbackAccountingPassed']
     assert read(pkg/'accounting/original-preservation-after.json')['manifestSha256']==storage.signal.CAPTURE
     inputs=pkg/'inputs'
-    assert {p.name for p in inputs.iterdir()}==set(INPUTS)|{'connectivity.json','otoliths.json','protocol.json'}
-    for name in INPUTS:assert digest(inputs/name)==digest(pkg/'original/inputs'/name)
+    names=set(INPUTS)|{'connectivity.json','otoliths.json','protocol.json'}
+    if attachment:
+        names.add('floor-reference.json')
+        floor.check(pkg,attachment,checked_subset)
+    assert {p.name for p in inputs.iterdir()}==names
+    for name in INPUTS:
+        if not attachment or name not in floor.REPLACED:assert digest(inputs/name)==digest(pkg/'original/inputs'/name)
     assert digest(inputs/'connectivity.json')==digest(pkg/'source/connectivity/dnne-connectivity.json')
     assert read(inputs/'otoliths.json')==analysis.selection() and read(inputs/'protocol.json')==PROTOCOL
 
 
-def prepare(manifests):
+def prepare(manifests,attachment=None):
     assert set(manifests)==REQUIRED.keys() and all(re.fullmatch('[0-9A-F]{64}',v) for v in manifests.values())
     assert not point.h.git('status','--porcelain'),'Commit the candidate first.'
-    revision=point.h.git('rev-parse','HEAD')
-    assert revision==point.h.git('rev-parse','origin/main')
-    assert not point.h.git('diff','--name-only',BASE,revision,'--',*point.v.SCOPES),'Review runtime changes first.'
-    tests=inventory()
+    head=point.h.git('rev-parse','HEAD')
+    assert head==point.h.git('rev-parse','origin/main')
+    revision=head if attachment else DROP_REVISION
+    assert point.h.git('merge-base',head,revision)==revision
+    assert not point.h.git('diff','--name-only',revision,head,'--','UnityWorld')
+    changes=set(point.h.git('diff','--name-only',BASE,revision,'--',*point.v.SCOPES).splitlines())
+    assert changes==(FLOOR_FILES if attachment else set()),changes
+    tests=inventory(bool(attachment))
     for key,(name,_) in REQUIRED.items():reviewed(ROOT/'artifacts'/(name+'-review'),key,manifests[key])
-    name='native-plantar-'+datetime.now(timezone.utc).strftime('%Y%m%d')+'-'+uuid.uuid4().hex[:6]
+    if attachment:
+        assert re.fullmatch(r'sole-population-\d{8}-[0-9a-f]{6}',attachment['name'])
+        floor.proof(ROOT/'artifacts'/(attachment['name']+'-review'),attachment,checked_subset)
+    prefix='native-floor-' if attachment else 'native-plantar-'
+    name=prefix+datetime.now(timezone.utc).strftime('%Y%m%d')+'-'+uuid.uuid4().hex[:6]
     pkg=WORK/name
     backup=PROTECTED/name
     workspace=WORK/(name+'-unity-build')
@@ -130,14 +163,15 @@ def prepare(manifests):
     project=pkg/'source/UnityWorld'
     write(pkg/'unity-avatar-inputs.json',point.metadata.freeze_avatar_assets(ROOT/'UnityWorld',project))
     write(pkg/'unity-metadata.json',point.metadata.validate(project))
-    freeze_inputs(pkg,manifests)
+    freeze_inputs(pkg,manifests,attachment)
     shutil.copyfile(pkg/'source/tools/backup-unity-run.ps1',pkg/'backup-run.ps1')
     python=Path(sys.executable)
     dotnet=Path(shutil.which('dotnet'))
     write(pkg/'configuration.json',dict(Revision=revision,BaseRevision=BASE,BackupDestination=str(backup),
         NativePlantarStudy=True,NoLiveMonitoring=True,VisibleNativePlayer=True,WorldStartsPaused=True,
         RequiredReviews=manifests,Protocol=PROTOCOL,RecordingModes=MODES,Limits=analysis.LIMITS,
-        ExpectedTestMethods=tests,ExpectedTestCases=690,TestFilter=FILTER,
+        FloorAttachment=attachment,ExpectedTestMethods=tests,ExpectedTestCases=sum(tests.values()),
+        TestFilter=FLOOR_FILTER if attachment else FILTER,
         ExpectedReceiptControls=26,ExpectedTimingControls=8,ExpectedAvatarBuildInputChecks=8,
         UnityExecutable=str(point.UNITY),UnityExecutableSha256=digest(point.UNITY),UnityVersion='6000.3.19f1',
         UnityBuildWorkspace=str(workspace),PythonExecutable=str(python),PythonExecutableSha256=digest(python),
@@ -150,22 +184,60 @@ def prepare(manifests):
 def preflight(pkg):
     cfg=read(pkg/'configuration.json')
     if cfg.get('PlantarReaderStudy'):return reader_preflight(pkg)
+    if cfg.get('FloorControlStudy'):return control_preflight(pkg)
     assert pkg.parent==WORK and Path(cfg['BackupDestination'])==PROTECTED/pkg.name
     assert cfg['NativePlantarStudy'] and cfg['NoLiveMonitoring'] and cfg['VisibleNativePlayer'] and cfg['WorldStartsPaused']
     assert cfg['BaseRevision']==BASE and cfg['Protocol']==PROTOCOL and cfg['Limits']==analysis.LIMITS
     assert tuple(cfg['RecordingModes'])==MODES
-    assert cfg['TestFilter']==FILTER and cfg['ExpectedTestMethods']==inventory() and cfg['ExpectedTestCases']==690
+    attachment=cfg.get('FloorAttachment')
+    assert cfg['TestFilter']==(FLOOR_FILTER if attachment else FILTER)
+    assert cfg['ExpectedTestMethods']==inventory(bool(attachment)) and cfg['ExpectedTestCases']==(723 if attachment else 690)
     assert [cfg[k] for k in ('ExpectedReceiptControls','ExpectedTimingControls','ExpectedAvatarBuildInputChecks')]==[26,8,8]
     assert cfg['UnityVersion']=='6000.3.19f1' and cfg['UnityExecutable']==str(point.UNITY)
     assert Path(cfg['UnityBuildWorkspace'])==pkg.with_name(pkg.name+'-unity-build')
     assert point.metadata.validate(pkg/'source/UnityWorld')==read(pkg/'unity-metadata.json')
     assert point.metadata.avatar_assets(pkg/'source/UnityWorld')==read(pkg/'unity-avatar-inputs.json')
     for key in REQUIRED:reviewed(pkg/key,key,cfg['RequiredReviews'][key])
-    check_inputs(pkg)
+    check_inputs(pkg,attachment)
     for f in cfg['PackageFiles']:assert digest(pkg/f['Path'])==f['Sha256'],f['Path']
     for key in ('Python','Dotnet','Unity'):assert digest(cfg[key+'Executable'])==cfg[key+'ExecutableSha256']
     assert cfg['PythonRuntime']==storage.dependencies()
     print('Verified frozen candidate, completed reviews, original inputs, Unity assets and runtime. Preflight executes no model or test.',flush=True)
+
+
+def prepare_controls():
+    assert not point.h.git('status','--porcelain')
+    revision=point.h.git('rev-parse','HEAD')
+    assert revision==point.h.git('rev-parse','origin/main')
+    assert set(point.h.git('diff','--name-only',BASE,revision,'--',*point.v.SCOPES).splitlines())==FLOOR_FILES
+    tests=point.inventory(GATE_COUNTS)
+    assert sum(tests.values())==40
+    name='floor-controls-'+datetime.now(timezone.utc).strftime('%Y%m%d')+'-'+uuid.uuid4().hex[:6]
+    pkg=WORK/name
+    backup=PROTECTED/name
+    assert not pkg.exists() and not backup.exists()
+    pkg.mkdir()
+    point.paired.archive_source(pkg,revision)
+    shutil.copyfile(pkg/'source/tools/backup-unity-run.ps1',pkg/'backup-run.ps1')
+    dotnet=Path(shutil.which('dotnet'))
+    write(pkg/'configuration.json',dict(Revision=revision,BackupDestination=str(backup),FloorControlStudy=True,
+        NoLiveMonitoring=True,ExpectedTestMethods=tests,ExpectedTestCases=40,TestFilter=GATE_FILTER,
+        PythonExecutable=sys.executable,PythonExecutableSha256=digest(sys.executable),PythonRuntime=storage.dependencies(),
+        DotnetExecutable=str(dotnet),DotnetExecutableSha256=digest(dotnet),
+        PackageFiles=[dict(Path=p.relative_to(pkg).as_posix(),Sha256=digest(p)) for p in sorted(pkg.rglob('*')) if p.is_file()]))
+    control_preflight(pkg)
+    print(pkg,flush=True)
+
+
+def control_preflight(pkg):
+    cfg=read(pkg/'configuration.json')
+    assert cfg['FloorControlStudy'] and cfg['NoLiveMonitoring'] and cfg['ExpectedTestCases']==40
+    assert pkg.parent==WORK and Path(cfg['BackupDestination'])==PROTECTED/pkg.name
+    assert cfg['ExpectedTestMethods']==point.inventory(GATE_COUNTS) and cfg['TestFilter']==GATE_FILTER
+    assert cfg['PythonRuntime']==storage.dependencies()
+    for key in ('Python','Dotnet'):assert digest(cfg[key+'Executable'])==cfg[key+'ExecutableSha256']
+    for entry in cfg['PackageFiles']:assert digest(pkg/entry['Path'])==entry['Sha256'],entry['Path']
+    print('Verified embedded fixtures, source, declared methods and runtime. No tests or external recordings accessed by preflight.',flush=True)
 
 
 SHARED='shared-spinal-20261214-5201af'
@@ -257,6 +329,7 @@ def check_fixture(folder,name,catalog):
 
 def check_tests(pkg):
     point.paired.check_tests(pkg)
+    if read(pkg/'configuration.json').get('FloorControlStudy'):return
     neural.analyse(pkg)
     check_recordings(pkg)
 
@@ -316,6 +389,13 @@ def analyse(pkg):
     assert report['complete'] and report['originalDeliveryReconciled'] and report['profileSignalsMatched']
     assert report['measuredSessions']==8 and not report['standingQualified']
     rows=[read(output/(mode+'-'+c['name']+'.json')) for mode in MODES for c in analysis.CASES]
+    attachment=read(pkg/'configuration.json').get('FloorAttachment')
+    for row in rows:
+        if attachment:
+            item=row['floorAttachment']
+            assert item['placement']['passed'] and item['checkedMuscles']==2
+            assert item['initialForceMatched'] and item['originalVelocitiesRetained']
+        else:assert 'floorAttachment' not in row
     totals={key:sum(r[key] for r in rows) for key in ('physicalIntervals','nativePointForces','originalHeadReceipts','sensorySteps')}
     totals['solePackets']=sum(r['evidence']['sole']['packets'] for r in rows)
     assert totals==dict(physicalIntervals=128,nativePointForces=1024,originalHeadReceipts=432,
@@ -332,6 +412,7 @@ def analyse(pkg):
             largestExclusiveHostPhase=max(exclusive,key=exclusive.get))
     assert costs.keys()==report['plainElapsedSeconds'].keys()
     write(pkg/'feedback-summary.json',dict(totals=totals,pairedEffects=report['effects'],costs=costs,
+        floorAttachment=attachment,verifiedFloorSessions=len(rows) if attachment else 0,
         recordedSignalsMatched=True,wholeBrainMeasured=False,speedupMeasured=False,
         physiologicalRecruitmentQualified=False,standingQualified=False))
     print('Verified all eight sessions. Timing similarity, useful motor response and standing need separate interpretation.',flush=True)
@@ -340,18 +421,24 @@ def analyse(pkg):
 if __name__=='__main__':
     if not __debug__:raise RuntimeError('Assertions required')
     parser=argparse.ArgumentParser()
-    parser.add_argument('stage',choices=['prepare','prepare-reader','preflight','runtime','check-tests','saved-controls','space-plain','space-profile','analyse'])
+    parser.add_argument('stage',choices=['prepare','prepare-reader','prepare-floor-controls','preflight','runtime','check-tests','saved-controls','space-plain','space-profile','analyse'])
     parser.add_argument('package',type=Path,nargs='?')
     parser.add_argument('--timing-review')
     parser.add_argument('--storage-review')
+    parser.add_argument('--floor-review',nargs=2,metavar=('COMPLETED_PACKAGE','REVIEW_SHA256'))
     args=parser.parse_args()
-    if args.stage=='prepare-reader':
+    if args.floor_review and args.stage!='prepare':parser.error('Floor selection belongs to preparation only.')
+    if args.stage=='prepare-floor-controls':
+        if args.package or args.timing_review or args.storage_review:parser.error('Use only embedded control fixtures.')
+        prepare_controls()
+    elif args.stage=='prepare-reader':
         if args.package or args.timing_review or args.storage_review:parser.error('Reader preparation uses the completed 5201af fixture only.')
         prepare_reader()
     elif args.stage=='prepare':
         if not args.timing_review or not args.storage_review or args.package:
             parser.error('Preparation needs the two reviewed manifest SHA256 values.')
-        prepare(dict(timing=args.timing_review.upper(),storage=args.storage_review.upper()))
+        spec=None if not args.floor_review else dict(name=args.floor_review[0],manifest=args.floor_review[1].upper())
+        prepare(dict(timing=args.timing_review.upper(),storage=args.storage_review.upper()),spec)
     else:
         if not args.package or args.timing_review or args.storage_review:
             parser.error('Supply the frozen package only.')

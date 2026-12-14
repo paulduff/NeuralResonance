@@ -132,7 +132,11 @@ def gaps(g,positions):
 def verify_start(pkg,name,acks):
     control='half-step' if name=='floor-half' else 'drop'
     prior=point.paired.read_rows(pkg/'baseline/native'/control/'acknowledged.jsonl')[0]
-    ack=acks[0]
+    report=placement_report(prior,acks[0],pkg/'native'/name/'tendon-bridge')
+    write(pkg/(name+'-placement.json'),report)
+    return report['passed']
+
+def placement_report(prior,ack,folder):
     g=geometry(ack)
     same_geometry=g==geometry(prior)
     assert ack['sessionId']!=prior['sessionId']
@@ -143,7 +147,6 @@ def verify_start(pkg,name,acks):
     dy=CRITERIA['soleGapMeters']-min(original.values())
     tolerance=CRITERIA['translationToleranceMeters']
     residual={k:math.dist((x,y+dy,z),after[k]) for k,(x,y,z) in before.items()}
-    folder=pkg/'native'/name/'tendon-bridge'
     assert digest(folder/'placement-mechanics-before.json')==digest(folder/'placement-mechanics-after.json')
     assert digest(folder/'placement-links-before.json')==digest(folder/'placement-links-after.json')
     saved=read(folder/'placement-links-before.json')['links']
@@ -158,9 +161,8 @@ def verify_start(pkg,name,acks):
     ok=(top==floor and same_geometry and dy<0 and raw_match and max(residual.values())<=tolerance and
         abs(min(current.values())-CRITERIA['soleGapMeters'])<=tolerance and
         abs(end['lowestOther']-start['lowestOther']-dy)<=tolerance and end['lowestOther']>min(end['left'],end['right']))
-    write(pkg/(name+'-placement.json'),dict(originalGapsMeters=original,newGapsMeters=current,expectedShiftMeters=dy,
-          sameGeometry=same_geometry,originalAndNewBoundsMatch=raw_match,positionErrorMeters=residual,passed=ok))
-    return ok
+    return dict(originalGapsMeters=original,newGapsMeters=current,expectedShiftMeters=dy,
+          sameGeometry=same_geometry,originalAndNewBoundsMatch=raw_match,positionErrorMeters=residual,passed=ok)
 
 def summary(pkg,name):
     folder=pkg/'native'/name

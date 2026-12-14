@@ -5,19 +5,25 @@ $package=(Resolve-Path -LiteralPath $PackageDirectory).Path
 $configuration=Get-Content -LiteralPath (Join-Path $package 'configuration.json') -Raw | ConvertFrom-Json
 $editor=($configuration.PSObject.Properties.Name -contains 'EditorSupportStudy') -and [bool]$configuration.EditorSupportStudy
 $feedback=($configuration.PSObject.Properties.Name -contains 'NativePlantarStudy') -and [bool]$configuration.NativePlantarStudy
+$floorFeedback=$feedback -and ($configuration.PSObject.Properties.Name -contains 'FloorAttachment') -and $null -ne $configuration.FloorAttachment
 $points=($configuration.PSObject.Properties.Name -contains 'PlantarPointStudy') -and [bool]$configuration.PlantarPointStudy
 $readerOnly=($configuration.PSObject.Properties.Name -contains 'PlantarReaderStudy') -and [bool]$configuration.PlantarReaderStudy
 $population=($configuration.PSObject.Properties.Name -contains 'SolePopulationStudy') -and [bool]$configuration.SolePopulationStudy
-if(([int]$editor+[int]$feedback+[int]$points+[int]$readerOnly+[int]$population) -ne 1 -or -not $configuration.NoLiveMonitoring){throw 'Wrong foot-load study.'}
+$gateOnly=($configuration.PSObject.Properties.Name -contains 'FloorControlStudy') -and [bool]$configuration.FloorControlStudy
+if(([int]$editor+[int]$feedback+[int]$points+[int]$readerOnly+[int]$population+[int]$gateOnly) -ne 1 -or -not $configuration.NoLiveMonitoring){throw 'Wrong foot-load study.'}
 $placement=($configuration.PSObject.Properties.Name -contains 'PlacementStudy') -and [bool]$configuration.PlacementStudy
-if($population){
+if($gateOnly){
+ if($placement -or $configuration.ExpectedTestCases -ne 40){throw 'Incomplete floor attachment controls.'}
+ $studyScript='source/tools/native_plantar_study.py'
+}elseif($population){
  if($placement -or $configuration.ExpectedTestCases -ne 321 -or $configuration.ExpectedRoots -ne 20 -or ($configuration.Cases -join ',') -ne 'drop,half-step,floor,floor-half,floor-repeat'){throw 'Incomplete muscle attachment study.'}
  $studyScript='source/tools/sole_population_start.py'
 }elseif($readerOnly){
  if($placement -or $configuration.ExpectedReceiptControls -ne 26 -or $configuration.ExpectedSpinalRecords -ne 5){throw 'Incomplete saved spinal reader study.'}
  $studyScript='source/tools/native_plantar_study.py'
 }elseif($feedback){
- if($placement -or $configuration.ExpectedTestCases -ne 690 -or $configuration.ExpectedReceiptControls -ne 26 -or $configuration.ExpectedTimingControls -ne 8 -or $configuration.ExpectedAvatarBuildInputChecks -ne 8){throw 'Incomplete feedback controls.'}
+ $feedbackTests=if($floorFeedback){723}else{690}
+ if($placement -or $configuration.ExpectedTestCases -ne $feedbackTests -or $configuration.ExpectedReceiptControls -ne 26 -or $configuration.ExpectedTimingControls -ne 8 -or $configuration.ExpectedAvatarBuildInputChecks -ne 8){throw 'Incomplete feedback controls.'}
  if(-not $configuration.VisibleNativePlayer -or -not $configuration.WorldStartsPaused -or ($configuration.RecordingModes -join ',') -ne 'plain,profile'){throw 'Use two paired visible sessions per condition with paused initialization.'}
  $studyScript='source/tools/native_plantar_study.py'
 }elseif($editor){
@@ -36,7 +42,7 @@ $total=if($readerOnly){0}else{$configuration.ExpectedTestCases}
 function Sha([string]$Path){(Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash}
 function Assert-Package {
  foreach($entry in $configuration.PackageFiles){if((Sha (Join-Path $package $entry.Path)) -ne $entry.Sha256){throw ('Frozen input changed: '+$entry.Path)}}
- $executables=if($readerOnly){'Python'}elseif($population){'Python','Dotnet'}elseif($editor){'Python','Dotnet','Node'}else{'Python','Dotnet','Unity'}
+ $executables=if($readerOnly){'Python'}elseif($population -or $gateOnly){'Python','Dotnet'}elseif($editor){'Python','Dotnet','Node'}else{'Python','Dotnet','Unity'}
  foreach($name in $executables){if((Sha $configuration.($name+'Executable')) -ne $configuration.($name+'ExecutableSha256')){throw ($name+' executable changed.')}}
 }
 if(-not $InWindow){
@@ -48,6 +54,7 @@ if(-not $InWindow){
  }}
  Assert-Package
  $prefix=if($population){'DNNE-Sole-Population-'}elseif($readerOnly){'DNNE-Plantar-Reader-'}elseif($feedback){'DNNE-Native-Plantar-'}elseif($editor){'DNNE-Editor-Support-'}else{'DNNE-Plantar-Points-'}
+ if($gateOnly){$prefix='DNNE-Floor-Controls-'}
  $taskName=$prefix+[Guid]::NewGuid().ToString('N').Substring(0,12)
  $shell=Join-Path $env:SystemRoot 'System32/WindowsPowerShell/v1.0/powershell.exe'
  $arguments=@('-NoLogo','-NoProfile','-NoExit','-ExecutionPolicy','Bypass','-File',$PSCommandPath,'-InWindow','-LaunchTaskName',$taskName,'-PackageDirectory',$package)
@@ -95,7 +102,10 @@ try{
  Start-Transcript -Path (Join-Path $package 'powershell.log') | Out-Null;$transcribing=$true
  $Host.UI.RawUI.WindowTitle=if($feedback){'Avatar | sole feedback and motor activity | isolated Unity'}elseif($editor){'Editor | foot loads and body sample ownership'}elseif($placement){'Avatar | paused floor placement | isolated Unity'}else{'Avatar | individual foot contacts | isolated Unity'}
  Write-Host ('Results: '+$package) -ForegroundColor Cyan
- if($population){
+ if($gateOnly){
+  $Host.UI.RawUI.WindowTitle='Avatar | fresh muscle attachment controls'
+  Write-Host '40 component checks including 13 fresh attachment controls. Embedded fixtures only. No Unity or live DNNE.'
+ }elseif($population){
   $Host.UI.RawUI.WindowTitle='Avatar | initial muscle forces from five measured starts'
   Write-Host "$total focused cases and 20 fresh muscle balances from saved body measurements. No Unity or live DNNE."
  }elseif($readerOnly){
@@ -104,6 +114,7 @@ try{
  }elseif($feedback){
   Write-Host "$total focused tests, 26 response checks, 8 timing and 8 Avatar input checks before the visible player."
   Write-Host 'Eight isolated starts, two resolutions, measured or cut touch input. No prescribed neural spikes or forces.'
+  if($floorFeedback){Write-Host 'Floor start. Require a matching passive body step and both muscle equilibria before binding.'}
   Write-Host 'Each body starts paused. The study advances 16 intervals after the passive step. Keep this window open through backup.'
  }elseif($editor){Write-Host "$total focused tests and 12 editor display checks. Local fixtures only. No live world or DNNE."}
  else{Write-Host "$total focused tests and 8 Avatar build controls. Paused isolated Unity with zero tendon tension. No live DNNE."}
@@ -142,6 +153,7 @@ try{
  Invoke-Logged $configuration.DotnetExecutable @($probe,'--runtime-fingerprint',(Join-Path $package 'managed-runtime-before.json')) 'managed-runtime-before.log'
  Stage 'runtime'
  $env:NRE_SYNAPSE_STATE_DIR=Join-Path $package 'isolated-synapses'
+ if($gateOnly -or $floorFeedback){$env:NRE_NATIVE_FEEDBACK_SETUP_EVIDENCE_DIR=Join-Path $package 'fixture-evidence'}
  if($feedback){$env:NRE_SHARED_SPINAL_EVIDENCE=Join-Path $package 'shared-spinal'}
  if($editor){
   Save-Status 'editor-display'
@@ -155,6 +167,11 @@ try{
  Save-Status 'saved-accounting';Stage 'check-tests'
  if($feedback){$status['SharedSpinalReaderChecks']=5}
  $status.ComponentChecksPassed=$true;$status['PassedTests']=$total
+ if($gateOnly){
+  $status['PassedAttachmentControls']=13
+  $status.Status='DIAGNOSTICS_COMPLETE';$status.ExitCode=0
+  return
+ }
  if($population){
   Save-Status 'derive';Stage 'derive'
   foreach($name in $configuration.Cases){
@@ -208,6 +225,7 @@ try{
  if($feedback){
   foreach($mode in @('plain','profile')){
    $probeMode=if($mode -eq 'plain'){'--native-active-plantar-feedback'}else{'--profile-native-plantar-feedback'}
+   if($floorFeedback){$probeMode=if($mode -eq 'plain'){'--native-floor-plantar-feedback'}else{'--profile-floor-plantar-feedback'}}
    Save-Status ('space-'+$mode);Stage ('space-'+$mode)
    Assert-Package
    foreach($entry in @($probeBinaries)+@($playerFiles)){if((Sha $entry.Path) -ne $entry.Sha256){throw ('Probe or player changed: '+$entry.Path)}}
@@ -220,6 +238,7 @@ try{
   Save-Status 'trace-feedback'
   Stage 'analyse'
   $status['OriginalDeliveryReconciled']=$true
+  if($floorFeedback){$status['FloorAttachmentsVerified']=8}
   $status['RecordedSignalsMatched']=$true
   $status['SpeedupMeasured']=$false
  }else{
@@ -280,8 +299,10 @@ try{
  if($LaunchTaskName){Unregister-ScheduledTask -TaskName $LaunchTaskName -Confirm:$false -ErrorAction SilentlyContinue}
  Write-Host ('========== '+$status.Status+' ==========') -ForegroundColor Cyan
  Write-Host ('Results: '+$package)
- if($population){Write-Host 'Tell Orion the measured muscle attachment result. Initial forces, movement and standing are separate.'}
+ if($gateOnly){Write-Host 'Tell Orion the muscle attachment controls result. Fixture checks and actual Unity movement are separate.'}
+ elseif($population){Write-Host 'Tell Orion the measured muscle attachment result. Initial forces, movement and standing are separate.'}
  elseif($readerOnly){Write-Host 'Tell Orion the saved spinal reader result. These checks do not establish a live motor response or standing.'}
+ elseif($floorFeedback){Write-Host 'Tell Orion the floor feedback result. Initial force, touch delivery, motor response and standing are separate.'}
  elseif($feedback){Write-Host 'Tell Orion the native foot feedback result. Touch delivery, motor response, timing and standing are separate.'}
  elseif($editor){Write-Host 'Tell Orion the editor support display result. Local readings and display checks do not establish standing.'}
  elseif($placement){Write-Host 'Tell Orion the initial floor contact result. Early loading, neuronal control and standing are separate.'}

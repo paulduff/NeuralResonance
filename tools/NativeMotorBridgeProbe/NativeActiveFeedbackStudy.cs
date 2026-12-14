@@ -27,7 +27,7 @@ internal static class NativeActiveFeedbackStudy
         options.Converters.Add(new JsonStringEnumConverter());return options;
     }
     private static string Serialize(object value)=>JsonSerializer.Serialize(value,Json);
-    internal static void Run(string player,string inputs,string output,bool visible,bool mixed=false,bool plantar=false,bool profile=false)
+    internal static void Run(string player,string inputs,string output,bool visible,bool mixed=false,bool plantar=false,bool profile=false,bool floor=false)
     {
         Require(new[]{player,inputs,output}.All(Path.IsPathFullyQualified)&&File.Exists(player)&&Directory.Exists(inputs)&&
             !Directory.Exists(output)&&!File.Exists(output),"Use a frozen native player/input and a NEW absolute result directory.");
@@ -42,7 +42,13 @@ internal static class NativeActiveFeedbackStudy
         int expectedIntervals=plantar?16:8;
         Require(protocol.Version==selectedVersion&&protocol.BodyIntervals==expectedIntervals&&protocol.Cases.SequenceEqual(cases),
             "Preserve the declared resolution and duration for this protocol.");
-        using var population=JsonDocument.Parse(File.ReadAllText(Path.Combine(inputs,"population.json")));
+        var floorFile=Path.Combine(inputs,"floor-reference.json");
+        Require(floor==File.Exists(floorFile)&&(!floor||plantar&&visible),
+            "Use the explicit visible floor protocol with a measured floor reference.");
+        var populationBytes=File.ReadAllBytes(Path.Combine(inputs,"population.json"));
+        using var population=JsonDocument.Parse(populationBytes.AsSpan().StartsWith(Encoding.UTF8.Preamble)
+            ? populationBytes.AsMemory(Encoding.UTF8.Preamble.Length) : populationBytes.AsMemory());
+        var measured=floor?NativeFloorAttachment.Read(File.ReadAllText(floorFile),populationBytes):null;
         using var sensory=JsonDocument.Parse(File.ReadAllText(Path.Combine(inputs,"sensory.json")));
         NativeActiveVestibularInputs.Selection? selection=null;
         if(mixed)selection=NativeActiveVestibularInputs.ReadSelection(
@@ -73,7 +79,7 @@ internal static class NativeActiveFeedbackStudy
             foreach(var condition in cases)
             {
                 try{RunCase(player,output,protocol.BodyIntervals,condition,paths,population.RootElement,sensory.RootElement,
-                    originalGeometry.RootElement,quiet,catalog.RootElement,visible,selection,plantar,profile);complete++;}
+                    originalGeometry.RootElement,quiet,catalog.RootElement,visible,selection,plantar,profile,measured);complete++;}
                 catch(Exception error){Console.WriteLine("NATIVE FEEDBACK CASE FAILED "+condition.Name+": "+error);}
             }
             Write(Path.Combine(output,"result.json"),new{Version=selectedVersion,CompletedCases=complete,ExpectedCases=cases.Length,Completed=complete==cases.Length,
@@ -85,7 +91,7 @@ internal static class NativeActiveFeedbackStudy
     }
 
     private static void RunCase(string player,string output,int intervals,Condition condition,JsonElement[] paths,JsonElement population,
-        JsonElement sensory,JsonElement originalGeometry,JsonDocument[] quiet,JsonElement catalog,bool visible,NativeActiveVestibularInputs.Selection? selection,bool plantar,bool profile)
+        JsonElement sensory,JsonElement originalGeometry,JsonDocument[] quiet,JsonElement catalog,bool visible,NativeActiveVestibularInputs.Selection? selection,bool plantar,bool profile,NativeFloorAttachment? measured)
     {
         Console.WriteLine("NATIVE ACTIVE FULL-POPULATION FEEDBACK "+condition.Name);
         string folder=Path.Combine(output,condition.Name);Directory.CreateDirectory(folder);Guid session=Guid.NewGuid();
@@ -103,6 +109,7 @@ internal static class NativeActiveFeedbackStudy
         foreach(var arg in new[]{"-logFile",Path.Combine(folder,"player.log"),"--neuronal-muscle-qualify","1",
             "--tendon-bridge",session.ToString("N"),"--tendon-config",configPath,"--output",folder})start.ArgumentList.Add(arg);
         if(plantar){start.ArgumentList.Add("--plantar-points");start.ArgumentList.Add("1");}
+        if(measured is not null){start.ArgumentList.Add("--sole-start");start.ArgumentList.Add("floor");}
         if(profile){start.ArgumentList.Add("--feedback-cost");start.ArgumentList.Add("1");}
         using var process=Process.Start(start)??throw new InvalidOperationException("Native player did not start.");
         NativePlantarFeedback? feet=null;
@@ -124,6 +131,14 @@ internal static class NativeActiveFeedbackStudy
         try
         {
             body=new(File.ReadAllText(configPath),new FileArticulatedTendonExchange(Path.Combine(folder,"tendon-bridge"),process));
+            var beforeHash=body.Last.stateHash;
+            if(measured is not null)
+            {
+                measured.CheckBefore(session,beforeHash);
+                var bridge=Path.Combine(folder,"tendon-bridge");
+                Require(File.Exists(Path.Combine(bridge,"start-before.json"))&&File.Exists(Path.Combine(bridge,"start-after.json")),
+                    "Missing original one-time sole placement evidence.");
+            }
             using var actualGeometry=JsonDocument.Parse(body.Last.geometryJson);
             Require(actualGeometry.RootElement.GetProperty("links").GetRawText()==originalGeometry.GetProperty("links").GetRawText()&&
                 actualGeometry.RootElement.GetProperty("gravity").GetRawText()==originalGeometry.GetProperty("gravity").GetRawText()&&
@@ -152,6 +167,13 @@ internal static class NativeActiveFeedbackStudy
                 MotoneuronReferenceParameters.CatLowThreshold,-65,.125,.003125,1,MotorReceptorKind.AmpaReference,50,.125,2.0625);
             var plan=NativeFeedbackPopulation.FromPreservedInput(population,session,"isolated-native-feedback-motor",assumptions);
             plan.ValidatePassiveEndpoint(attachment.Frame);
+            if(measured is not null)
+            {
+                var checks=measured.Verify(plan,attachment,body.Fingerprint,beforeHash,body.Last.stateHash);
+                Write(Path.Combine(folder,"floor-attachment.json"),new{Reference=measured,Session=session,
+                    attachment.InitializationEvidenceSha256,attachment.Fingerprint,Checks=checks,
+                    PhysicalStep=body.CompletedPhysicsStep,CurrentBody=body.Fingerprint,MeasuredBeforeBinding=true});
+            }
             Save(Path.Combine(folder,"population-plan.json"),new{plan.CanonicalJson,plan.Fingerprint});keepalive.InspectIfDue();
             var sensoryClock=new AvatarCanalAfferentClock(clock,262144,condition.SensorySteps);
             active=new(sensory,sensoryClock,baseline,endpoint,instance,selection);

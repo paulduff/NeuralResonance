@@ -17,3 +17,17 @@ Require the 321 declared managed cases and the original passive solution records
 The `initial/<history>/population.json` output supplies only the two source-dimension starting values and the complete parameter table for the existing feedback loader. The separate `attachment.json` binds them to the actual measured time, lengths, velocities and source receipts. A future fresh player must verify its own passive endpoint before using those values. Reusing them for an evolved muscle, changing an existing session clock or applying forces to the preceding step would invalidate the experiment.
 
 This measures force balance inside a freshly attached muscle. It cannot establish anatomical fit, whole-body equilibrium, motor authority or standing. The original native feedback timing study keeps its original start so the timing comparison stays interpretable.
+
+## Connecting the floor start to the active player
+
+The [study preparer](../tools/native_plantar_study.py) offers three paths. Each uses a clean pushed revision, a verified initial copy and a visible PowerShell window with a final backup. Wait for the operator to report completion.
+
+- `prepare-floor-controls` uses embedded fixtures. It checks 20 passive-balance cases, seven motor and sensory setup cases and [13 attachment cases](../tests/NeuralResonanceEngine.DNNE.Tests/NativeFloorAttachmentTests.cs). The fixture has deliberately different velocities on the two sides.
+- `prepare` with the timing and storage reviews freezes the original drop at `6beb649433fba82c60fe79dbdd87d84b02f7a003`. The original source archive, player, 690 managed cases and analysis code remain together.
+- Adding `--floor-review <completed-package-name> <review-manifest-SHA256>` selects the active floor experiment and 723 managed cases. It requires the successful reviewed 20-root result and both protected copies of the selected inputs. Verify space for both modes and backups before each experiment. Run the timing studies separately.
+
+The [floor input reader](../tools/native_floor_input.py) takes the original floor hello and first unforced endpoint from `4c1b0c`. It retains the old drop as a geometry control. It verifies the left and right muscle dimensions and all 147 parameter rows against the original declarations. Only the expected starting records and the two muscle initial conditions change. No prescribed events are imported.
+
+The player uses the existing one-time rigid placement before step zero. Both skull observations come from the fresh session. Its physical states before and after the step, path lengths and velocities must match the saved floor start. The [attachment check](../tools/NativeMotorBridgeProbe/NativeFloorAttachment.cs) solves both passive balances again using this session's motor contacts. It requires the same fibre lengths, zero activation and bounded residuals before binding. There is no external stabilizing torque or repeated pose adjustment.
+
+Both visible experiments start paused and advance explicitly for the same duration. During analysis, check the translation of all 15 links, unchanged mechanics, observed head and foot state, initial tension and the first force command. Verify all eight sessions independently. Compare touch with its matched cut at each resolution within a placement. Correct attachment alone cannot establish a useful response.

@@ -41,6 +41,50 @@ public sealed class VestibularAfferentDynamicsTests
     private static string Bytes(AvatarAfferentDynamicsState state)=>JsonSerializer.Serialize(state);
 
     [Fact]
+    public void EndpointMeasurementRequiresACompletedNaturalStep()
+    {
+        Assert.Throws<InvalidOperationException>(()=>Model().ObserveEndpointCurrents());
+        var driven=new AvatarVestibularAfferentDynamics(new AvatarVestibularAfferentDynamics.TestPulse("a",0,1,1),
+            Session,Cell,Kernel(true,0),new(.00025),0,0,States(1,true),Gates(1),Axon(0,0),0);
+        driven.AdvanceHeld(1,0);
+        Assert.Throws<InvalidOperationException>(()=>driven.ObserveEndpointCurrents());
+    }
+
+    [Theory]
+    [InlineData(1,-10)]
+    [InlineData(2,0)]
+    [InlineData(2,15)]
+    public void EndpointMeasurementUsesLocalVoltagesAndLeavesTheNextStepIntact(int patches,double nm)
+    {
+        var a=Model(patches:patches,reverse:true);
+        var b=Model(patches:patches,reverse:true);
+        a.AdvanceHeld(2,nm);b.AdvanceHeld(2,nm);
+        var before=a.Capture();
+        var observed=a.ObserveEndpointCurrents();
+        Assert.Equal(patches,observed.Sensory.Membranes.Count);
+        foreach(var m in observed.Sensory.Membranes)
+        {
+            var voltage=Value(before,"hairMv")-Value(before,m.Id+"/cleftMv");
+            Assert.Equal(voltage,m.HairMembraneVoltageMv);
+            var calcium=.5/patches*Value(before,m.Id+"/hairCalcium")*(voltage-13*Math.Log(1300));
+            Assert.Equal(calcium,m.HairCurrents.CalciumPa,10);
+        }
+        Assert.Equal(Bytes(before),Bytes(a.Capture()));
+        a.AdvanceHeld(1,-nm);b.AdvanceHeld(1,-nm);
+        Assert.Equal(Bytes(a.Capture()),Bytes(b.Capture()));
+    }
+
+    [Fact]
+    public void OpenCircuitPermitsLocalCalciumCurrentWithoutCableCurrent()
+    {
+        var model=Model(terminal:0);
+        model.AdvanceHeld(1,10);
+        var state=model.ObserveEndpointCurrents();
+        Assert.True(Assert.Single(state.Sensory.Membranes).HairCurrents.CalciumPa<0);
+        Assert.Equal(0,Assert.Single(state.Transfers).CalyxToCablePa);
+    }
+
+    [Fact]
     public void ConstructionPreservesEveryActualStateWithoutEquilibrationOrEvaluation()
     {
         var model=Model(patches:2);var s=model.Capture();

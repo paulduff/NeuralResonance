@@ -247,9 +247,20 @@ public sealed class AvatarVestibularAfferentDynamics
         throw new ArithmeticException("Coupled implicit stage did not converge within the declared nonlinear work bound.");
     }
 
-    private (double[] Rates, AvatarVestibularCleftAfferentEvaluation Evaluation) Derivative(double[] state, double displacement)
+    // Observe a completed sensory step at its actual held displacement. No
+    // stage is advanced, no current is injected and no integration ledger is
+    // changed. Endpoint currents are instantaneous, not interval means.
+    internal AvatarVestibularCleftAfferentEvaluation ObserveEndpointCurrents()
     {
-        ValidateState(state); _evaluations=checked(_evaluations+1);
+        RequireOwner();
+        if (_failure is not null || Electrode is not null || _lastInput is null ||
+            _steps==0 || _lastInput.RequestedEndStep!=_steps)
+            throw new InvalidOperationException("Require a completed uninstrumented sensory input.");
+        return EvaluateJoint(_state,_lastInput.BundleDisplacementNanometers);
+    }
+
+    private AvatarVestibularCleftAfferentEvaluation EvaluateJoint(double[] state,double displacement)
+    {
         var states=new AvatarCleftCompartmentState[_nodes.Length]; var gates=new AvatarCleftGateState[_nodes.Length];
         for (int i=0;i<_nodes.Length;i++)
         {
@@ -262,7 +273,14 @@ public sealed class AvatarVestibularAfferentDynamics
         {
             int o=CableOffset(i);cable[i]=new(_cableNodes[i].Id,state[o],new(state[o+1],state[o+2],state[o+3],state[o+4],state[o+5],state[o+6]));
         }
-        var r=Kernel.Evaluate(state[0],_bath,displacement,states,gates,cable); var rates=new double[state.Length]; rates[0]=r.Sensory.Coupling.Spatial.HairMvPerMs;
+        return Kernel.Evaluate(state[0],_bath,displacement,states,gates,cable);
+    }
+
+    private (double[] Rates, AvatarVestibularCleftAfferentEvaluation Evaluation) Derivative(double[] state, double displacement)
+    {
+        ValidateState(state); _evaluations=checked(_evaluations+1);
+        var r=EvaluateJoint(state,displacement);
+        var rates=new double[state.Length]; rates[0]=r.Sensory.Coupling.Spatial.HairMvPerMs;
         for (int i=0;i<_nodes.Length;i++)
         {
             int o=Offset(i); var s=r.Sensory.Coupling.Spatial.Compartments[i]; var m=r.Sensory.Membranes[i];

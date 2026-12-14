@@ -19,3 +19,7 @@ Use the same original text and owner acknowledgements in both modes. The [block 
 - Review exact reconstruction and space savings separately. Report the actual ratio and the projected footprint. Do not schedule the full recording on a capacity assumption. A verified archive says nothing about host or CUDA speed, firing or standing.
 
 The storage study launches no Unity player, never drives a muscle, and has no dependency on the pending feedback timing controls. Both current managed targets compiled in Release with zero warnings or errors. Use a visible independent window. Read the result only after Paul reports its final backup and footer.
+
+## Launch
+
+Revision `9d5a573d2393e9965d26e89d0bc0e0592f43116a` was pushed and frozen as `feedback-storage-20261214-90f2d9`. Initial backup verified 2,524 files plus manifest. Independent interactive PowerShell task `DNNE-Feedback-Storage-fbce90643ec4` was launched. Await the final footer before opening either copy. Review `controls.json`, `storage.json`, preservation reports, managed runtime, source, binary inventory and backup. The new Unity capture remains unlaunched.

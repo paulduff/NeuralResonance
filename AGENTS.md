@@ -1,4 +1,24 @@
-FOOT CONTACT AND FEEDBACK TIMING — 14 December 2026
+FEEDBACK STORAGE AND TIMING — 14 December 2026
+Two independent launches await operator reports. No monitoring of
+processes, files or backups. Only access the specific run after Paul
+reports its final backup and footer.
+- feedback-storage-20261214-90f2d9 at 9d5a573. Initial D: backup verified
+  2,524 files. See docs/DNNE_Native_Feedback_Storage_2026-12-14.md.
+  Verify preservation of both original copies, the new full copies,
+  source, binaries, runtime, six exact fixtures, ten corruptions and
+  388 original texts. Read storage.json for actual byte counts. No model
+  or player in this study. Keep every prior archive intact.
+- feedback-cost-controls-20261214-73a1d6 still awaits a report. See below.
+- Before native runs, review both and estimate free space for full paired
+  evidence with backups. Mixed sensory packets contain 256 steps per fibre
+  with four original sources. Use feedback_blocks.Reader for the new
+  plantar mode only. Extend the accounting to 16 intervals and four
+  vestibular sources plus eight sole fibres. Check all native captures,
+  spikes, delayed contacts, motor emissions and actual forces. Compare
+  profile on/off at fixed contact input and cut/touch within resolution.
+  No native launch yet. No standing, speed or physiology claim.
+
+HISTORICAL FOOT CONTACT AND FEEDBACK TIMING — 14 December 2026
 One independent visible PowerShell launch awaits Paul's report. Do not
 inspect this window, process, files or backup until its final footer.
 - feedback-cost-controls-20261214-73a1d6 at 5563bab. Initial D: backup

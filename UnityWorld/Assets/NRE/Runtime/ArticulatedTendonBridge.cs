@@ -20,6 +20,11 @@ namespace Nre.UnityWorld
         Reply last;
         PlantarContactCapture[] plantar;
         bool ownsDirectory, advanceAttempted;
+        [Serializable] sealed class CommandCost
+        {
+            public string sessionId, operation, stateHash, observationsHash;
+            public long sequence, physicsStep, frequency, admissionTicks, operationTicks, captureTicks, physicsTicks;
+        }
 
         ArticulatedTendonBridge(WorldController world) { this.world = world; }
         internal static IEnumerator Run(WorldController world) => new ArticulatedTendonBridge(world).Run();
@@ -78,10 +83,15 @@ namespace Nre.UnityWorld
                 bool stop = false;
                 try
                 {
+                    // Timing uses the player clock only. Neither a reply nor a
+                    // physical input contains a profiling counter.
+                    bool profile = world.MeasureMusclePathTime;
+                    long start = profile ? System.Diagnostics.Stopwatch.GetTimestamp() : 0;
                     // Capture() verifies the actual mechanics and pose before admission.
                     var current = Capture(last.operation, last.sequence, false);
                     MuscleHingeWire.Require(current.stateHash == last.stateHash, "Body moved outside its owner.");
                     var request = JsonUtility.FromJson<Request>(text); Validate(request, current, configuration, configurationHash);
+                    long admitted = profile ? System.Diagnostics.Stopwatch.GetTimestamp() : 0;
                     if (request.operation == "bind") owner.Bind(request.plantFingerprint);
                     if (request.operation == "prelude")
                     {
@@ -94,9 +104,22 @@ namespace Nre.UnityWorld
                         owner.Advance(request.expectedStep, request.stateHash, request.plantFingerprint, request.effortId,
                             request.tensions.ToDictionary(t => t.muscleId, t => (double)t.axialNewtons, StringComparer.Ordinal));
                     }
+                    long dispatched = profile ? System.Diagnostics.Stopwatch.GetTimestamp() : 0;
                     var after = Capture(request.operation, request.sequence, request.operation == "step" || request.operation == "prelude");
                     ValidateTransition(current, request, after, configuration, configurationHash);
-                    Write("reply-" + request.sequence.ToString("D6") + ".json", JsonUtility.ToJson(after));
+                    string replyJson = JsonUtility.ToJson(after);
+                    if (profile)
+                    {
+                        long end = System.Diagnostics.Stopwatch.GetTimestamp();
+                        Write("cost-" + request.sequence.ToString("D6") + ".json", JsonUtility.ToJson(new CommandCost {
+                            sessionId = after.sessionId, sequence = after.sequence, operation = after.operation,
+                            physicsStep = after.physicsStep, stateHash = after.stateHash, observationsHash = after.observationsHash,
+                            frequency = System.Diagnostics.Stopwatch.Frequency, admissionTicks = admitted - start,
+                            operationTicks = dispatched - admitted, captureTicks = end - dispatched,
+                            physicsTicks = advanceAttempted ? world.LastMusclePhysicsTicks : 0
+                        }));
+                    }
+                    Write("reply-" + request.sequence.ToString("D6") + ".json", replyJson);
                     last = after; waiting.Restart(); stop = request.operation == "stop";
                 }
                 catch (Exception error) { Fail(error); failed = true; }

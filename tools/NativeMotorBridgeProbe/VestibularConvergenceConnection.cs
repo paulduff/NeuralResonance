@@ -176,7 +176,9 @@ internal sealed class VestibularConvergenceConnection : IDisposable
                 if(time>=horizon)break; // The next packet may contain an exact-boundary event.
                 if(_timePolicy==CanalReceiverTimePolicy.ObservedHeadEndpoint&&time>ObservedHeadThroughMs)break;
                 if(count++==MaximumTicksPerFrame)throw new InvalidOperationException("Receiving frame capacity exceeded; preserve its completed prefix.");
-                var result=_receiver.ProcessStepAsync(new(tick,time,time-_through,new(),new Dictionary<BrainRhythm,double>(),0,NeuralSubstrates:_supply),0).GetAwaiter().GetResult();
+                StructureStepResult result;
+                using(NativeFeedbackCost.Enter(FeedbackPhase.NucleusStep))
+                    result=_receiver.ProcessStepAsync(new(tick,time,time-_through,new(),new Dictionary<BrainRhythm,double>(),0,NeuralSubstrates:_supply),0).GetAwaiter().GetResult();
                 _receiverSteps.Add(JsonSerializer.Serialize(result));_ticks=tick;_through=time;
                 _targetReadings?.Add(_receiver.ReadConvergentTargets(tick,time));
             }

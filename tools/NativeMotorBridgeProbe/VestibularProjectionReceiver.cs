@@ -239,7 +239,9 @@ internal sealed class VestibularProjectionReceiver : IDisposable
                     (_paired is null ? _engine.EnqueueSpikeBatchAsync(batch) :
                         _engine.EnqueuePairedSpinalBatch(_paired,batch)).GetAwaiter().GetResult();
                 }
-                var result=_engine.ProcessStepAsync(new(tick,through,through-start,new(),new Dictionary<BrainRhythm,double>(),0,NeuralSubstrates:_supply),0).GetAwaiter().GetResult();
+                StructureStepResult result;
+                using(NativeFeedbackCost.Enter(_structure==StructureId.ReticularFormation?FeedbackPhase.ReticularStep:FeedbackPhase.SpinalStep))
+                    result=_engine.ProcessStepAsync(new(tick,through,through-start,new(),new Dictionary<BrainRhythm,double>(),0,NeuralSubstrates:_supply),0).GetAwaiter().GetResult();
                 _steps.Add(JsonSerializer.Serialize(result));
                 if(_plantar is not null)_plantarTargets.Add(_engine.ReadConvergentTargets(tick,through));
                 var delivered=_deliveries.Skip(deliveryStart).ToArray();

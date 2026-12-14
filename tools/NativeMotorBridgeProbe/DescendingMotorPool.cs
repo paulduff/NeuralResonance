@@ -206,7 +206,9 @@ internal sealed class DescendingMotorPool
                 {
                     var state=cell.Source.Capture();double next=_epoch+checked(state.CompletedSamples+1)*state.SampleMs;
                     if(next>through)continue;
-                    var sample=cell.Lane is null?cell.Source.AdvanceOneSample():cell.Lane.AdvanceOneSample();
+                    ReceptorMotorSourceState sample;
+                    using(NativeFeedbackCost.Enter(FeedbackPhase.DetailedMotorSample))
+                        sample=cell.Lane is null?cell.Source.AdvanceOneSample():cell.Lane.AdvanceOneSample();
                     _samples.Add(new(cell.Definition.Identity.Instance,sample));count++;advanced=true;
                     if(count==MaximumSamplesPerFrame)break;
                 }
@@ -214,7 +216,9 @@ internal sealed class DescendingMotorPool
             }
             if(_outputAttached)foreach(var cell in _cells)
                 if(cell.Source.Capture().Cell.TimeMs>cell.Lane!.PublishedThroughNeuralMs)_batches.Add(cell.Lane.PublishCompleted());
-            bool more=CanAdvance();string json=EvidenceJson();
+            bool more=CanAdvance();
+            using var evidence=NativeFeedbackCost.Enter(FeedbackPhase.Evidence);
+            string json=EvidenceJson();
             return _pending=new(checked(++_sequence),json,Hash(json),Array.AsReadOnly(_batches.ToArray()),more);
         }
         catch(Exception e){_failure=e.ToString();throw;}

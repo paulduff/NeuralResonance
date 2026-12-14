@@ -44,6 +44,7 @@ internal sealed class NativeArticulatedBody : IAvatarMotorMechanicalBody
     internal bool Faulted => _faulted;
     // Hello owns sequence zero. Bind, inspect and keepalive reuse observations.
     internal long ObservationSequence { get; private set; }
+    internal long AcknowledgedSequence => _last.sequence;
     internal Reply Last => Copy(_last);
     internal Reply ReadAcknowledgedForSensory()
     {
@@ -125,10 +126,14 @@ internal sealed class NativeArticulatedBody : IAvatarMotorMechanicalBody
     private Reply Send(Request request)
     {
         Wire.Validate(request, _last, _configuration, _configurationHash);
-        _exchange.Publish(request);
-        var reply = Copy(_exchange.ReadReply(request.sequence));
-        ValidateReceipt(reply);
-        ValidateTransition(_last, request, reply, _configuration, _configurationHash);
+        using (NativeFeedbackCost.Enter(FeedbackPhase.CommandPublish)) _exchange.Publish(request);
+        Reply reply;
+        using (NativeFeedbackCost.Enter(FeedbackPhase.ReplyWaitAndDecode)) reply = Copy(_exchange.ReadReply(request.sequence));
+        using (NativeFeedbackCost.Enter(FeedbackPhase.ReplyValidation))
+        {
+            ValidateReceipt(reply);
+            ValidateTransition(_last, request, reply, _configuration, _configurationHash);
+        }
         if (request.operation is "prelude" or "step") ObservationSequence = reply.sequence;
         _last = reply; return reply;
     }

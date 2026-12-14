@@ -40,7 +40,14 @@ def analyse_peer(path,projection):
             assert head['PhysicsStep']==native['physicsStep']==body['After']['PhysicsStep']==k+1
             assert head['BodyStateSha256']==native['stateHash']==new['StateHash']
             assert head['ObservationsSha256']==native['observationsHash']==new['ObservationsHash']
-            assert native['operation']=='inspect' and native['sequence']==new['CommandSequence']+1
+            # This fixed peer has no keepalive. Prelude, bind, initial geometry
+            # and resume consume commands 1..4. Each interval inspects the
+            # starting pose, steps once, reads the new pose, then verifies
+            # that same endpoint before closing the motor interval.
+            assert held['CommandSequence']==(1 if k==1 else 4*k-2)
+            assert new['CommandSequence']==4*k+2
+            assert native['operation']=='inspect' and native['sequence']==new['CommandSequence']+2
+            assert native['lastAppliedEffortId']==body['Effort']['EffortId'].replace('-','')
             for endpoint in (held,new):
                 p=json.loads(endpoint['OriginalPointJson'])
                 assert p['sequence']==endpoint['CommandSequence'] and p['physicsStep']==endpoint['Load']['Step']

@@ -110,7 +110,10 @@ internal sealed class RecurrentMotorBodyConnection
                 // motor recipient could otherwise be blocked by its own output.
                 if(_motor.HasCompletedWork)
                 {
-                    var original=_motor.PublishCompleted();_motorFrames.Add(original);frames++;
+                    DescendingMotorFrame original;
+                    using(NativeFeedbackCost.Enter(FeedbackPhase.MotorPool))original=_motor.PublishCompleted();
+                    using var transfer=NativeFeedbackCost.Enter(FeedbackPhase.MotorTransport);
+                    _motorFrames.Add(original);frames++;
                     foreach(var batch in original.MotorBatches)
                     {
                         var receipt=_plant.Accept(batch);
@@ -120,11 +123,15 @@ internal sealed class RecurrentMotorBodyConnection
                     _motor.Acknowledge(original.Sha256);continue;
                 }
                 if(!_circuitMore)break;
+                using var recurrent=NativeFeedbackCost.Enter(FeedbackPhase.RecurrentAndRouting);
                 var neuronal=_circuit.PublishCompleted();_neuronal.Add(neuronal);frames++;
                 _circuitMore=neuronal.MoreKnownWork;_circuit.Acknowledge(neuronal.Sha256);
             }
             bool more=_circuitMore||_motor.HasCompletedWork;
-            var closed=more||!closeBodyInterval?(CausalMotorAdvance.WaitingForNeuronalCompleteness,(CausalMotorStep?)null):_plant.TryCompleteMotorInterval();
+            var closed=(CausalMotorAdvance.WaitingForNeuronalCompleteness,(CausalMotorStep?)null);
+            if(!more&&closeBodyInterval)
+                using(NativeFeedbackCost.Enter(FeedbackPhase.MuscleClosure))closed=_plant.TryCompleteMotorInterval();
+            using var archive=NativeFeedbackCost.Enter(FeedbackPhase.Evidence);
             string evidence=EvidenceJson(closed.Item1,closed.Item2,more,closeBodyInterval);
             return _pending=new(checked(++_sequence),evidence,Hash(evidence),closed.Item1,closed.Item2,more,closeBodyInterval);
         }

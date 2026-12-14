@@ -50,27 +50,75 @@ PEER_FILES=[
     'tools/NativeMotorBridgeProbe/VestibularProjectionReceiver.cs',
 ]
 PEER_COUNTS=dict(COUNTS,NativePlantarFeedbackTests=16)
+COST_BASE='4cf32c80bb58d5c590a9ddf93d0c877c454c77e5'
+COST_FILES=[
+    'UnityWorld/Assets/NRE/Runtime/ArticulatedTendonBridge.cs',
+    'UnityWorld/Assets/NRE/Runtime/WorldController.cs',
+    'tests/NeuralResonanceEngine.DNNE.Tests/NativeFeedbackCostTests.cs',
+    'tests/NeuralResonanceEngine.DNNE.Tests/NeuralResonanceEngine.DNNE.Tests.csproj',
+    'tools/NativeMotorBridgeProbe/DescendingMotorPool.cs',
+    'tools/NativeMotorBridgeProbe/NativeActiveFeedbackStudy.cs',
+    'tools/NativeMotorBridgeProbe/NativeArticulatedBody.cs',
+    'tools/NativeMotorBridgeProbe/NativeCanalMotorLoop.cs',
+    'tools/NativeMotorBridgeProbe/NativeFeedbackCost.cs',
+    'tools/NativeMotorBridgeProbe/NativeFeedbackKeepalive.cs',
+    'tools/NativeMotorBridgeProbe/Program.cs',
+    'tools/NativeMotorBridgeProbe/RecurrentMotorBodyConnection.cs',
+    'tools/NativeMotorBridgeProbe/ReticulospinalCircuit.cs',
+    'tools/NativeMotorBridgeProbe/VestibularConvergenceConnection.cs',
+    'tools/NativeMotorBridgeProbe/VestibularProjectionReceiver.cs',
+]
+COST_COUNTS=dict(PEER_COUNTS,NativeFeedbackCostTests=7)
+FAILED_PEER='plantar-peer-20261214-56aa59'
+FAILED_MANIFEST='7CCF72E8A08FD06225F5A9F16D4057093516A0F9972548D02523C03D2C827ECE'
+FAILED_REVIEW='81B59DCD8B2B7A5D376F8FA20F6C222BC0B93A7C4C23CB022B88B34F9679014C'
 
-def inventory(peer=False):
+def check_failed_peer(pkg):
+    review=pkg/'failed-review'
+    original=pkg/'failed-peer'
+    assert digest(review/'backup-manifest.json')==FAILED_REVIEW
+    assert digest(original/'backup-manifest.json')==FAILED_MANIFEST
+    r=read(review/'review.json')
+    assert r['originalStatus']=='FAILED' and r['operatorReportedCompletion'] and r['passedCases']==389
+    assert r['preservation']['manifestSha256']==FAILED_MANIFEST
+    assert read(original/'window-status.json')['Status']=='FAILED'
+    path=original/'plantar-peer/peer.jsonl.gz'
+    assert digest(path)==r['preservation']['retainedPeerSha256']
+    return path
+
+def saved_peer(pkg):
+    from analyse_plantar_peer import analyse_peer
+    path=check_failed_peer(pkg)
+    result=analyse_peer(path,PROJECTION)
+    write(pkg/'saved-peer.json',dict(**result,originalSha256=digest(path),originalStatus='FAILED',modelRerun=False))
+
+def specification(peer,cost):
+    if cost:
+        assert peer
+        return COST_BASE,COST_FILES,COST_COUNTS,396,'feedback-cost-controls-'
+    if peer:return PEER_BASE,PEER_FILES,PEER_COUNTS,389,'plantar-peer-'
+    return BASE,FILES,COUNTS,TOTAL,'shared-spinal-'
+
+def inventory(peer=False,cost=False):
     prior=h.COUNTS
     try:
-        h.COUNTS=PEER_COUNTS if peer else COUNTS
+        h.COUNTS=specification(peer,cost)[2]
         return h.inventory()
     finally:h.COUNTS=prior
 
-def prepare(peer=False):
+def prepare(peer=False,cost=False):
     assert not h.git('status','--porcelain'),'Commit source first.'
     revision=h.git('rev-parse','HEAD')
     assert revision==h.git('rev-parse','origin/main')
-    base,files,counts=(PEER_BASE,PEER_FILES,PEER_COUNTS) if peer else (BASE,FILES,COUNTS)
+    base,files,counts,total,prefix=specification(peer,cost)
     changed=h.git('diff','--name-only',base,revision,'--',*v.SCOPES).splitlines()
     assert sorted(changed)==sorted(files),changed
-    tests=inventory(peer)
+    tests=inventory(peer,cost)
     review=ROOT/'artifacts'/'recurrent-motor-20261204-2dd271-review'
     assert digest(review/'backup-manifest.json')==REVIEW
     route=ROOT/'artifacts'/'plantar-ingress-20261214-85ef65-review'
     assert digest(route/'backup-manifest.json')==INGRESS
-    name=('plantar-peer-' if peer else 'shared-spinal-')+datetime.now(timezone.utc).strftime('%Y%m%d')+'-'+uuid.uuid4().hex[:6]
+    name=prefix+datetime.now(timezone.utc).strftime('%Y%m%d')+'-'+uuid.uuid4().hex[:6]
     pkg=Path('D:/DNNE-build-work')/name
     backup=Path('D:/DNNE-desktop-runs/UnityWorld')/name
     assert not pkg.exists() and not backup.exists()
@@ -78,13 +126,19 @@ def prepare(peer=False):
     paired.archive_source(pkg,revision)
     paired.head.protected_copy(review,pkg/'review',['review.json','analysis.json'])
     paired.head.protected_copy(route,pkg/'route',['review.json','plantar-ingress.json'])
+    if cost:
+        paired.head.protected_copy(ROOT/'artifacts'/(FAILED_PEER+'-review'),pkg/'failed-review',['review.json'])
+        paired.head.protected_copy(Path('D:/DNNE-build-work')/FAILED_PEER,pkg/'failed-peer',
+            ['window-status.json','analyse.log','plantar-peer/peer.jsonl.gz','source/tools/analyse_plantar_peer.py'])
     shutil.copyfile(pkg/'source/tools/backup-unity-run.ps1',pkg/'backup-run.ps1')
     (pkg/'route.patch').write_bytes(subprocess.check_output(['git','diff',base,revision,'--',*v.SCOPES],cwd=ROOT))
     python=Path(sys.executable);dotnet=Path(shutil.which('dotnet'))
     write(pkg/'configuration.json',dict(Revision=revision,BaseRevision=base,ChangedFiles=changed,BackupDestination=str(backup),
         NoLiveMonitoring=True,SharedSpinalStudy=True,Histories=HISTORIES,
         PlantarPeerStudy=peer,ExpectedPeerIntervals=22 if peer else 0,
-        ExpectedTestCases=sum(counts.values()),ExpectedTestMethods=tests,NewControls=16 if peer else 13,ExistingControls=TOTAL if peer else TOTAL-13,
+        FeedbackCostControls=cost,PythonCostControls=8 if cost else 0,
+        ExpectedTestCases=total,ExpectedTestMethods=tests,NewControls=7 if cost else 16 if peer else 13,
+        ExistingControls=389 if cost else TOTAL if peer else TOTAL-13,
         TestFilter='|'.join('FullyQualifiedName~'+name for name in counts),
         PythonExecutable=str(python),PythonExecutableSha256=digest(python),PythonRuntime=h.python_runtime(),
         DotnetExecutable=str(dotnet),DotnetExecutableSha256=digest(dotnet),
@@ -94,9 +148,13 @@ def prepare(peer=False):
 def preflight(pkg):
     cfg=read(pkg/'configuration.json')
     peer=cfg.get('PlantarPeerStudy',False)
-    assert cfg['NoLiveMonitoring'] and cfg['SharedSpinalStudy'] and cfg['BaseRevision']==(PEER_BASE if peer else BASE)
-    assert sorted(cfg['ChangedFiles'])==sorted(PEER_FILES if peer else FILES) and cfg['ExpectedTestMethods']==inventory(peer)
-    assert cfg['ExpectedTestCases']==sum((PEER_COUNTS if peer else COUNTS).values())==(389 if peer else TOTAL)
+    cost=cfg.get('FeedbackCostControls',False)
+    base,files,counts,total,_=specification(peer,cost)
+    assert cfg['NoLiveMonitoring'] and cfg['SharedSpinalStudy'] and cfg['BaseRevision']==base
+    assert sorted(cfg['ChangedFiles'])==sorted(files) and cfg['ExpectedTestMethods']==inventory(peer,cost)
+    assert cfg['ExpectedTestCases']==sum(counts.values())==total
+    assert cfg.get('PythonCostControls',0)==(8 if cost else 0)
+    if cost:check_failed_peer(pkg)
     assert cfg['Histories']==HISTORIES and cfg.get('ExpectedPeerIntervals',0)==(22 if peer else 0)
     assert digest(pkg/'review/backup-manifest.json')==REVIEW and read(pkg/'review/review.json')['originalReticularEvents']==527
     assert digest(pkg/'route/backup-manifest.json')==INGRESS and read(pkg/'route/plantar-ingress.json')['deliveryCriteriaPassed']
@@ -230,5 +288,5 @@ def analyse(pkg):
 if __name__=='__main__':
     assert __debug__
     p=argparse.ArgumentParser();p.add_argument('stage');p.add_argument('package',nargs='?',type=Path);a=p.parse_args()
-    if a.stage in ('prepare','prepare-peer'):prepare(a.stage=='prepare-peer')
-    else:dict(preflight=preflight,runtime=v.epoch.runtime,analyse=analyse,**{'check-tests':paired.check_tests})[a.stage](a.package.resolve())
+    if a.stage in ('prepare','prepare-peer','prepare-cost'):prepare(a.stage!='prepare',a.stage=='prepare-cost')
+    else:dict(preflight=preflight,runtime=v.epoch.runtime,analyse=analyse,**{'check-tests':paired.check_tests,'saved-peer':saved_peer})[a.stage](a.package.resolve())

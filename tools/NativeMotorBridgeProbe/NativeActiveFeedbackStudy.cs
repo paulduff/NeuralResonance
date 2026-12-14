@@ -27,15 +27,21 @@ internal static class NativeActiveFeedbackStudy
         options.Converters.Add(new JsonStringEnumConverter());return options;
     }
     private static string Serialize(object value)=>JsonSerializer.Serialize(value,Json);
-    internal static void Run(string player,string inputs,string output,bool visible,bool mixed=false,bool plantar=false)
+    internal static void Run(string player,string inputs,string output,bool visible,bool mixed=false,bool plantar=false,bool profile=false)
     {
         Require(new[]{player,inputs,output}.All(Path.IsPathFullyQualified)&&File.Exists(player)&&Directory.Exists(inputs)&&
             !Directory.Exists(output)&&!File.Exists(output),"Use a frozen native player/input and a NEW absolute result directory.");
         var protocol=JsonSerializer.Deserialize<Protocol>(File.ReadAllText(Path.Combine(inputs,"protocol.json")),Json)!;
         Require(!plantar||mixed,"Plantar feedback requires both canal and otolith input.");
+        Require(!profile||plantar,"The cost observation is specific to the full plantar protocol.");
         var selectedVersion=plantar?NativePlantarFeedback.Version:mixed?NativeActiveVestibularInputs.MixedProtocol:Version;
         var cases=plantar?FootCases:Cases;
-        Require(protocol.Version==selectedVersion&&protocol.BodyIntervals==8&&protocol.Cases.SequenceEqual(cases),"Preserve the declared two-resolution, eight-interval inventory.");
+        // The original-height drop first loaded a foot at about 70 ms.
+        // Retain the existing vestibular control and carry the new plantar
+        // cases through the prelude plus sixteen intervals (about 85 ms).
+        int expectedIntervals=plantar?16:8;
+        Require(protocol.Version==selectedVersion&&protocol.BodyIntervals==expectedIntervals&&protocol.Cases.SequenceEqual(cases),
+            "Preserve the declared resolution and duration for this protocol.");
         using var population=JsonDocument.Parse(File.ReadAllText(Path.Combine(inputs,"population.json")));
         using var sensory=JsonDocument.Parse(File.ReadAllText(Path.Combine(inputs,"sensory.json")));
         NativeActiveVestibularInputs.Selection? selection=null;
@@ -66,7 +72,7 @@ internal static class NativeActiveFeedbackStudy
             foreach(var condition in cases)
             {
                 try{RunCase(player,output,protocol.BodyIntervals,condition,paths,population.RootElement,sensory.RootElement,
-                    originalGeometry.RootElement,quiet,catalog.RootElement,visible,selection,plantar);complete++;}
+                    originalGeometry.RootElement,quiet,catalog.RootElement,visible,selection,plantar,profile);complete++;}
                 catch(Exception error){Console.WriteLine("NATIVE FEEDBACK CASE FAILED "+condition.Name+": "+error);}
             }
             Write(Path.Combine(output,"result.json"),new{Version=selectedVersion,CompletedCases=complete,ExpectedCases=cases.Length,Completed=complete==cases.Length,
@@ -78,7 +84,7 @@ internal static class NativeActiveFeedbackStudy
     }
 
     private static void RunCase(string player,string output,int intervals,Condition condition,JsonElement[] paths,JsonElement population,
-        JsonElement sensory,JsonElement originalGeometry,JsonDocument[] quiet,JsonElement catalog,bool visible,NativeActiveVestibularInputs.Selection? selection,bool plantar)
+        JsonElement sensory,JsonElement originalGeometry,JsonDocument[] quiet,JsonElement catalog,bool visible,NativeActiveVestibularInputs.Selection? selection,bool plantar,bool profile)
     {
         Console.WriteLine("NATIVE ACTIVE FULL-POPULATION FEEDBACK "+condition.Name);
         string folder=Path.Combine(output,condition.Name);Directory.CreateDirectory(folder);Guid session=Guid.NewGuid();
@@ -96,6 +102,7 @@ internal static class NativeActiveFeedbackStudy
         foreach(var arg in new[]{"-logFile",Path.Combine(folder,"player.log"),"--neuronal-muscle-qualify","1",
             "--tendon-bridge",session.ToString("N"),"--tendon-config",configPath,"--output",folder})start.ArgumentList.Add(arg);
         if(plantar){start.ArgumentList.Add("--plantar-points");start.ArgumentList.Add("1");}
+        if(profile){start.ArgumentList.Add("--feedback-cost");start.ArgumentList.Add("1");}
         using var process=Process.Start(start)??throw new InvalidOperationException("Native player did not start.");
         NativePlantarFeedback? feet=null;
         NativeArticulatedBody? body=null;NativeArticulatedHeadInput? head=null;NativeFeedbackKeepalive? keepalive=null;
@@ -165,19 +172,48 @@ internal static class NativeActiveFeedbackStudy
                     o.Mount,o.Source.Source,o.Source.Fingerprint,Initial=o.Source.Capture()}),
                 Contacts=active.Fibres.Select(f=>new{f.Source.Source.CellId,f.Routes})});
             Console.WriteLine("Original passive body and all neuronal owners initialized paused; starting explicitly owned physical intervals.");
+            using var costs=profile?Lines(Path.Combine(folder,"cost.jsonl")):null;
+            if(plantar)Write(Path.Combine(folder,"cost-settings.json"),new{Version="native-feedback-cost-v1",Profile=profile,
+                Session=session,body.PhysicsStepMs,Visible=visible,Condition=condition,
+                MotorCells=plan.MotorBranch.Cells.Count,MotorContacts=plan.MotorBranch.Cells.Sum(c=>c.Contacts.Count),
+                UnitBindings=plan.Bindings.Count,Muscles=plan.Muscles.Count,VestibularFibres=active.Count,
+                PlantarFibres=feet!.Inputs.Count,Assumptions=assumptions,ProcessorCount=Environment.ProcessorCount,
+                CpuReference=true,LiveServices=false});
             loop.Resume();
+            long firstTimestamp=plantar?Stopwatch.GetTimestamp():0;
             while(closed<intervals)
             {
-                var frame=loop.PublishNext();frames.WriteLine(SavedJson(frame));publications++;
-                Require(ReferenceEquals(frame,loop.PublishNext()),"A repeated outer publication must retain the same frame without advancing owners.");
-                loop.Acknowledge(frame.Sha256);loop.Acknowledge(frame.Sha256);
-                if(frame.IntervalComplete)
+                long before=body.AcknowledgedSequence,first=publications,inspections=keepalive.InspectionCount;
+                using var counter=profile?new NativeFeedbackCost():null;
+                while(true)
                 {
-                    closed++;Record();Require(loop.Capture().CompletedIntervals==closed,"Body closure accounting differs.");
-                    Console.WriteLine("NATIVE ACTIVE FEEDBACK "+condition.Name+" interval "+closed+"/"+intervals+"; original publications "+publications);
+                    var frame=loop.PublishNext();
+                    using(NativeFeedbackCost.Enter(FeedbackPhase.Archive))frames.WriteLine(SavedJson(frame));
+                    publications++;
+                    Require(ReferenceEquals(frame,loop.PublishNext()),"A repeated outer publication must retain the same frame without advancing owners.");
+                    loop.Acknowledge(frame.Sha256);loop.Acknowledge(frame.Sha256);
+                    if(frame.IntervalComplete)
+                    {
+                        closed++;
+                        using(NativeFeedbackCost.Enter(FeedbackPhase.Archive))Record();
+                        using(NativeFeedbackCost.Enter(FeedbackPhase.StatusRead))
+                            Require(loop.Capture().CompletedIntervals==closed,"Body closure accounting differs.");
+                        break;
+                    }
+                    if(publications%4==0)Console.WriteLine("NATIVE ACTIVE FEEDBACK "+condition.Name+" interval "+(closed+1)+"; publication "+publications);
                 }
-                else if(publications%4==0)Console.WriteLine("NATIVE ACTIVE FEEDBACK "+condition.Name+" interval "+(closed+1)+"; publication "+publications);
+                if(counter is not null)
+                {
+                    var report=counter.Finish();
+                    costs!.WriteLine(Serialize(new{Closed=closed,Step=body.CompletedPhysicsStep,body.ObservationSequence,
+                        PreviousSequence=before,LastSequence=body.AcknowledgedSequence,Publications=publications-first,
+                        KeepaliveInspections=keepalive.InspectionCount-inspections,Report=report,
+                        WorkingSetBytes=Environment.WorkingSet,ManagedHeapBytes=GC.GetTotalMemory(false)}));
+                }
+                Console.WriteLine("NATIVE ACTIVE FEEDBACK "+condition.Name+" interval "+closed+"/"+intervals+"; original publications "+publications);
             }
+            if(plantar)Write(Path.Combine(folder,"cost-duration.json"),new{WallTicks=Stopwatch.GetTimestamp()-firstTimestamp,
+                Stopwatch.Frequency,CompletedIntervals=closed,BodyMs=closed*body.PhysicsStepMs});
             loop.Pause();var final=loop.Capture();Save(Path.Combine(folder,"final.json"),new{Loop=final,Motor=circuit.Motor!.Capture(),
                 Sensory=SensoryState(),Sources=active.Fibres.Select(f=>f.Source.Capture().Neuronal).ToArray(),keepalive.InspectionCount});
             if(feet is not null)

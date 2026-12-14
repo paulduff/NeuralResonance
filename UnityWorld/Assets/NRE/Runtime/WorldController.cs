@@ -83,10 +83,13 @@ public sealed class WorldController:MonoBehaviour {
    throw new InvalidOperationException("Invalid isolated physical sample owner.");
   StepCore();
  }
+ internal bool MeasureMusclePathTime {get;private set;}
+ internal long LastMusclePhysicsTicks {get;private set;}
  internal void ClaimMusclePathOwnership(object owner,float stepSeconds){
   if(owner==null||physicalSampleOwner!=null||!IsolatedQualification||Connected||Running||physicsSteps!=0||Argument("--neuronal-muscle-qualify")==null)
    throw new InvalidOperationException("Direct tendon ownership requires a fresh paused isolated body and its explicit mode.");
   if(float.IsNaN(stepSeconds)||float.IsInfinity(stepSeconds)||stepSeconds<=0||stepSeconds>StepSeconds)throw new ArgumentException("Invalid physical step.");
+  MeasureMusclePathTime=Argument("--feedback-cost")=="1"&&Argument("--plantar-points")=="1";
   physicalSampleOwner=owner;Avatar.EnableDirectTendonForces(stepSeconds);Status="Paused · declared direct tendon mechanics";
  }
  internal void StepForMusclePaths(object owner,Action applyForces){
@@ -94,7 +97,11 @@ public sealed class WorldController:MonoBehaviour {
    throw new InvalidOperationException("Invalid direct tendon step owner.");
   LastAppliedCommand=new MotorFrame();LegActuationApplied=false;
   float dt=Avatar.PhysicalStepSeconds;
-  Avatar.BeginStep();applyForces();Physics.Simulate(dt);physicsSteps=checked(physicsSteps+1);
+  Avatar.BeginStep();applyForces();
+  long start=MeasureMusclePathTime?System.Diagnostics.Stopwatch.GetTimestamp():0;
+  Physics.Simulate(dt);
+  if(MeasureMusclePathTime)LastMusclePhysicsTicks=System.Diagnostics.Stopwatch.GetTimestamp()-start;
+  physicsSteps=checked(physicsSteps+1);
   Avatar.AdvancePhysiology(dt);Avatar.SynchronizeSkin();
   if(!Avatar.IsFinite())throw new InvalidOperationException("Nonfinite direct tendon body state.");
  }

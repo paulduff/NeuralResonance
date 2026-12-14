@@ -126,7 +126,8 @@ internal sealed class NativeCanalMotorLoop
     internal NativeCanalMotorFrame PublishNext()
     {
         Healthy();if(_pending is not null)return _pending;
-        if(!_initialized||!_motor.Capture().Body.Running)throw new InvalidOperationException("The initialized world must be explicitly resumed.");
+        using(NativeFeedbackCost.Enter(FeedbackPhase.StatusRead))
+            if(!_initialized||!_motor.Capture().Body.Running)throw new InvalidOperationException("The initialized world must be explicitly resumed.");
         try
         {
             _keepalive?.InspectIfDue();
@@ -143,17 +144,25 @@ internal sealed class NativeCanalMotorLoop
                     for(long step=state.CompletedSteps;step<end;step++)
                     {
                         _keepalive?.InspectIfDue();
-                        var actual=_sensory.AdvanceNext(source.Source.CellId,step);
-                        _sensorySteps.Add(new(source.Source.CellId,actual.Original,source.Capture().Neuronal));
+                        OwnedVestibularAfferentStep actual;
+                        using(NativeFeedbackCost.Enter(FeedbackPhase.VestibularAdvance))
+                            actual=_sensory.AdvanceNext(source.Source.CellId,step);
+                        using(NativeFeedbackCost.Enter(FeedbackPhase.SensorySnapshot))
+                            _sensorySteps.Add(new(source.Source.CellId,actual.Original,source.Capture().Neuronal));
                         _keepalive?.InspectIfDue();
                     }
                 }
                 _finalSensoryChunk=_sources.All(s=>s.Capture().CompletedSteps==_targets[s.Source.CellId]);
-                _projected=_projection.PublishCompleted();_originalNucleus=_sensory.Capture().Pending!;
+                using(NativeFeedbackCost.Enter(FeedbackPhase.NucleusAndRouting))
+                    _projected=_projection.PublishCompleted();
+                using(NativeFeedbackCost.Enter(FeedbackPhase.StatusRead))_originalNucleus=_sensory.Capture().Pending!;
                 _keepalive?.InspectIfDue();
-                _receipts=_motor.AdmitSource(_projected);
-                foreach(var receipt in _receipts)_projection.Accept(receipt);
-                _projection.ReleaseSource(_projected.Sha256);_drainingMotor=true;
+                using(NativeFeedbackCost.Enter(FeedbackPhase.DescendingAdmission))
+                {
+                    _receipts=_motor.AdmitSource(_projected);
+                    foreach(var receipt in _receipts)_projection.Accept(receipt);
+                    _projection.ReleaseSource(_projected.Sha256);_drainingMotor=true;
+                }
             }
             _keepalive?.InspectIfDue();
             _motorFrame=_motor.PublishCompleted(closeBodyInterval:_finalSensoryChunk);
@@ -169,8 +178,11 @@ internal sealed class NativeCanalMotorLoop
             }
             else if(!_finalSensoryChunk&&_motorFrame.ClosedStep is not null)
                 throw new InvalidOperationException("Body closure preceded completion of its original peripheral interval.");
-            string json=EvidenceJson(complete);
-            return _pending=new(checked(++_sequence),json,VestibularProjectionOutbox.Hash(json),complete);
+            using(NativeFeedbackCost.Enter(FeedbackPhase.Evidence))
+            {
+                string json=EvidenceJson(complete);
+                return _pending=new(checked(++_sequence),json,VestibularProjectionOutbox.Hash(json),complete);
+            }
         }
         catch(Exception error){Fault(error);throw;}
     }
@@ -180,17 +192,22 @@ internal sealed class NativeCanalMotorLoop
         var prior=_sensory.Capture();
         if(prior.Pending is not null||prior.Sources.Any(s=>s.CompletedSteps!=s.AcknowledgedSteps||s.Actual.HasPendingInterval))
             throw new InvalidOperationException("Finish every original peripheral interval before another physical step.");
-        var advance=_motor.AdvanceBody();_physical=advance.Step;
-        if(advance.Outcome!=CausalBodyAdvance.Advanced||_physical is null)
-            throw new InvalidOperationException("Exactly one new actual physical interval is required.");
-        _observed=_head.ReadAcknowledgedEndpoint();
+        using(NativeFeedbackCost.Enter(FeedbackPhase.BodyAdvance))
+        {
+            var advance=_motor.AdvanceBody();_physical=advance.Step;
+            if(advance.Outcome!=CausalBodyAdvance.Advanced||_physical is null)
+                throw new InvalidOperationException("Exactly one new actual physical interval is required.");
+        }
+        using(NativeFeedbackCost.Enter(FeedbackPhase.HeadInput))_observed=_head.ReadAcknowledgedEndpoint();
         if(_observed.PhysicsStep!=_physical.After.PhysicsStep||_observed.PhysicalMs!=_physical.After.PhysicalTimeMs)
             throw new InvalidOperationException("Head observation does not belong to the actual acknowledged physical endpoint.");
         // The current physical step has been acknowledged. Hand off the
         // previous foot load once, before admitting the first nucleus packet.
-        _footInterval=_advanceFeet?.Invoke(_physical);
-        _mechanics=_sensory.ConsumeHeads(_sources.ToDictionary(s=>s.Source.CellId,
-            s=>_observed.Samples.Single(h=>h.SensorId==_sensorIds[s.Source.CellId]).Observation));
+        if(_advanceFeet is not null)
+            using(NativeFeedbackCost.Enter(FeedbackPhase.FootInput))_footInterval=_advanceFeet(_physical);
+        using(NativeFeedbackCost.Enter(FeedbackPhase.VestibularMechanics))
+            _mechanics=_sensory.ConsumeHeads(_sources.ToDictionary(s=>s.Source.CellId,
+                s=>_observed.Samples.Single(h=>h.SensorId==_sensorIds[s.Source.CellId]).Observation));
         _targets.Clear();
         foreach(var source in _sources)_targets.Add(source.Source.CellId,checked(source.Capture().CompletedSteps+source.Clock.SourceStepsPerInterval));
         _finalSensoryChunk=false;

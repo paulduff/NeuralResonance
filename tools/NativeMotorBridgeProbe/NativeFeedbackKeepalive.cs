@@ -42,6 +42,7 @@ internal sealed class NativeFeedbackKeepalive : IDisposable
         Healthy();long now=_wall.GetTimestamp();var elapsed=_wall.GetElapsedTime(_last,now);
         if(elapsed<TimeSpan.Zero)throw new InvalidOperationException("The keepalive wall clock went backwards.");
         if(elapsed<_interval)return false;
+        using var inspection=NativeFeedbackCost.Enter(FeedbackPhase.Keepalive);
         var before=_body.Last;var observed=_head.Last;
         try
         {

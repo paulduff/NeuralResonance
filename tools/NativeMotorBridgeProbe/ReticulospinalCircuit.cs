@@ -125,7 +125,9 @@ internal sealed class ReticulospinalCircuit : IDisposable
     private AfferentIngressReceipt AdmitOriginalPlantar(ObservedAfferentPacket packet)
     {
         Healthy();
-        bool retryOnly=_input is not null || _pending is not null || _motor?.Capture().Pending is not null;
+        bool retryOnly;
+        using(NativeFeedbackCost.Enter(FeedbackPhase.StatusRead))
+            retryOnly=_input is not null || _pending is not null || _motor?.Capture().Pending is not null;
         if(!retryOnly)RequireMotorAvailable();
         return _spinal.AdmitPlantar(packet,retryOnly);
     }
@@ -178,7 +180,9 @@ internal sealed class ReticulospinalCircuit : IDisposable
                 if(count<MaximumTransfersPerFrame&&_spinal.CanAdvance){Transfer(_spinalOut,_reticular,StructureId.SpinalCordMotor);count++;advanced=true;}
                 if(!advanced)break;
             }
-            bool more=_reticular.CanAdvance||_spinal.CanAdvance;string json=EvidenceJson();
+            bool more=_reticular.CanAdvance||_spinal.CanAdvance;
+            using var evidence=NativeFeedbackCost.Enter(FeedbackPhase.Evidence);
+            string json=EvidenceJson();
             return _pending=new(checked(++_sequence),json,Hash(json),more);
         }
         catch(Exception e){_failure=e.ToString();throw;}
@@ -216,6 +220,7 @@ internal sealed class ReticulospinalCircuit : IDisposable
     private void RequireMotorAvailable()
     {
         if(_motor is null)return;
+        using var read=NativeFeedbackCost.Enter(FeedbackPhase.StatusRead);
         var state=_motor.Capture();
         if(state.Failure is not null)throw new InvalidOperationException("Preserve the failed original motor owner.");
         if(state.Pending is not null)throw new InvalidOperationException("Acknowledge actual motor output before admitting more circuit work.");

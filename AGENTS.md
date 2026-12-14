@@ -1,3 +1,13 @@
+PAUSED FLOOR PLACEMENT LAUNCHED — 14 December 2026
+Two outstanding final footers. Do not access either study until Paul
+reports the relevant window complete.
+- vestibular-load-20261214-9e7771 at f6fb7f7 recorded-head response.
+- sole-start-20261214-0292ae at bc2d8cc paired original/floor starts.
+See docs/DNNE_Initial_Sole_Load_2026-12-14.md. 565cf6 is reviewed.
+Current live editor regional loads are estimates. Mark these clearly and
+avoid carrying old values forward when a foot reading is absent. No
+live or saved brain was used. Keep the full goal active.
+
 INDIVIDUAL FOOT IMPULSES REVIEWED — 14 December 2026
 Paul reported 565cf6 complete. Both copies verified, 4,426 files each,
 250 focused and eight build checks passed. At first loading both clocks

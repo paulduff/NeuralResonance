@@ -1,3 +1,11 @@
+ACTIVE CELL REVIEW — 14 December 2026
+Paul reported 8f9390 complete. All 293 checks passed, both copies and
+five-file review verified. Directional voltage changes and no active spikes
+over 0.125 ms. Both original Unity cases ended before either foot registered
+force. See docs/DNNE_Active_Vestibular_Inputs_2026-12-14.md.
+Only 15951b still awaits Paul's completion report at this checkpoint.
+No live monitoring. Preserve the original failure and protected captures.
+
 ACTIVE SENSORY COMPONENT WINDOW LAUNCHED — 14 December 2026
 Two reports outstanding at this checkpoint. Leave both unmonitored until Paul
 reports the respective final footer. This supersedes the one-window note below.

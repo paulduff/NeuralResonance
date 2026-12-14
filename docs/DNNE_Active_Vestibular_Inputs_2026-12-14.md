@@ -27,3 +27,19 @@ The active component suite covers an upright supported head, freely falling head
 Verify both copies, frozen sources, executed binaries where applicable, declared runtime, exact case inventory and saved numerical records. For `15951b` require the signal-specific status and preservation checks. For `8f9390` require the five physical records and four original fibre states plus the retained regression evidence. Treat diagnostic completion separately from firing.
 
 If both support an active comparison, first reuse the completed native head endpoints at both original resolutions. Preserve the original canal signals for matched comparison and declare all otolith directions, offsets, contacts and assumptions before launching. Keep the saved motion replay separate from a causal new Unity trial. Check the material-point acceleration, time spent supported, signed mechanical displacement, charge, observer voltage, source spikes, actual receptor arrivals and postsynaptic voltage. Never tune a threshold solely to produce a spike. The original eight-interval, two-tibialis-anterior study does not test standing or recovery.
+
+## Reviewed after the operator reported 8f9390 complete
+
+Both 3,043-file copies and 2,435 frozen source files verified. The five-file review and its D drive copy are named `active-vestibular-20261214-8f9390-review`. Reproducing the saved accounting gave the same analysis. All 293 cases passed. No active control crossed the original 0 mV observer threshold in 256 steps over 0.125 ms.
+
+| Prescribed motion | Observed axon end minus start in mV |
+| --- | ---: |
+| Upright, supported | +0.02069582 |
+| Free fall | effectively zero |
+| Positive roll | −0.00973377 |
+| Negative roll | +0.01014474 |
+| Lateral translation | −0.00401872 |
+
+The projected input, charge and signed electrical response are measurable. These brief controls use a declared projection and a shared reference cell model. They do not establish firing physiology, equilibrium under sustained loading or motor control.
+
+The completed 260ae9 head receipts add an important boundary condition. At steps 0 through 9 both feet report zero force at both resolutions. The left ear's downward gravito-inertial component is within 0.011 m/s² of zero at every derived endpoint. The visible foot boxes start above the floor. The original 40 ms feedback interval samples a drop before weight bearing. Preserve that as a free-motion control. Capture unforced motion through first load and unloading before interpreting silence as a defect in a neural pathway. A passive impact by itself cannot establish standing.

@@ -10,6 +10,11 @@ using Path=System.IO.Path;
 CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
 try
 {
+if (args.Length == 4 && args[0] == "--passive-foot-load")
+{
+    FootLoadStudy.Run(args[1], args[2], args[3]);
+    return;
+}
 if (args.Length == 6 && args[0] == "--hip-muscle-native" && args[5] is "visible" or "headless")
 {
     HipMuscleNativeStudy.Run(args[1], args[2], args[3], args[4], args[5] == "visible");

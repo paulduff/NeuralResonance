@@ -104,13 +104,16 @@ def critical_original():
         diagnosis='The reader requests sha256 for a population plan written with fingerprint. Both native case completion records exist; full accounting is not yet qualified.')
 
 
-def prepare():
+def prepare(signal=False):
     assert not h.git('status','--porcelain'), 'Commit clean authoring first.'
     revision = h.git('rev-parse','HEAD'); assert revision == h.git('rev-parse','origin/main')
     proof = critical_original(); declared = declaration(ROOT)
     original_cfg = h.read(ORIGINAL/'configuration.json')
     assert original_cfg['PythonRuntime'] == h.python_runtime()
-    name = 'native-feedback-reanalysis-'+datetime.now(timezone.utc).strftime('%Y%m%d')+'-'+uuid.uuid4().hex[:6]
+    if signal:
+        import native_feedback_signal
+        native_feedback_signal.prerequisite(ORIGINAL)
+    name = ('native-feedback-signal-' if signal else 'native-feedback-reanalysis-')+datetime.now(timezone.utc).strftime('%Y%m%d')+'-'+uuid.uuid4().hex[:6]
     package = Path('D:/DNNE-build-work')/name; backup = Path('D:/DNNE-desktop-runs/UnityWorld')/name
     assert not package.exists() and not backup.exists(); package.mkdir()
     subprocess.run(['git','archive','--format=zip','--output='+str(package/'source.zip'),revision],cwd=ROOT,check=True)
@@ -129,7 +132,7 @@ def prepare():
     h.write(package/'original-review.json',proof); h.write(package/'declaration.json',declared)
     files = [dict(Path=p.relative_to(package).as_posix(),Sha256=h.digest(p)) for p in sorted(package.rglob('*')) if p.is_file()]
     h.write(package/'configuration.json',dict(Revision=revision,PackageFiles=files,BackupDestination=str(backup),
-        NoLiveMonitoring=True,SavedActiveFeedbackReanalysis=True,OriginalCapture=str(ORIGINAL),OriginalRevision=ORIGINAL_REVISION,
+        NoLiveMonitoring=True,SavedActiveFeedbackReanalysis=True,SavedSignalStudy=signal,OriginalCapture=str(ORIGINAL),OriginalRevision=ORIGINAL_REVISION,
         OriginalManifestSha256=proof['originalManifestSha256'],ExpectedControls=CONTROL_COUNT,ExpectedControlMethods=controls_names(),
         ExpectedSourceSteps=393216,ExpectedCases=2,PythonExecutable=sys.executable,PythonExecutableSha256=h.digest(sys.executable),
         PythonRuntime=h.python_runtime(),NativeCaptureRerun=False,NativeBodyExecuted=False,SensoryModelExecuted=False,
@@ -153,6 +156,9 @@ def preflight(package):
     assert declaration(package/'source') == h.read(package/'declaration.json')
     assert critical_original() == h.read(package/'original-review.json')
     assert cfg['OriginalManifestSha256'] == h.digest(ORIGINAL/'backup-manifest.json')
+    if cfg.get('SavedSignalStudy'):
+        import native_feedback_signal
+        native_feedback_signal.prerequisite(ORIGINAL)
     print('Original failure metadata, exact reader scope and Python runtime preserved; full original-copy verification runs separately in this window. No model/test executed.',flush=True)
 
 
@@ -202,6 +208,10 @@ def controls(package):
 def analyse(package):
     assert h.read(package/'plan-controls.json')['passed']
     assert h.read(package/'original-preservation-before.json')['manifestSha256'] == h.read(package/'configuration.json')['OriginalManifestSha256']
+    if h.read(package/'configuration.json').get('SavedSignalStudy'):
+        import native_feedback_signal
+        native_feedback_signal.measure(ORIGINAL,package)
+        return
     import native_active_feedback_analysis as a
     print('Checking two SAVED Unity feedback cases and 393,216 sensory steps; no body, neuron or muscle is advanced.',flush=True)
     result = a.compare(ORIGINAL,output=package/'native-analysis.json')
@@ -212,9 +222,9 @@ def analyse(package):
 
 if __name__ == '__main__':
     assert __debug__
-    parser = argparse.ArgumentParser(); parser.add_argument('stage',choices=['prepare','preflight','verify-before','controls','analyse','verify-after'])
+    parser = argparse.ArgumentParser(); parser.add_argument('stage',choices=['prepare','prepare-signal','preflight','verify-before','controls','analyse','verify-after'])
     parser.add_argument('package',type=Path,nargs='?'); args = parser.parse_args()
-    if args.stage == 'prepare': prepare()
+    if args.stage in ('prepare','prepare-signal'): prepare(args.stage=='prepare-signal')
     else:
         package = args.package.resolve()
         {'preflight':preflight,'verify-before':verify_originals,'controls':controls,'analyse':analyse,

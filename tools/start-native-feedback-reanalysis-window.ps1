@@ -3,6 +3,7 @@ $ErrorActionPreference='Stop'
 . (Join-Path $PSScriptRoot '_start-dnne-project.ps1')
 $package=(Resolve-Path -LiteralPath $PackageDirectory).Path
 $configuration=Get-Content -LiteralPath (Join-Path $package 'configuration.json') -Raw | ConvertFrom-Json
+$signalStudy=($configuration.PSObject.Properties.Name -contains 'SavedSignalStudy') -and [bool]$configuration.SavedSignalStudy
 if(-not $configuration.NoLiveMonitoring -or -not $configuration.SavedActiveFeedbackReanalysis -or
    $configuration.ExpectedControls -ne 10 -or $configuration.ExpectedSourceSteps -ne 393216 -or $configuration.NativeCaptureRerun){throw 'Unexpected saved feedback study.'}
 function Sha([string]$Path){(Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash}
@@ -15,7 +16,8 @@ if(-not $InWindow){
  if(Test-Path -LiteralPath (Join-Path $package 'launch.json')){throw 'This package already has a launch record; preserve it.'}
  & (Join-Path $package 'backup-run.ps1') -Source $package -Destination $configuration.BackupDestination
  if(-not $?){throw 'Initial backup failed.'}
- $taskName='DNNE-Feedback-Reanalysis-'+[Guid]::NewGuid().ToString('N').Substring(0,12)
+ $prefix=if($signalStudy){'DNNE-Feedback-Signal-'}else{'DNNE-Feedback-Reanalysis-'}
+ $taskName=$prefix+[Guid]::NewGuid().ToString('N').Substring(0,12)
  $shell=Join-Path $env:SystemRoot 'System32/WindowsPowerShell/v1.0/powershell.exe'
  $arguments=@('-NoLogo','-NoProfile','-NoExit','-ExecutionPolicy','Bypass','-File',$PSCommandPath,'-InWindow','-LaunchTaskName',$taskName,'-PackageDirectory',$package)
  $action=New-ScheduledTaskAction -Execute $shell -Argument (($arguments | ForEach-Object {ConvertTo-ProcessArgument $_}) -join ' ') -WorkingDirectory $package
@@ -43,7 +45,7 @@ function Stage([string]$Name,[string]$LogName){
  if($nativeExit -ne 0){throw ($LogName+' exited '+$nativeExit)}
 }
 $status=[ordered]@{Status='RUNNING';ExitCode=$null;Revision=$configuration.Revision;NoLiveMonitoring=$true;
- SavedCaptureReanalysis=$true;PlanControlsPassed=$false;OriginalFeedbackAccountingPassed=$false;
+ SavedCaptureReanalysis=$true;SavedSignalStudy=$signalStudy;SignalReviewPassed=$false;PlanControlsPassed=$false;OriginalFeedbackAccountingPassed=$false;
  NativeCaptureRerun=$false;NativeBodyExecuted=$false;SensoryModelExecuted=$false;
  LiveBrainAccessed=$false;OldSavesLoaded=$false;OriginalNumericalLimitsChanged=$false;
  PhysiologicalFiringQualified=$false;NeuronalMotorAuthority=$false;AvatarStandingQualified=$false;
@@ -54,11 +56,20 @@ function Save-Status([string]$Stage){$status['Stage']=$Stage;$status | ConvertTo
 try{
  Start-Transcript -Path (Join-Path $package 'powershell.log') | Out-Null;$transcribing=$true
  Write-Host ('Results: '+$package)
+ if($signalStudy){
+  $Host.UI.RawUI.WindowTitle='DNNE saved sensory voltages - '+(Split-Path $package -Leaf)
+  Write-Host 'Tracing 393,216 original samples from canal displacement to nerve voltage and the recorded firing threshold.'
+  Write-Host 'The two inventory checks can each take several minutes. Progress is printed during frame decoding.'
+ }
  Write-Host 'Rechecking saved feedback only. Both original 11.45 GB copies are verified before and after analysis. No Unity, neuron or muscle will run.'
  Assert-Package;Save-Status 'preflight';Stage 'preflight' 'preflight.log'
  Save-Status 'original-preservation';Stage 'verify-before' 'original-before.log'
  Save-Status 'reader-controls';Stage 'controls' 'plan-controls.log';$status.PlanControlsPassed=$true
- Save-Status 'saved-feedback-analysis';Stage 'analyse' 'native-analysis.log';$status.OriginalFeedbackAccountingPassed=$true
+ if($signalStudy){
+  Save-Status 'saved-signal-analysis';Stage 'analyse' 'saved-signal.log';$status.SignalReviewPassed=$true
+ }else{
+  Save-Status 'saved-feedback-analysis';Stage 'analyse' 'native-analysis.log';$status.OriginalFeedbackAccountingPassed=$true
+ }
  $status.Status='DIAGNOSTICS_COMPLETE';$status.ExitCode=0
 }catch{$status.Status='FAILED';$status.ExitCode=1;$status['Error']=$_.Exception.ToString();Write-Host ('FAILED: '+$_.Exception.Message) -ForegroundColor Red}
 finally{
@@ -68,7 +79,7 @@ finally{
   Stage 'preflight' 'postflight.log';Assert-Package
   if(-not (Test-Path -LiteralPath (Join-Path $package 'original-preservation-before.json'))){throw 'Original complete preverification did not finish.'}
   Stage 'verify-after' 'original-after.log';$status['OriginalCapturesAndDependenciesPreserved']=$true
- }catch{$status.Status='FAILED';$status.ExitCode=1;$status.OriginalFeedbackAccountingPassed=$false;$status['PreservationError']=$_.Exception.ToString();Write-Host ('PRESERVATION FAILED: '+$_.Exception.Message) -ForegroundColor Red}
+ }catch{$status.Status='FAILED';$status.ExitCode=1;$status.OriginalFeedbackAccountingPassed=$false;$status.SignalReviewPassed=$false;$status['PreservationError']=$_.Exception.ToString();Write-Host ('PRESERVATION FAILED: '+$_.Exception.Message) -ForegroundColor Red}
  $status['CompletedUtc']=[DateTime]::UtcNow.ToString('o')
  if($transcribing){Stop-Transcript | Out-Null}
  Save-Status 'complete-before-backup'
@@ -77,5 +88,7 @@ finally{
  if($LaunchTaskName){Unregister-ScheduledTask -TaskName $LaunchTaskName -Confirm:$false -ErrorAction SilentlyContinue}
  Write-Host ('========== '+$status.Status+' ==========') -ForegroundColor Cyan
  Write-Host ('Results: '+$package)
- Write-Host 'Tell Orion the saved active-feedback outcome. Original event/force accounting, coupled accuracy, physiological control and Avatar standing are separate.'
+ if($signalStudy){
+  Write-Host 'Tell Orion the saved sensory voltage result. This measures recorded samples only. Firing physiology and standing remain unqualified.'
+ }else{Write-Host 'Tell Orion the saved active-feedback outcome. Original event/force accounting, coupled accuracy, physiological control and Avatar standing are separate.'}
 }

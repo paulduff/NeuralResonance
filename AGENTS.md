@@ -1,5 +1,7 @@
 SIGNED ANKLE ANALYSIS PREPARED — 14 December 2026
 See docs/DNNE_Ankle_Directions_2026-12-14.md. No analysis launched.
+Frozen ankle-moments-20261214-fbfc4a at 3a5fa5e, initial D backup
+verified with 2565 files plus manifest. Use its frozen launcher once.
 This uses only completed 998900 and 4c1b0c after source freeze.
 The 17 controls and saved comparison belong in a visible independent
 PowerShell window. Keep separate from any timing study. No additional

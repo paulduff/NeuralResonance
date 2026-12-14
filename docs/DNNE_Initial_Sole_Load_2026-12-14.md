@@ -52,3 +52,9 @@ Revision `d791e20ce4181c0aa1c7fd79e5a4463e9ad56581` was launched in the independ
 All 355 endpoints were recorded. The native scene comparison passed, including sleep thresholds and collision exclusions. The full geometry check detected a separate change on every link of every placed case. Position solver iterations fell from 24 to 6 and velocity iterations from 12 to 1. The scene description records global defaults, while the link records contain the actual per-body counts. Removing only those differences in the decoded review copy accounted for the entire mismatch after the original instance-ID normalization. The original recordings and verdict remain unchanged.
 
 Both feet recorded load by 10 ms. The first 45 ms contained 8 of 9 or 15 of 18 bilateral samples depending on the step, with zero other load. These observations remain confounded by the solver change. The next attempt must restore both counts before admission and preserve the full original geometry comparison.
+
+## Per-link verification retry
+
+Revision `eb9f00bc1d78aa46315e0ecf8da3cfbc3944cf19` restores the three recorded per-link settings after reactivation and compares the complete link descriptions using the same encoder as the native geometry record. The separate scene comparison remains in force. The saved analysis requires both pre-step captures to match exactly, both solver counts to match the controls for every link, and the entire original geometry and translation checks to pass. All three failed attempts remain protected.
+
+The Unity API compile succeeded with seven existing reply-field warnings. The frozen preparation retained the 266 checks and verified both original and changed solver counts from the prior recordings. Initial D drive backup verified 2,704 files plus manifest. Launched `sole-start-20261214-4c1b0c` as independent visible PowerShell task `DNNE-Plantar-Points-a249a4730854`. Await the final operator report before reviewing any results.

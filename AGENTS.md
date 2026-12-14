@@ -1,3 +1,22 @@
+SOLVER RETRY AND EDITOR SUPPORT — 14 December 2026
+Two final reports outstanding. Do not access windows, processes or outputs
+until Paul reports the corresponding window complete.
+- editor-support-20261214-ea0e01 at a010932. Review editor.log,
+  editor-display.json and focused.trx for 12 renderer and 17 managed cases.
+  See docs/DNNE_Editor_Support_2026-12-14.md.
+- sole-start-20261214-4c1b0c at eb9f00b. Review 266 focused cases, eight
+  build controls, all link and scene settings, 355 endpoints and support.
+  See docs/DNNE_Initial_Sole_Load_2026-12-14.md.
+Check both complete copies, Git, binaries and runtime after each report.
+40c4b7 and b42aa5 are reviewed failed placements. The last recorded early
+load with solver defaults 6/1 in place of 24/12. Keep that failure.
+59dd02 verified all 122,880 samples. Both time steps showed a sodium-
+dependent remote event at 100 and 400 pA. The 1,600 pA pulse also crossed
+when blocked. See docs/DNNE_Vestibular_Nerve_Current_2026-12-14.md.
+Next isolate hair-cell to calyx drive under natural motion. Preserve the
+original nonquantal model and observer. No live electrode, forced spikes,
+standing claim or old saves. Goal active.
+
 FLOOR PLACEMENT RETRY AND VESTIBULAR CURRENT CONTROL — 14 December 2026
 Paul reported 0292ae failed. Both 4,333-file copies verified. Both drop
 controls ran, then the placed case stopped at step zero. The collider

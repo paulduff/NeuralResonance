@@ -7,7 +7,7 @@ internal sealed record ConvergentAfferentInput(ObservedAfferentSource Source,IRe
 internal sealed record ConvergentAfferentProgress(ObservedAfferentSource Source,long CompletedStep,long LastOrdinal,
     double SafeThroughMs,AfferentIngressReceipt? LastReceipt);
 
-// Several original observed fibres converge on one actual vestibular population.
+// Several original observed fibres converge on one isolated receiving population.
 // Every fibre owns its event sequence and contact state. The slowest known
 // arrival horizon bounds the recipient; silence is explicit progress, not a rate.
 internal sealed class ConvergentAfferentIngress
@@ -30,6 +30,13 @@ internal sealed class ConvergentAfferentIngress
         _inputs=copied.Select(i=>new IsolatedAfferentIngress(i.Source,i.Routes))
             .OrderBy(i=>i.Source.InstanceKey,StringComparer.Ordinal).ThenBy(i=>i.Source.NeuronId,StringComparer.Ordinal).ToArray();
         var first=_inputs[0].Source;EpochMs=first.EpochMs;
+        if(_inputs.Any(i=>(i.Source.Plantar is null)!=(first.Plantar is null)))
+            throw new ArgumentException("Vestibular and plantar inputs require distinct receiving populations.");
+        // This isolated geometry declares separate receiving cells by side.
+        // Several fields of one foot may share a recipient, never a contact.
+        if(first.Plantar is not null&&_inputs.SelectMany(i=>i.Routes.Select(r=>(r.TargetCell,i.Source.Plantar!.Side)))
+            .GroupBy(t=>t.TargetCell).Any(g=>g.Select(t=>t.Side).Distinct().Count()>1))
+            throw new ArgumentException("Contralateral convergence requires a separate declared circuit.");
         if(_inputs.Any(i=>i.Source.SessionId!=first.SessionId||i.Source.EpochMs!=EpochMs)||
             _inputs.Select(i=>i.Source.CellId).Distinct().Count()!=_inputs.Length||
             _inputs.Select(i=>(i.Source.InstanceKey,i.Source.NeuronId)).Distinct().Count()!=_inputs.Length||
@@ -45,7 +52,7 @@ internal sealed class ConvergentAfferentIngress
         if(_bound)throw new InvalidOperationException("This convergence owner is already attached.");
         // Each original ingress enforces the same fresh full nucleus, explicit
         // instance and receiving-cell bounds before any state store is created.
-        foreach(var input in _inputs)input.Bind(profile,instance,neuronCount);
+        foreach(var input in _inputs)input.Bind(profile,instance,neuronCount,convergent:true);
         _bound=true;
     }
     internal IReadOnlyList<ConvergentAfferentProgress> Capture()=>Array.AsReadOnly(_inputs.Select(i=>
@@ -87,10 +94,11 @@ public sealed partial class StructureEngine
     {
         lock(_stateGate)
         {
-            if(_diagnosticAfferentConvergence is not { } convergence||_profile.StructureId!=StructureId.VestibularNuclei||
+            if(_diagnosticAfferentConvergence is not { } convergence||
+                _profile.StructureId is not (StructureId.VestibularNuclei or StructureId.SpinalCordMotor)||
                 !_instanceKey.StartsWith("isolated-",StringComparison.Ordinal)||tick<1||tick!=_lastProcessedTick||
                 !double.IsFinite(timeMs)||timeMs!=_lastBiologicalTimestampMs)
-                throw new InvalidOperationException("Require the exact completed tick of an isolated convergent vestibular nucleus.");
+                throw new InvalidOperationException("Require the exact completed tick of an isolated sensory recipient.");
             var cells=convergence.Inputs.SelectMany(input=>input.Routes).Select(route=>route.TargetCell)
                 .Distinct().Order().Select(index=>
             {

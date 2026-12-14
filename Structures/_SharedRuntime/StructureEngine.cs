@@ -211,7 +211,7 @@ public sealed partial class StructureEngine : IStructureHost, IDisposable
 		{
 			if(diagnosticAfferentIngress is not null||isolatedNeuronCount is not null||diagnosticSynapticTargets is not null||
 				diagnosticCorticalPrecision||diagnosticCorticalWarmStart||diagnosticRubralProjection is not null)
-				throw new ArgumentException("Convergent sensory ingress requires its own fresh full vestibular population.");
+				throw new ArgumentException("Convergent sensory ingress requires its own fresh full receiving population.");
 			diagnosticAfferentConvergence.Bind(profile,_instanceKey,_circuit.NeuronCount);
 			_diagnosticAfferentConvergence=diagnosticAfferentConvergence;
 		}

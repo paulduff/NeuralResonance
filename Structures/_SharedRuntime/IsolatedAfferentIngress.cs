@@ -8,7 +8,7 @@ internal sealed record AfferentDeliveryEvidence(Guid OriginalEventId,Guid Delive
 internal sealed record AfferentIngressReceipt(string PacketFingerprint,long SourceCompletedStep,double SourceCompletedMs,
     double TargetSafeThroughMs,IReadOnlyList<AfferentDeliveryEvidence> Deliveries);
 
-// Explicit, fresh isolated vestibular nucleus only. This is an in-process
+// Explicit, fresh isolated vestibular or convergent spinal receipt. This is an in-process
 // coupling boundary, not a service configuration switch or calibrated anatomy.
 internal sealed class IsolatedAfferentIngress
 {
@@ -27,6 +27,10 @@ internal sealed class IsolatedAfferentIngress
         ArgumentNullException.ThrowIfNull(source);ArgumentNullException.ThrowIfNull(routes);source.Validate();
         var copied=routes.ToArray();
         foreach(var r in copied){ArgumentNullException.ThrowIfNull(r);r.Validate(int.MaxValue);}
+        if(source.Plantar is not null)
+            foreach(var route in copied)ObservedPlantarOrigin.ValidateRoute(route);
+        else if(copied.Any(r=>r.ProjectionId==ObservedPlantarOrigin.CutaneousProjection))
+            throw new ArgumentException("Cutaneous contacts cannot be assigned to vestibular fibres.");
         copied=copied.OrderBy(r=>r.ProjectionId).ThenBy(r=>r.TargetCell).ToArray();
         if(copied.Length==0||copied.Length>256||copied.Select(r=>(r.ProjectionId,r.TargetCell)).Distinct().Count()!=copied.Length)
             throw new ArgumentException("Declare a bounded, distinct set of receiving synaptic contacts.");
@@ -34,13 +38,16 @@ internal sealed class IsolatedAfferentIngress
         if(!double.IsFinite(SafeThroughMs))throw new ArgumentException("Initial conduction horizon is unrepresentable.");
         Fingerprint=Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(new { Version,source,routes=copied })));
     }
-    internal void Bind(StructureProfile profile,string instance,int neuronCount)
+    internal void Bind(StructureProfile profile,string instance,int neuronCount,bool convergent=false)
     {
         string? path=Environment.GetEnvironmentVariable("NRE_SYNAPSE_STATE_DIR");
-        if(_bound||profile.StructureId!=StructureId.VestibularNuclei||!instance.StartsWith("isolated-",StringComparison.Ordinal)||
+        bool correctPopulation=Source.Plantar is null ? profile.StructureId==StructureId.VestibularNuclei :
+            convergent&&profile.StructureId==StructureId.SpinalCordMotor&&profile.NeuronModel=="Izhikevich"&&
+            profile.PlasticityRule=="STDP"&&instance.StartsWith(ObservedPlantarOrigin.SpinalInstancePrefix,StringComparison.Ordinal);
+        if(_bound||!correctPopulation||!instance.StartsWith("isolated-",StringComparison.Ordinal)||
             string.IsNullOrWhiteSpace(path)||!Path.IsPathFullyQualified(path)||File.Exists(path)||
             (Directory.Exists(path)&&Directory.EnumerateFileSystemEntries(path).Any())||Routes.Any(r=>r.TargetInstanceKey!=instance))
-            throw new InvalidOperationException("Observed sensory ingress requires its own fresh, explicitly addressed isolated vestibular nucleus.");
+            throw new InvalidOperationException("Observed sensory ingress requires its own fresh, explicitly addressed isolated receiving population.");
         foreach(var r in Routes)r.Validate(neuronCount);_bound=true;
     }
     internal bool IsRetry(ObservedAfferentPacket packet)=>LastReceipt?.PacketFingerprint==packet.Fingerprint;
@@ -58,7 +65,9 @@ internal sealed class IsolatedAfferentIngress
     }
     internal int Resolve(SpikeMessage message)
     {
-        if(message.SourceStructure!=StructureId.VestibularAfferents||message.TargetStructure!=StructureId.VestibularNuclei||
+        bool plantar=Source.Plantar is not null;
+        if(message.SourceStructure!=(plantar?StructureId.SomaticAfferents:StructureId.VestibularAfferents)||
+            message.TargetStructure!=(plantar?StructureId.SpinalCordMotor:StructureId.VestibularNuclei)||
             message.SourceInstanceKey!=Source.InstanceKey||message.SourceNeuronId!=Source.NeuronId||
             message.Neurotransmitter!=NTEnum.GLUTAMATE||message.IsFeedback||message.IsSyntheticBackground)
             throw new InvalidOperationException("Undeclared source reached the isolated sensory queue.");

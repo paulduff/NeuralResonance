@@ -1,5 +1,6 @@
 using System.Security.Cryptography;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 
 namespace NeuralResonanceEngine.Protocol;
 
@@ -10,6 +11,9 @@ public sealed record ObservedAfferentSource(Guid SessionId,Guid CellId,string In
 {
     public const string ObserverVersion="isolated-afferent-completed-step-observer-v1";
     public const long MaximumExactStep=9_007_199_254_740_991;
+    // Omit the extension entirely for existing vestibular identities and packet hashes.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)]
+    public ObservedPlantarOrigin? Plantar { get; init; }
     public void Validate()
     {
         if(SessionId==Guid.Empty||CellId==Guid.Empty||string.IsNullOrWhiteSpace(InstanceKey)||
@@ -18,6 +22,10 @@ public sealed record ObservedAfferentSource(Guid SessionId,Guid CellId,string In
             !double.IsFinite(EpochMs)||EpochMs<0||!double.IsFinite(StepMs)||StepMs<=0||
             !double.IsFinite(EpochMs+StepMs)||EpochMs+StepMs<=EpochMs)
             throw new ArgumentException("Explicit source epoch, cell, observation criterion and representable clock required.");
+        if(Plantar is null && (CableNodeId==ObservedPlantarOrigin.CableSite ||
+            InstanceKey.StartsWith("isolated-plantar-",StringComparison.Ordinal)))
+            throw new ArgumentException("A plantar source must retain its anatomical origin.");
+        Plantar?.Validate(this);
     }
     public double TimeAt(long step)
     {
@@ -27,11 +35,15 @@ public sealed record ObservedAfferentSource(Guid SessionId,Guid CellId,string In
         if(!double.IsFinite(time))throw new ArgumentException("Unrepresentable sensory clock.");
         return time;
     }
-    public Guid EventId(long ordinal)=>StableNeuralIdentity.Create(ObserverVersion,SessionId,CellId,
+    public Guid EventId(long ordinal)=>Plantar?.EventId(SessionId,CellId,ordinal)??StableNeuralIdentity.Create(ObserverVersion,SessionId,CellId,
         InstanceKey,NeuronId,CableNodeId,ObservationFingerprint,ordinal);
 }
 
-public sealed record ObservedAfferentEvent(Guid MessageId,long Ordinal,long CompletedStep,double CrossingTimeMs);
+public sealed record ObservedAfferentEvent(Guid MessageId,long Ordinal,long CompletedStep,double CrossingTimeMs)
+{
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)]
+    public int? InitiatingClusterSize { get; init; }
+}
 
 public sealed class ObservedAfferentPacket
 {
@@ -56,6 +68,8 @@ public sealed class ObservedAfferentPacket
         foreach(var e in copied)
         {
             if(e is null||e.Ordinal<=0||e.CompletedStep<=priorStep||e.CompletedStep>completedStep||
+                (source.Plantar is null ? e.InitiatingClusterSize is not null :
+                    e.InitiatingClusterSize is not (8 or 5 or 3 or 1) || e.CrossingTimeMs<=source.TimeAt(e.CompletedStep-1))||
                 (priorOrdinal!=0&&e.Ordinal!=checked(priorOrdinal+1))||e.MessageId!=source.EventId(e.Ordinal)||
                 !double.IsFinite(e.CrossingTimeMs)||e.CrossingTimeMs<priorTime||
                 e.CrossingTimeMs<source.TimeAt(e.CompletedStep-1)||e.CrossingTimeMs>source.TimeAt(e.CompletedStep)||
@@ -83,9 +97,14 @@ public sealed record ObservedAfferentRoute(Guid ProjectionId,string TargetInstan
     public SpikeMessage Message(ObservedAfferentSource source,ObservedAfferentEvent e)
     {
         source.Validate();Validate(int.MaxValue);
+        bool plantar=source.Plantar is not null;
+        if(plantar)ObservedPlantarOrigin.ValidateRoute(this);
+        else if(ProjectionId==ObservedPlantarOrigin.CutaneousProjection)
+            throw new ArgumentException("The cutaneous route requires a somatic fibre.");
         if(e.MessageId!=source.EventId(e.Ordinal))throw new ArgumentException("Event belongs to another source epoch.");
         var message=new SpikeMessage { MessageId=StableNeuralIdentity.Create("observed-afferent-delivery-v1",e.MessageId,ProjectionId,TargetInstanceKey,TargetCell),
-            TimestampMs=e.CrossingTimeMs,SourceStructure=StructureId.VestibularAfferents,TargetStructure=StructureId.VestibularNuclei,
+            TimestampMs=e.CrossingTimeMs,SourceStructure=plantar?StructureId.SomaticAfferents:StructureId.VestibularAfferents,
+            TargetStructure=plantar?StructureId.SpinalCordMotor:StructureId.VestibularNuclei,
             SourceInstanceKey=source.InstanceKey,SourceNeuronId=source.NeuronId,TargetNeuronId="observed-afferent-target-"+TargetCell.ToString(System.Globalization.CultureInfo.InvariantCulture),
             ProjectionId=ProjectionId,Neurotransmitter=NTEnum.GLUTAMATE,SpikeType=SpikeTypeEnum.ACTION_POTENTIAL,
             VesicleQuanta=ReleaseQuanta,ReuptakeRate=ReuptakeRate };

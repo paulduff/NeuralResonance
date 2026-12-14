@@ -1,3 +1,11 @@
+PAIRED FOOT INPUT LAUNCHED — 14 December 2026
+Two operator reports outstanding. Do not monitor either window or directory.
+- vestibular-load-20261214-9e7771 (f6fb7f7) replays head motion through contact.
+- plantar-input-20261214-19ac8f (6749e07) checks paired body/contact delivery.
+The latter compares 223 saved endpoints including a high impact that exceeds
+the former body validator range. No live world or brain. Keep goal active.
+See docs/DNNE_Plantar_Input_2026-12-14.md and the prior replay notes below.
+
 SAVED IMPACT SENSORY REPLAY LAUNCHED — 14 December 2026
 This supersedes the two outstanding reports below. Paul reported 6f5d22
 and 15951b complete. Both sets of source and backup files verified. Passive

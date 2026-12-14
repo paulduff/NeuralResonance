@@ -12,8 +12,8 @@ namespace NeuralResonanceEngine.DNNE.Tests;
 [Collection(EnvironmentVariableTestCollection.Name)]
 public sealed class ReticulospinalMotorBranchTests
 {
-    private const string Source="isolated-recurrent-motor-source",Pool="isolated-recurrent-motor-pool";
-    private static readonly Guid Session=Guid.Parse("82df81c7-bb87-4358-8eaa-c20c6804ea67");
+    internal const string Source="isolated-recurrent-motor-source",Pool="isolated-recurrent-motor-pool";
+    internal static readonly Guid Session=Guid.Parse("82df81c7-bb87-4358-8eaa-c20c6804ea67");
     private static readonly JsonSerializerOptions Options=new(){NumberHandling=JsonNumberHandling.AllowNamedFloatingPointLiterals};
     private static string Json(object value)=>JsonSerializer.Serialize(value,Options);
     private static string Hash(string text)=>VestibularProjectionOutbox.Hash(text);
@@ -45,11 +45,13 @@ public sealed class ReticulospinalMotorBranchTests
     {
         internal readonly ReticulospinalCircuit Circuit;
         internal readonly VestibularProjectionOutbox Input;
-        internal Fixture(bool branch=true,bool declared=true,ReticulospinalMotorBranch? plan=null)
+        internal Fixture(bool branch=true,bool declared=true,ReticulospinalMotorBranch? plan=null,
+            IReadOnlyList<ConvergentAfferentInput>? plantar=null)
         {
             Circuit=new(Source,"L",1000,.125,.125,.125,Path.Combine(Path.GetTempPath(),"nre-recurrent-motor",Guid.NewGuid().ToString("N")),
                 Catalog(StructureId.VestibularNuclei),Catalog(StructureId.ReticularFormation),Catalog(StructureId.SpinalCordMotor),
-                NeuralSubstrateSupply.ReferenceBath,declaredReticularOutput:declared?Map():null,motorBranch:branch?plan??Branch():null);
+                NeuralSubstrateSupply.ReferenceBath,declaredReticularOutput:declared?Map():null,motorBranch:branch?plan??Branch():null,
+                plantarInputs:plantar);
             Input=new(Source,"L",1000,.125,Circuit.InputRoutes,Circuit.InputRecipients);
         }
         internal VestibularProjectionFrame Stage(int end,bool driven=false)

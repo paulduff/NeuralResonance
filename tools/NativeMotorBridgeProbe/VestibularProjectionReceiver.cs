@@ -40,6 +40,13 @@ internal sealed class VestibularProjectionReceiver : IDisposable
     private readonly NeuralSubstrateSupply _supply;
     private readonly bool _conductionLookahead;
     private readonly IsolatedDescendingProjection? _declaredOutput;
+    private readonly ConvergentAfferentIngress? _plantar;
+    private readonly IsolatedSpinalProjections? _paired;
+    private readonly Dictionary<Guid,AfferentDeliveryEvidence> _plantarWaiting=[];
+    private readonly List<(ObservedAfferentPacket Packet,AfferentIngressReceipt Receipt)> _plantarAdmissions=[];
+    private readonly List<ContactLearningObservation> _plantarLearning=[];
+    private readonly List<ConvergentTickReading> _plantarTargets=[];
+    private int WaitingCount=>_waiting.Count+_plantarWaiting.Count;
     private readonly List<Held> _held=[];
     private readonly List<Waiting> _waiting=[];
     private readonly List<string> _steps=[];
@@ -58,7 +65,7 @@ internal sealed class VestibularProjectionReceiver : IDisposable
 
     internal VestibularProjectionReceiver(StructureId structure,string instance,string stateDirectory,double receiverStepMs,
         IEnumerable<VestibularProjectionInput> inputs,NeuralSubstrateSupply supply,int capacity=4096,bool conductionLookahead=false,
-        IsolatedDescendingProjection? declaredOutput=null)
+        IsolatedDescendingProjection? declaredOutput=null,IReadOnlyList<ConvergentAfferentInput>? plantarInputs=null)
     {
         ArgumentNullException.ThrowIfNull(inputs);ArgumentNullException.ThrowIfNull(supply);
         var definitions=inputs.ToArray();
@@ -85,6 +92,15 @@ internal sealed class VestibularProjectionReceiver : IDisposable
         _byFingerprint=_inputs.ToDictionary(i=>i.Definition.OutboxFingerprint,StringComparer.Ordinal);
         _instance=instance;_structure=structure;_step=receiverStepMs;_supply=supply;_capacity=capacity;_conductionLookahead=conductionLookahead;
         _declaredOutput=declaredOutput;
+        if(plantarInputs is not null)
+        {
+            _plantar=new(plantarInputs);
+            if(structure!=StructureId.SpinalCordMotor || _plantar.EpochMs!=_epoch ||
+                _plantar.Inputs.Any(i=>i.Source.Plantar is null || i.Routes.Any(r=>r.TargetInstanceKey!=instance)))
+                throw new ArgumentException("Require original touch fibres directed to this spinal population at its epoch.");
+            _paired=new(_inputs.SelectMany(i=>i.Definition.Projections.Select(p=>
+                (i.Definition.SourceStructure,i.Definition.SourceInstance,p))));
+        }
         lock(ConstructionGate)
         {
             if(File.Exists(stateDirectory)||Directory.Exists(stateDirectory)&&Directory.EnumerateFileSystemEntries(stateDirectory).Any())
@@ -96,16 +112,20 @@ internal sealed class VestibularProjectionReceiver : IDisposable
                 _engine=new(new(structure,"Izhikevich",structure==StructureId.ReticularFormation?"HomeostaticGain":"STDP",
                     "Isolated execution of the existing reticular/spinal receiving profile; physiology unqualified.",
                     structure==StructureId.ReticularFormation?new(2,10):new(1,4),capacity),null,
-                    diagnosticDescendingProjection:declaredOutput);
+                    diagnosticDescendingProjection:declaredOutput,diagnosticAfferentConvergence:_plantar,pairedSpinal:_paired);
             }
             finally{Environment.SetEnvironmentVariable("NRE_SYNAPSE_STATE_DIR",directory);Environment.SetEnvironmentVariable("SERVICE_INSTANCE",previous);}
         }
         _engine.RubralInputObserver=_deliveries.Add;
+        if(_plantar is not null)
+            _engine.ContactLearningObserver=d=>{if(d.Source==StructureId.SomaticAfferents)_plantarLearning.Add(d);};
         foreach(var input in _inputs)input.MinimumDelayMs=_engine.MinimumIsolatedProjectionDelayMs(input.Definition.SourceStructure);
         Fingerprint=Hash(JsonSerializer.Serialize(new{Version,structure,instance,receiverStepMs,supply,capacity,conductionLookahead,
             Inputs=_inputs.Select(i=>new{i.Definition,i.MinimumDelayMs}),MaximumTicksPerFrame,MaximumHeldPackets}));
         if(declaredOutput is not null)Fingerprint=Hash(JsonSerializer.Serialize(new
             {Version="owned-nucleus-declared-output-v1",OriginalOwner=Fingerprint,OutputAnatomy=declaredOutput.Fingerprint}));
+        if(_plantar is not null)Fingerprint=Hash(JsonSerializer.Serialize(new
+            {Version="shared-plantar-spinal-v1",OriginalOwner=Fingerprint,Plantar=_plantar.Fingerprint,Descending=_paired!.Fingerprint}));
     }
 
     internal IReadOnlyList<DescendingPrimaryOutput> DescribePrimaryMotorOutputs()
@@ -120,6 +140,23 @@ internal sealed class VestibularProjectionReceiver : IDisposable
         Healthy();
         if(_declaredOutput is null)throw new InvalidOperationException("No original motor anatomy was declared.");
         return _engine.DescribeDeclaredDescendingContacts();
+    }
+
+    internal AfferentIngressReceipt AdmitPlantar(ObservedAfferentPacket packet,bool retryOnly=false)
+    {
+        Healthy();ArgumentNullException.ThrowIfNull(packet);
+        if(_plantar is null)throw new InvalidOperationException("No touch pathways attached.");
+        var input=_plantar.ForPacket(packet);
+        if(input.IsRetry(packet))return input.LastReceipt!;
+        if(retryOnly || _pending is not null)throw new InvalidOperationException("Acknowledge retained circuit work first.");
+        if(_plantarAdmissions.Count>=MaximumHeldPackets ||
+            checked(packet.Events.Count*input.Routes.Count)>_capacity-WaitingCount)
+            throw new InvalidOperationException("Spinal contact capacity exceeded before admission.");
+        var receipt=_engine.EnqueueConvergentAfferentPacketAsync(packet).GetAwaiter().GetResult();
+        _plantarAdmissions.Add((packet,receipt));
+        foreach(var delivery in receipt.Deliveries)_plantarWaiting.Add(delivery.DeliveryId,delivery);
+        _admissions++;
+        return receipt;
     }
 
     internal VestibularProjectionReceipt Admit(VestibularProjectionPacket packet)
@@ -142,7 +179,7 @@ internal sealed class VestibularProjectionReceiver : IDisposable
         if(packet.SourceSequence!=checked(input.Sequence+1)||start!=input.Ticks||end<start||end-start>4096||
             !double.IsFinite(through)||through!=input.Definition.EpochMs+end*input.Definition.StepMs||events.GetArrayLength()!=packet.EventCount)
             throw new ArgumentException("Source sequence, original clock or event accounting differs.");
-        if(_held.Count>=MaximumHeldPackets||packet.EventCount>_capacity-_waiting.Count)
+        if(_held.Count>=MaximumHeldPackets||packet.EventCount>_capacity-WaitingCount)
             throw new InvalidOperationException("Recipient ownership capacity exceeded; no packet was consumed.");
         var held=new Held(packet,packet.EventCount);var candidate=new List<Waiting>();var ids=new HashSet<Guid>();
         foreach(var row in events.EnumerateArray())
@@ -194,14 +231,29 @@ internal sealed class VestibularProjectionReceiver : IDisposable
                 // not change the engine heap or equal-time contact order.
                 _dispatching=_waiting.Where(w=>w.Arrival<=through).OrderBy(w=>w.Arrival).ThenBy(w=>w.MessageJson,StringComparer.Ordinal).ToArray();
                 int deliveryStart=_deliveries.Count;
-                if(_dispatching.Length>0)_engine.EnqueueSpikeBatchAsync(_dispatching.Select(w=>JsonSerializer.Deserialize<SpikeMessage>(w.MessageJson)!).ToArray()).GetAwaiter().GetResult();
+                if(_dispatching.Length>0)
+                {
+                    var batch=_dispatching.Select(w=>JsonSerializer.Deserialize<SpikeMessage>(w.MessageJson)!).ToArray();
+                    (_paired is null ? _engine.EnqueueSpikeBatchAsync(batch) :
+                        _engine.EnqueuePairedSpinalBatch(_paired,batch)).GetAwaiter().GetResult();
+                }
                 var result=_engine.ProcessStepAsync(new(tick,through,through-start,new(),new Dictionary<BrainRhythm,double>(),0,NeuralSubstrates:_supply),0).GetAwaiter().GetResult();
                 _steps.Add(JsonSerializer.Serialize(result));
+                if(_plantar is not null)_plantarTargets.Add(_engine.ReadConvergentTargets(tick,through));
                 var delivered=_deliveries.Skip(deliveryStart).ToArray();
-                if(result.Ack.StructureId!=_structure||result.Ack.Tick!=tick||delivered.Length!=_dispatching.Length)
+                int due=_plantarWaiting.Count==0?0:_plantarWaiting.Values.Count(d=>d.ScheduledArrivalMs<=through);
+                if(result.Ack.StructureId!=_structure||result.Ack.Tick!=tick||delivered.Length!=_dispatching.Length+due)
                     throw new InvalidOperationException("Actual receiving step or contact delivery is incomplete.");
                 foreach(var d in delivered)
                 {
+                    if(_plantarWaiting.TryGetValue(d.OriginalMessageId,out var input))
+                    {
+                        if(input.ScheduledArrivalMs>through||input.ScheduledArrivalMs!=d.ArrivalAtMs||d.AppliedAtMs!=d.ArrivalAtMs||
+                            input.ContactId!=d.ReceivingContactId||input.TargetCell!=d.ActualTargetIndex||
+                            input.ProjectionId!=ObservedPlantarOrigin.CutaneousProjection)
+                            throw new InvalidOperationException("Touch input missed its spinal contact or conduction time.");
+                        continue;
+                    }
                     var w=_dispatching.SingleOrDefault(w=>w.Id==d.OriginalMessageId);
                     if(w is null||d.OriginalJson!=w.MessageJson||d.ArrivalAtMs!=w.Arrival||d.AppliedAtMs!=w.Arrival||
                         d.ReceivingContactId==Guid.Empty||d.ActualTargetIndex<0||string.IsNullOrWhiteSpace(d.ActualTarget))
@@ -209,6 +261,7 @@ internal sealed class VestibularProjectionReceiver : IDisposable
                 }
                 if(delivered.Select(d=>d.OriginalMessageId).Distinct().Count()!=delivered.Length)
                     throw new InvalidOperationException("An original contact event was integrated twice.");
+                if(_plantar is not null)foreach(var d in delivered)_plantarWaiting.Remove(d.OriginalMessageId);
                 foreach(var w in _dispatching){_waiting.Remove(w);w.Owner.Remaining--;}
                 _dispatching=[];_ticks=tick;
             }
@@ -221,18 +274,37 @@ internal sealed class VestibularProjectionReceiver : IDisposable
         Healthy();if(_pending is null&&_lastReleased is not null&&_lastReleased==frameSha256)return;
         if(_pending is null||frameSha256!=_pending.Sha256)throw new ArgumentException("Acknowledge the exact retained neuronal output.");
         _lastReleased=frameSha256;_pending=null;_releasedAdmissions=_admissions;_steps.Clear();_deliveries.Clear();
+        _plantarAdmissions.Clear();_plantarTargets.Clear();_plantarLearning.Clear();
         _held.RemoveAll(h=>h.Remaining==0);
     }
     internal VestibularRecipientStatus Capture()
-    {Owner();return new(_ticks,Time(_ticks),_inputs.Min(i=>i.Through),PermittedThrough(),Progress(),_waiting.Count,_pending,_failure,EvidenceJson(),_engine.ObserveIsolatedProjectionRecipient());}
+    {Owner();return new(_ticks,Time(_ticks),KnownThrough(),PermittedThrough(),Progress(),WaitingCount,_pending,_failure,EvidenceJson(),_engine.ObserveIsolatedProjectionRecipient());}
+    private double KnownThrough()
+    {
+        double known=_inputs.Min(i=>i.Through);
+        return _plantar is null?known:Math.Min(known,_plantar.Capture().Min(p=>p.Source.EpochMs+p.CompletedStep*p.Source.StepMs));
+    }
     private IReadOnlyList<VestibularRecipientProgress> Progress()=>Array.AsReadOnly(_inputs.Select(i=>
         new VestibularRecipientProgress(i.Definition.SourceInstance,i.Sequence,i.Ticks,i.Through,i.Receipt)).ToArray());
-    private string EvidenceJson()=>JsonSerializer.Serialize(new{Version,Fingerprint,SourceStructure=_structure,SourceInstance=_instance,
+    private string EvidenceJson()
+    {
+        string original=JsonSerializer.Serialize(new{Version,Fingerprint,SourceStructure=_structure,SourceInstance=_instance,
         CompletedTicks=_ticks,CompletedThroughMs=Time(_ticks),PermittedThroughMs=PermittedThrough(),ConductionLookahead=_conductionLookahead,
         Sources=Progress(),OwnedPackets=_held.Select(h=>new{h.Packet,h.Remaining}),
         WaitingEvents=_waiting.Select(w=>new{PacketSha256=w.Owner.Packet.Sha256,w.MessageJson,w.Arrival}),
         DispatchingEvents=_dispatching.Select(w=>new{PacketSha256=w.Owner.Packet.Sha256,w.MessageJson,w.Arrival}),
         ReceiverStepJson=_steps,ActualDeliveries=_deliveries,Failure=_failure});
+        if(_plantar is null)return original;
+        var root=JsonSerializer.Deserialize<Dictionary<string,JsonElement>>(original)!;
+        root.Add("Plantar",JsonSerializer.SerializeToElement(new
+        {
+            _plantar.Fingerprint,_plantar.SafeThroughMs,Progress=_plantar.Capture(),
+            Admissions=_plantarAdmissions.Select(a=>new{a.Packet,a.Receipt}),
+            Waiting=_plantarWaiting.Values.OrderBy(d=>d.ScheduledArrivalMs).ThenBy(d=>d.DeliveryId),
+            Targets=_plantarTargets,Learning=_plantarLearning
+        }));
+        return JsonSerializer.Serialize(root);
+    }
     private double Time(long tick)=>_epoch+tick*_step;
     private double PermittedThrough()
     {
@@ -242,6 +314,7 @@ internal sealed class VestibularProjectionReceiver : IDisposable
         // unknown arrival, rather than assuming strictness survives addition.
         double result=_inputs.Min(i=>_conductionLookahead?
             Math.BitDecrement(Math.BitIncrement(i.Through)+i.MinimumDelayMs):i.Through);
+        if(_plantar is not null)result=Math.Min(result,Math.BitDecrement(_plantar.SafeThroughMs));
         if(!double.IsFinite(result))throw new InvalidOperationException("Known arrival horizon is not representable.");
         return result;
     }

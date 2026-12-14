@@ -189,7 +189,8 @@ public sealed partial class StructureEngine : IStructureHost, IDisposable
 		bool diagnosticCorticalPrecision = false, bool diagnosticCorticalWarmStart = false,
 		IsolatedRubralProjection? diagnosticRubralProjection = null,IsolatedAfferentIngress? diagnosticAfferentIngress = null,
 		ConvergentAfferentIngress? diagnosticAfferentConvergence = null,
-		IsolatedDescendingProjection? diagnosticDescendingProjection = null)
+		IsolatedDescendingProjection? diagnosticDescendingProjection = null,
+		IsolatedSpinalProjections? pairedSpinal = null)
 	{
 		_profile = profile;
 		_instanceKey = SynapsePersistenceStore.ResolveInstanceKey(profile.StructureId);
@@ -206,6 +207,13 @@ public sealed partial class StructureEngine : IStructureHost, IDisposable
 				throw new InvalidOperationException("Descending anatomy requires its own fresh full-size isolated brainstem population.");
 			diagnosticDescendingProjection.ValidateFor(profile.StructureId, _circuit.NeuronCount);
 			_diagnosticDescendingProjection = diagnosticDescendingProjection;
+		}
+		if(pairedSpinal is not null)
+		{
+			if(profile.StructureId!=StructureId.SpinalCordMotor || diagnosticAfferentConvergence is null ||
+				diagnosticAfferentConvergence.Inputs.Any(i=>i.Source.Plantar is null))
+				throw new ArgumentException("Pairing requires original cutaneous inputs to an isolated spinal population.");
+			_pairedSpinal=pairedSpinal;
 		}
 		if(diagnosticAfferentConvergence is not null)
 		{
@@ -329,6 +337,8 @@ public sealed partial class StructureEngine : IStructureHost, IDisposable
 			fingerprint = StableNeuralIdentity.Create(fingerprint,IsolatedAfferentIngress.Version,_diagnosticAfferentIngress.Fingerprint).ToString("N");
 		if (_diagnosticAfferentConvergence is not null)
 			fingerprint = StableNeuralIdentity.Create(fingerprint,ConvergentAfferentIngress.Version,_diagnosticAfferentConvergence.Fingerprint).ToString("N");
+		if (_pairedSpinal is not null)
+			fingerprint = StableNeuralIdentity.Create(fingerprint,"paired-spinal-projection-v1",_pairedSpinal.Fingerprint).ToString("N");
 		_synapseStore = new SynapsePersistenceStore(profile.StructureId, fingerprint,
 			_diagnosticCorticalPrecision ? profile.PlasticityRule : null);
 		try
@@ -386,6 +396,11 @@ public sealed partial class StructureEngine : IStructureHost, IDisposable
 		cancellationToken.ThrowIfCancellationRequested();
 		if(_diagnosticAfferentIngress is not null||_diagnosticAfferentConvergence is not null)
 			throw new InvalidOperationException("This isolated recipient accepts only its contiguous observed sensory packets.");
+		return EnqueueValidatedBatch(messages);
+	}
+
+	private ValueTask<int> EnqueueValidatedBatch(IReadOnlyList<SpikeMessage> messages)
+	{
 		if (messages.Count == 0)
 		{
 			throw new ArgumentException("Spike batch must contain at least one spike.", nameof(messages));
@@ -1074,7 +1089,13 @@ public sealed partial class StructureEngine : IStructureHost, IDisposable
 	private int ResolveInboundNeuronIndex(SpikeMessage message)
 	{
 		if(_diagnosticAfferentIngress is not null)return _diagnosticAfferentIngress.Resolve(message);
-		if(_diagnosticAfferentConvergence is not null)return _diagnosticAfferentConvergence.Resolve(message);
+		if(_diagnosticAfferentConvergence is not null)
+		{
+			if(_pairedSpinal is null || message.SourceStructure==StructureId.SomaticAfferents)
+				return _diagnosticAfferentConvergence.Resolve(message);
+			_pairedSpinal.Validate(message);
+			// Preserve the ordinary descending target and contact mapping below.
+		}
 		if (_diagnosticSynapticTargets is not null && _diagnosticSynapticTargets.TryResolve(message, out var declaredTarget))
 			return declaredTarget;
 		if (message.SourceStructure == _profile.StructureId &&

@@ -1,11 +1,52 @@
 using System.Text.Json;
 using NeuralResonanceEngine.Protocol;
+using NeuralResonanceEngine.Shared.Contracts;
+
+// Only the isolated receiving owner may combine these already-routed
+// descending messages with the typed cutaneous packets. The ordinary
+// public spike inlet stays closed for every observed sensory preparation.
+internal sealed class IsolatedSpinalProjections
+{
+    private readonly HashSet<(StructureId,string,Guid)> _allowed;
+    internal string Fingerprint { get; }
+
+    internal IsolatedSpinalProjections(IEnumerable<(StructureId Source,string Instance,SynapticConnection Route)> routes)
+    {
+        var selected=routes.OrderBy(r=>r.Source).ToArray();
+        if(selected.Length!=2 || selected.Select(r=>r.Instance).Distinct(StringComparer.Ordinal).Count()!=2 ||
+            selected.Select(r=>r.Route.SynapseId).Distinct().Count()!=2 ||
+            !selected.Select(r=>r.Source).ToHashSet().SetEquals([StructureId.VestibularNuclei,StructureId.ReticularFormation]) ||
+            selected.Any(r=>!r.Instance.StartsWith("isolated-",StringComparison.Ordinal) ||
+                r.Route.Target!=StructureId.SpinalCordMotor || r.Route.SynapseId==Guid.Empty ||
+                r.Route.SynapseId==ObservedPlantarOrigin.CutaneousProjection))
+            throw new ArgumentException("Require the two original nucleus and reticular projections into spinal cells.");
+        _allowed=selected.Select(r=>(r.Source,r.Instance,r.Route.SynapseId)).ToHashSet();
+        Fingerprint=PhysicalSampleProtocol.Digest(JsonSerializer.Serialize(selected.Select(r=>new{r.Source,r.Instance,r.Route})));
+    }
+
+    internal void Validate(SpikeMessage m)
+    {
+        if(m.TargetStructure!=StructureId.SpinalCordMotor || m.IsSyntheticBackground ||
+            !_allowed.Contains((m.SourceStructure,m.SourceInstanceKey,m.ProjectionId)))
+            throw new ArgumentException("Message does not belong to this isolated spinal projection.");
+    }
+}
 
 internal sealed record ProjectionReceiverEngineObservation(double? StartedThroughMs,long CompletedTick,
     int QueuedEvents,int ReceivingContacts,string CellStateJson,string UndrainedOutputJson);
 
 public sealed partial class StructureEngine
 {
+    private readonly IsolatedSpinalProjections? _pairedSpinal;
+
+    internal ValueTask<int> EnqueuePairedSpinalBatch(IsolatedSpinalProjections owner,IReadOnlyList<SpikeMessage> messages)
+    {
+        if(_pairedSpinal is null || !ReferenceEquals(_pairedSpinal,owner))
+            throw new InvalidOperationException("Only the attached spinal projection owner can admit a descending batch.");
+        foreach(var message in messages)owner.Validate(message);
+        return EnqueueValidatedBatch(messages);
+    }
+
     internal int MinimumIsolatedProjectionDelayMs(StructureId source)
     {
         lock(_stateGate)

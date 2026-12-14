@@ -34,12 +34,14 @@ internal sealed class ReticulospinalCircuit : IDisposable
     internal string InputFingerprint { get; }
     internal IReadOnlyList<SynapticConnection> InputRoutes { get; }
     internal IReadOnlyList<ServiceInstance> InputRecipients { get; }
+    internal static string PlantarRecipient(string sourceInstance)=>ObservedPlantarOrigin.SpinalInstancePrefix+sourceInstance;
 
     internal ReticulospinalCircuit(string sourceInstance,string hemisphere,double epochMs,double sourceStepMs,
         double reticularStepMs,double spinalStepMs,string stateDirectory,
         IReadOnlyList<SynapticConnection> vestibularCatalog,IReadOnlyList<SynapticConnection> reticularCatalog,
         IReadOnlyList<SynapticConnection> spinalCatalog,NeuralSubstrateSupply supply,int capacity=4096,
-        IsolatedDescendingProjection? declaredReticularOutput=null,ReticulospinalMotorBranch? motorBranch=null)
+        IsolatedDescendingProjection? declaredReticularOutput=null,ReticulospinalMotorBranch? motorBranch=null,
+        IReadOnlyList<ConvergentAfferentInput>? plantarInputs=null)
     {
         ArgumentNullException.ThrowIfNull(vestibularCatalog);ArgumentNullException.ThrowIfNull(reticularCatalog);ArgumentNullException.ThrowIfNull(spinalCatalog);
         if(!Path.IsPathFullyQualified(stateDirectory)||File.Exists(stateDirectory)||
@@ -58,7 +60,12 @@ internal sealed class ReticulospinalCircuit : IDisposable
         var reticularSpinal=Select(reticularCatalog,StructureId.SpinalCordMotor);
         var spinalReticular=Select(spinalCatalog,StructureId.ReticularFormation);
         var reticular=new ServiceInstance(StructureId.ReticularFormation,sourceInstance+"-reticular",hemisphere,new Uri("http://127.0.0.1:1"));
-        var spinal=new ServiceInstance(StructureId.SpinalCordMotor,sourceInstance+"-spinal",hemisphere,new Uri("http://127.0.0.1:1"));
+        string spinalKey=plantarInputs is null?sourceInstance+"-spinal":PlantarRecipient(sourceInstance);
+        if(plantarInputs is not null && motorBranch is not null &&
+            (motorBranch.Instance==spinalKey||motorBranch.Cells.Any(c=>c.Identity.Instance==spinalKey)||
+             plantarInputs.Any(i=>i?.Source?.SessionId!=motorBranch.Session)))
+            throw new ArgumentException("Touch fibres and motor cells require distinct owners in one biological session.");
+        var spinal=new ServiceInstance(StructureId.SpinalCordMotor,spinalKey,hemisphere,new Uri("http://127.0.0.1:1"));
         InputRoutes=Array.AsReadOnly(new[]{vestibularReticular,vestibularSpinal});InputRecipients=Array.AsReadOnly(new[]{reticular,spinal});
         var input=new VestibularProjectionOutbox(sourceInstance,hemisphere,epochMs,sourceStepMs,InputRoutes,InputRecipients);
         var rfRecipients=motorBranch is null?new[]{spinal}:new[]{spinal,
@@ -73,7 +80,8 @@ internal sealed class ReticulospinalCircuit : IDisposable
         {
             _spinal=new(spinal.StructureId,spinal.InstanceKey,Path.Combine(stateDirectory,"spinal"),spinalStepMs,
                 [new(sourceInstance,input.Fingerprint,epochMs,sourceStepMs,[vestibularSpinal]),
-                 new(reticular.InstanceKey,rfOut.Fingerprint,epochMs,reticularStepMs,[reticularSpinal],reticular.StructureId)],supply,capacity,true);
+                 new(reticular.InstanceKey,rfOut.Fingerprint,epochMs,reticularStepMs,[reticularSpinal],reticular.StructureId)],
+                supply,capacity,true,plantarInputs:plantarInputs);
             if(!_reticular.CanAdvance||!_spinal.CanAdvance)
                 throw new ArgumentException("Each neuronal grid must fit within its guaranteed initial conduction interval; no invented progress.");
             if(motorBranch is not null)
@@ -90,6 +98,16 @@ internal sealed class ReticulospinalCircuit : IDisposable
                 RecurrentCircuit=Fingerprint,MotorBranch=motorBranch!.Fingerprint,MotorPool=_motor.Fingerprint}));
         }
         catch{_spinal?.Dispose();_reticular.Dispose();throw;}
+    }
+
+    // Admit original touch packets before sealing the next nucleus frame.
+    // A pending output permits only exact retries of an existing admission.
+    internal AfferentIngressReceipt AdmitPlantar(ObservedAfferentPacket packet)
+    {
+        Healthy();
+        bool retryOnly=_input is not null || _pending is not null || _motor?.Capture().Pending is not null;
+        if(!retryOnly)RequireMotorAvailable();
+        return _spinal.AdmitPlantar(packet,retryOnly);
     }
 
     internal IReadOnlyList<VestibularProjectionReceipt> AdmitSource(VestibularProjectionFrame frame)

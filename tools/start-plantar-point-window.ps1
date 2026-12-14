@@ -8,12 +8,14 @@ $feedback=($configuration.PSObject.Properties.Name -contains 'NativePlantarStudy
 $floorFeedback=$feedback -and ($configuration.PSObject.Properties.Name -contains 'FloorAttachment') -and $null -ne $configuration.FloorAttachment
 $points=($configuration.PSObject.Properties.Name -contains 'PlantarPointStudy') -and [bool]$configuration.PlantarPointStudy
 $readerOnly=($configuration.PSObject.Properties.Name -contains 'PlantarReaderStudy') -and [bool]$configuration.PlantarReaderStudy
+$ankleOnly=($configuration.PSObject.Properties.Name -contains 'AnkleMomentStudy') -and [bool]$configuration.AnkleMomentStudy
+$savedOnly=$readerOnly -or $ankleOnly
 $population=($configuration.PSObject.Properties.Name -contains 'SolePopulationStudy') -and [bool]$configuration.SolePopulationStudy
 $floorOnly=($configuration.PSObject.Properties.Name -contains 'FloorControlStudy') -and [bool]$configuration.FloorControlStudy
 $standingOnly=($configuration.PSObject.Properties.Name -contains 'StandingControlStudy') -and [bool]$configuration.StandingControlStudy
 if($floorOnly -and $standingOnly){throw 'Select one embedded control study.'}
 $gateOnly=$floorOnly -or $standingOnly
-if(([int]$editor+[int]$feedback+[int]$points+[int]$readerOnly+[int]$population+[int]$gateOnly) -ne 1 -or -not $configuration.NoLiveMonitoring){throw 'Wrong foot-load study.'}
+if(([int]$editor+[int]$feedback+[int]$points+[int]$readerOnly+[int]$ankleOnly+[int]$population+[int]$gateOnly) -ne 1 -or -not $configuration.NoLiveMonitoring){throw 'Wrong foot-load study.'}
 $placement=($configuration.PSObject.Properties.Name -contains 'PlacementStudy') -and [bool]$configuration.PlacementStudy
 if($gateOnly){
  $controlCount=if($standingOnly){35}else{40}
@@ -22,6 +24,9 @@ if($gateOnly){
 }elseif($population){
  if($placement -or $configuration.ExpectedTestCases -ne 321 -or $configuration.ExpectedRoots -ne 20 -or ($configuration.Cases -join ',') -ne 'drop,half-step,floor,floor-half,floor-repeat'){throw 'Incomplete muscle attachment study.'}
  $studyScript='source/tools/sole_population_start.py'
+}elseif($ankleOnly){
+ if($placement -or $configuration.ExpectedAnkleControls -ne 17 -or $configuration.NativeUnityExecuted){throw 'Incomplete saved ankle study.'}
+ $studyScript='source/tools/ankle_moment_study.py'
 }elseif($readerOnly){
  if($placement -or $configuration.ExpectedReceiptControls -ne 26 -or $configuration.ExpectedSpinalRecords -ne 5){throw 'Incomplete saved spinal reader study.'}
  $studyScript='source/tools/native_plantar_study.py'
@@ -42,11 +47,11 @@ if($gateOnly){
  $studyScript='source/tools/plantar_point_study.py'
  $probeMode='--plantar-point-load'
 }
-$total=if($readerOnly){0}else{$configuration.ExpectedTestCases}
+$total=if($savedOnly){0}else{$configuration.ExpectedTestCases}
 function Sha([string]$Path){(Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash}
 function Assert-Package {
  foreach($entry in $configuration.PackageFiles){if((Sha (Join-Path $package $entry.Path)) -ne $entry.Sha256){throw ('Frozen input changed: '+$entry.Path)}}
- $executables=if($readerOnly){'Python'}elseif($population -or $gateOnly){'Python','Dotnet'}elseif($editor){'Python','Dotnet','Node'}else{'Python','Dotnet','Unity'}
+ $executables=if($savedOnly){'Python'}elseif($population -or $gateOnly){'Python','Dotnet'}elseif($editor){'Python','Dotnet','Node'}else{'Python','Dotnet','Unity'}
  foreach($name in $executables){if((Sha $configuration.($name+'Executable')) -ne $configuration.($name+'ExecutableSha256')){throw ($name+' executable changed.')}}
 }
 if(-not $InWindow){
@@ -58,6 +63,7 @@ if(-not $InWindow){
  }}
  Assert-Package
  $prefix=if($population){'DNNE-Sole-Population-'}elseif($readerOnly){'DNNE-Plantar-Reader-'}elseif($feedback){'DNNE-Native-Plantar-'}elseif($editor){'DNNE-Editor-Support-'}else{'DNNE-Plantar-Points-'}
+ if($ankleOnly){$prefix='DNNE-Ankle-Moments-'}
  if($floorOnly){$prefix='DNNE-Floor-Controls-'}
  if($standingOnly){$prefix='DNNE-Standing-Controls-'}
  $taskName=$prefix+[Guid]::NewGuid().ToString('N').Substring(0,12)
@@ -116,6 +122,9 @@ try{
  }elseif($population){
   $Host.UI.RawUI.WindowTitle='Avatar | initial muscle forces from five measured starts'
   Write-Host "$total focused cases and 20 fresh muscle balances from saved body measurements. No Unity or live DNNE."
+ }elseif($ankleOnly){
+  $Host.UI.RawUI.WindowTitle='Avatar | saved ankle moments and signed movement'
+  Write-Host '17 analytic controls, 12 saved pull cases and 355 passive poses. No Unity or live DNNE.'
  }elseif($readerOnly){
   $Host.UI.RawUI.WindowTitle='Avatar | saved spinal recordings | reader checks'
   Write-Host '26 response controls and five saved spinal recordings from 5201af. No Unity, neuronal integration or active captures.'
@@ -128,6 +137,17 @@ try{
  else{Write-Host "$total focused tests and 8 Avatar build controls. Paused isolated Unity with zero tendon tension. No live DNNE."}
  if($placement){Write-Host 'Two original drops, two floor-level starts at matched step sizes and one repeat. No posture assistance.'}
  Save-Status 'preflight';Assert-Package;Stage 'preflight'
+ if($ankleOnly){
+  $status.TestExecutionAttempted=$true
+  Save-Status 'ankle-controls'
+  Invoke-Logged $configuration.PythonExecutable @('-I','-B',(Join-Path $package 'source/tools/test_ankle_moments.py')) 'ankle-controls.log'
+  if(-not (Select-String -LiteralPath (Join-Path $package 'ankle-controls.log') -Pattern '^Ran 17 tests in ' -Quiet)){throw 'Ankle control inventory incomplete.'}
+  $status['PassedAnkleControls']=17
+  Save-Status 'analyse';Stage 'analyse'
+  $status.ComponentChecksPassed=$true
+  $status.Status='DIAGNOSTICS_COMPLETE';$status.ExitCode=0
+  return
+ }
  if($feedback -or $readerOnly){
   $status.TestExecutionAttempted=$true
   Save-Status 'response-controls'
@@ -311,6 +331,7 @@ try{
  elseif($floorOnly){Write-Host 'Tell Orion the muscle attachment controls result. Fixture checks and actual Unity movement are separate.'}
  elseif($population){Write-Host 'Tell Orion the measured muscle attachment result. Initial forces, movement and standing are separate.'}
  elseif($readerOnly){Write-Host 'Tell Orion the saved spinal reader result. These checks do not establish a live motor response or standing.'}
+ elseif($ankleOnly){Write-Host 'Tell Orion the signed ankle result. Recorded motion and possible pull directions do not establish neuronal control or standing.'}
  elseif($floorFeedback){Write-Host 'Tell Orion the floor feedback result. Initial force, touch delivery, motor response and standing are separate.'}
  elseif($feedback){Write-Host 'Tell Orion the native foot feedback result. Touch delivery, motor response, timing and standing are separate.'}
  elseif($editor){Write-Host 'Tell Orion the editor support display result. Local readings and display checks do not establish standing.'}

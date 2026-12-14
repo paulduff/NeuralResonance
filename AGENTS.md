@@ -1,3 +1,10 @@
+SIGNED ANKLE ANALYSIS PREPARED — 14 December 2026
+See docs/DNNE_Ankle_Directions_2026-12-14.md. No analysis launched.
+This uses only completed 998900 and 4c1b0c after source freeze.
+The 17 controls and saved comparison belong in a visible independent
+PowerShell window. Keep separate from any timing study. No additional
+player or motor populations. The four reports below are still pending.
+
 AWAIT FOUR REPORTED FOOTERS — 14 December 2026
 The three earlier windows below and standing-controls-20261214-76a7dd
 at 58cf60b are awaiting Paul. The latter launched in independent visible

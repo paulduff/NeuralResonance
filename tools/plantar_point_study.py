@@ -35,23 +35,25 @@ UNITY=Path('C:/Program Files/Unity/Hub/Editor/6000.3.19f1/Editor/Unity.exe')
 LIMITS=dict(absoluteNs=1e-6,relative=1e-5,opposingNs=1e-8,unitNormal=2e-5,
             hostAbsolute=1e-10,hostRelative=1e-9,legacyAbsoluteN=1e-4,legacyRelative=2e-5)
 
-def inventory():
+def inventory(counts=COUNTS):
     prior=h.COUNTS
     try:
-        h.COUNTS=COUNTS
+        h.COUNTS=counts
         return h.inventory()
     finally:h.COUNTS=prior
 
-def prepare():
+def prepare(placement=None):
+    base,changed_files,counts,cases=(BASE,FILES,COUNTS,foot.CASES) if placement is None else (
+        placement.BASE,placement.FILES,placement.COUNTS,placement.CASES)
     assert not h.git('status','--porcelain'),'Commit source first.'
     revision=h.git('rev-parse','HEAD')
     assert revision==h.git('rev-parse','origin/main')
-    changed=h.git('diff','--name-only',BASE,revision,'--',*v.SCOPES).splitlines()
-    assert sorted(changed)==sorted(FILES),changed
-    tests=inventory()
+    changed=h.git('diff','--name-only',base,revision,'--',*v.SCOPES).splitlines()
+    assert sorted(changed)==sorted(changed_files),changed
+    tests=inventory(counts)
     review=ROOT/'artifacts'/(INPUT.name+'-review')
     assert digest(INPUT/'backup-manifest.json')==MANIFEST and digest(review/'backup-manifest.json')==REVIEW
-    name='plantar-point-'+datetime.now(timezone.utc).strftime('%Y%m%d')+'-'+uuid.uuid4().hex[:6]
+    name=('plantar-point-' if placement is None else 'sole-start-')+datetime.now(timezone.utc).strftime('%Y%m%d')+'-'+uuid.uuid4().hex[:6]
     pkg=INPUT.parent/name
     backup=Path('D:/DNNE-desktop-runs/UnityWorld')/name
     assert not pkg.exists() and not backup.exists()
@@ -65,26 +67,31 @@ def prepare():
         files.extend('preserved/native/'+case+'/'+f for f in ['heads.jsonl','acknowledged.jsonl','input.json','initial.json'])
     files.extend('native/'+case+'/acknowledged.jsonl' for case in foot.CASES)
     paired.head.protected_copy(INPUT,pkg/'prior',files)
+    if placement is not None:placement.copy_baseline(pkg)
     shutil.copyfile(pkg/'source/tools/backup-unity-run.ps1',pkg/'backup-run.ps1')
-    (pkg/'point.patch').write_bytes(subprocess.check_output(['git','diff',BASE,revision,'--',*v.SCOPES],cwd=ROOT))
+    (pkg/'point.patch').write_bytes(subprocess.check_output(['git','diff',base,revision,'--',*v.SCOPES],cwd=ROOT))
     python=Path(sys.executable);dotnet=Path(shutil.which('dotnet'))
-    write(pkg/'configuration.json',dict(Revision=revision,BaseRevision=BASE,ChangedFiles=changed,BackupDestination=str(backup),
-        NoLiveMonitoring=True,PlantarPointStudy=True,ExpectedTestCases=250,ExpectedTestMethods=tests,
-        Limits=LIMITS,Cases=foot.CASES,ExpectedEndpoints=203,NewControls=16,ExistingControls=234,
+    write(pkg/'configuration.json',dict(Revision=revision,BaseRevision=base,ChangedFiles=changed,BackupDestination=str(backup),
+        NoLiveMonitoring=True,PlantarPointStudy=True,PlacementStudy=placement is not None,
+        PlacementCriteria=placement.CRITERIA if placement else None,ExpectedTestCases=sum(counts.values()),ExpectedTestMethods=tests,
+        Limits=LIMITS,Cases=cases,ExpectedEndpoints=sum(cases.values())+len(cases),NewControls=16,ExistingControls=sum(counts.values())-16,
         UnityExecutable=str(UNITY),UnityExecutableSha256=digest(UNITY),UnityVersion='6000.3.19f1',
         UnityBuildWorkspace=str(pkg.with_name(name+'-unity-build')),
-        TestFilter='|'.join('FullyQualifiedName~'+name for name in COUNTS),
+        TestFilter='|'.join('FullyQualifiedName~'+name for name in counts),
         PythonExecutable=str(python),PythonExecutableSha256=digest(python),PythonRuntime=h.python_runtime(),
         DotnetExecutable=str(dotnet),DotnetExecutableSha256=digest(dotnet),
         PackageFiles=[dict(Path=p.relative_to(pkg).as_posix(),Sha256=digest(p)) for p in sorted(pkg.rglob('*')) if p.is_file()]))
-    preflight(pkg);print(pkg,flush=True)
+    preflight(pkg,placement);print(pkg,flush=True)
 
-def preflight(pkg):
+def preflight(pkg,placement=None):
     cfg=read(pkg/'configuration.json')
-    assert cfg['NoLiveMonitoring'] and cfg['PlantarPointStudy'] and cfg['BaseRevision']==BASE
-    assert sorted(cfg['ChangedFiles'])==sorted(FILES) and cfg['ExpectedTestMethods']==inventory()
-    assert cfg['ExpectedTestCases']==sum(COUNTS.values())==250
-    assert cfg['Limits']==LIMITS and cfg['Cases']==foot.CASES and cfg['ExpectedEndpoints']==203
+    assert cfg['NoLiveMonitoring'] and cfg['PlantarPointStudy'] and cfg['Limits']==LIMITS
+    assert cfg.get('PlacementStudy',False)==(placement is not None)
+    if placement is not None:placement.check_baseline(pkg,cfg)
+    else:
+        assert cfg['BaseRevision']==BASE and sorted(cfg['ChangedFiles'])==sorted(FILES)
+        assert cfg['ExpectedTestMethods']==inventory() and cfg['ExpectedTestCases']==sum(COUNTS.values())==250
+        assert cfg['Cases']==foot.CASES and cfg['ExpectedEndpoints']==203
     assert cfg['UnityVersion']=='6000.3.19f1' and cfg['UnityExecutable']==str(UNITY)
     assert cfg['UnityBuildWorkspace']==str(pkg.with_name(pkg.name+'-unity-build'))
     assert metadata.validate(pkg/'source/UnityWorld')==read(pkg/'unity-metadata.json')
@@ -167,22 +174,26 @@ def observation(ack):
         row=json.loads(text);del row['timestampMs'];return row
     return strip(o['bodyJson']),[strip(c) for c in o['contactsJson']],o['skullJson']
 
-def capture(pkg,name,steps):
+def capture(pkg,name,steps,*,placement=None):
     folder=pkg/'native'/name
     original=read(pkg/'prior/preserved/native/sensory-16384/input.json')
     acks,dt=foot.validate_wire(folder,original,steps)
     _,peak=foot.observe(acks,paired.head.rows(folder/'heads.jsonl'),dt)
-    previous=paired.read_rows(pkg/'prior/native'/name/'acknowledged.jsonl')
+    previous=paired.read_rows(pkg/'prior/native'/name/'acknowledged.jsonl') if placement is None else None
     resolved=paired.read_rows(folder/'point-loads.jsonl')
     assert len(list((folder/'tendon-bridge').glob('plantar-*.json')))==len(acks)
-    records=[];matching=True;raw_feet=[]
-    for step,(ack,old,host) in enumerate(zip(acks,previous,resolved,strict=True)):
+    records=[];raw_feet=[]
+    if previous is not None:
+        matching=all(ack['stateJson']==old['stateJson'] and observation(ack)==observation(old)
+                     for ack,old in zip(acks,previous,strict=True))
+    else:
+        matching=placement.verify_start(pkg,name,acks)
+    for step,(ack,host) in enumerate(zip(acks,resolved,strict=True)):
         data=read(folder/'tendon-bridge'/f'plantar-{step:06d}.json')
         assert data['physicsStep']==host['physicsStep']==step and data['sequence']==max(0,2*step-1)
         assert data['sessionId']==ack['sessionId'] and data['stateHash']==ack['stateHash']
         assert data['observationsHash']==host['observationsHash']==ack['observationsHash']
         body,contacts,skull=observation(ack)
-        matching &= ack['stateJson']==old['stateJson'] and (body,contacts,skull)==observation(old)
         by_id={c['inputSource']:c for c in contacts}
         assert step or all(not f['pairs'] for f in data['feet'])
         raw_feet.append(data['feet'])
@@ -193,7 +204,7 @@ def capture(pkg,name,steps):
     write(pkg/(name+'-points.json'),records)
     shape=[r['distributionDifference'] for r in records if r['distributionDifference'] is not None]
     info=dict(endpoints=len(acks),pointCount=sum(r['points'] for r in records),pairs=sum(r['pairs'] for r in records),
-              physicalReplay=matching,headErrorFraction=peak,
+              headErrorFraction=peak,
               vectorAccounting=all(r['vectorAccounting'] for r in records),
               hostMatches=all(r['hostMatches'] for r in records),legacyMatches=all(r['legacyMatches'] for r in records),
               maxVectorErrorFraction=max(r['maxVectorErrorFraction'] for r in records),
@@ -202,7 +213,8 @@ def capture(pkg,name,steps):
               loadedSides=sorted({r['side'] for r in records if r['supportNs']>0}),
               normalImpulseNs=sum(r['supportNs'] for r in records),aggregateNs=sum(r['aggregateNs'] for r in records),
               excludedNs=sum(r['excludedNs'] for r in records),pointTangentialNs=sum(r['tangentialNs'] for r in records))
-    info['passed']=all(info[k] for k in ('physicalReplay','hostMatches','legacyMatches','vectorAccounting')) and peak<=1 and info['loadedSides']==['left','right']
+    info['physicalReplay' if previous is not None else 'placementVerified']=matching
+    info['passed']=matching and all(info[k] for k in ('hostMatches','legacyMatches','vectorAccounting')) and peak<=1 and info['loadedSides']==['left','right']
     print(name,json.dumps(info),flush=True)
     return info,raw_feet
 

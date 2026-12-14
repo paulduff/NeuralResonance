@@ -70,6 +70,7 @@
     <Compile Include="..\..\UnityWorld\Assets\NRE\Runtime\BodySensorMath.cs" Link="UnityBodySensorMath.cs" />
     <Compile Include="..\..\UnityWorld\Assets\NRE\Runtime\BalanceErrorCore.cs" Link="UnityBalanceErrorCore.cs" />
     <Compile Include="..\..\UnityWorld\Assets\NRE\Runtime\PlantarPressure.cs" Link="UnityPlantarPressure.cs" />
+    <Compile Include="..\..\UnityWorld\Assets\NRE\Runtime\SoleInitialPlacement.cs" Link="UnitySoleInitialPlacement.cs" />
   </ItemGroup>
 
   <ItemGroup>

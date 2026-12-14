@@ -40,6 +40,12 @@ namespace Nre.UnityWorld
                 MuscleHingeWire.Require(!Directory.Exists(directory), "Do not reuse a physical bridge directory.");
                 Directory.CreateDirectory(directory); ownsDirectory = true;
                 Write("configuration.json", text);
+                if (WorldController.Argument("--sole-start") != null)
+                {
+                    MuscleHingeWire.Require(WorldController.Argument("--sole-start") == "floor" &&
+                        WorldController.Argument("--plantar-points") == "1", "Unrecognised initial placement.");
+                    PlaceOnce();
+                }
                 mechanics = TendonMechanicsDiagnostic.Prepare(world, configuration.mechanicsMode);
                 owner = new ArticulatedMusclePathOwner(world, configuration.declarations.Select(d => new ArticulatedMusclePathOwner.Declaration(
                     d.muscleId, d.provenance, d.anchors.Select(a => new MusclePathAnchor(a.id, a.bodyId, new MusclePathVector(a.x, a.y, a.z))))), stepSeconds,
@@ -97,6 +103,56 @@ namespace Nre.UnityWorld
                 if (failed || stop) { Application.Quit(failed ? 1 : 0); yield break; }
             }
         }
+        [Serializable] sealed class StartHeights
+        {
+            public float floor, left, right, lowestOther, pelvis;
+        }
+        StartHeights MeasureStart()
+        {
+            var body=world.Avatar;
+            var floor=GameObject.Find("Physical floor").GetComponent<BoxCollider>();
+            MuscleHingeWire.Require(floor && floor.enabled && !floor.isTrigger && floor.transform.up == Vector3.up &&
+                !floor.attachedRigidbody && !floor.attachedArticulationBody, "Expected the fixed, flat World floor.");
+            float Height(string site)
+            {
+                var b=body.links[site].body;
+                var box=b.GetComponentInChildren<BoxCollider>();
+                MuscleHingeWire.Require(box && box.enabled && !box.isTrigger && box.attachedArticulationBody == b &&
+                    floor.bounds.min.x < box.bounds.min.x && box.bounds.max.x < floor.bounds.max.x &&
+                    floor.bounds.min.z < box.bounds.min.z && box.bounds.max.z < floor.bounds.max.z,
+                    "Foot must be over the floor.");
+                return box.bounds.min.y;
+            }
+            var others=body.pelvis.GetComponentsInChildren<Collider>().Where(c =>
+                c.attachedArticulationBody && !c.attachedArticulationBody.name.EndsWith("_foot",StringComparison.Ordinal)).ToArray();
+            MuscleHingeWire.Require(others.Length==13, "Expected all thirteen other link surfaces.");
+            return new StartHeights { floor=floor.bounds.max.y,left=Height("left_foot"),right=Height("right_foot"),
+                lowestOther=others.Min(c=>c.bounds.min.y),pelvis=body.pelvis.transform.position.y };
+        }
+
+        void PlaceOnce()
+        {
+            var body=world.Avatar;
+            MuscleHingeWire.Require(world.IsolatedQualification && !world.Running && !world.Connected &&
+                world.physicsSteps==0 && owner==null && !body.DirectTendonForcesEnabled && !body.MusclesEnabled &&
+                body.pelvis.isRoot && !body.pelvis.immovable && configuration.passivePreludeSteps==1,
+                "Sole placement is only valid before isolated step zero.");
+            var before=MeasureStart();
+            Write("start-before.json",JsonUtility.ToJson(before));
+            var dy=SoleInitialPlacement.Offset(before.floor,before.left,before.right,before.lowestOther);
+            var root=body.pelvis;
+            root.TeleportRoot(root.transform.position + Vector3.up * (float)dy,root.transform.rotation);
+            Physics.SyncTransforms();
+            var after=MeasureStart();
+            Write("start-after.json",JsonUtility.ToJson(after));
+            SoleInitialPlacement.Verify(before.floor,before.left,before.right,before.lowestOther,
+                dy,after.left,after.right,after.lowestOther);
+            MuscleHingeWire.Require(before.floor==after.floor && Math.Abs(after.pelvis-before.pelvis-dy)<=SoleInitialPlacement.Tolerance,
+                "Floor or root changed outside initial placement.");
+            body.initialPelvisHeight=after.pelvis;
+            body.SynchronizeSkin();
+        }
+
         Reply Capture(string operation, long sequence, bool captureObservations)
         {
             mechanics.CheckUnchanged();

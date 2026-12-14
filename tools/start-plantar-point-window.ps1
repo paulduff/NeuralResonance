@@ -3,9 +3,18 @@ $ErrorActionPreference='Stop'
 . (Join-Path $PSScriptRoot '_start-dnne-project.ps1')
 $package=(Resolve-Path -LiteralPath $PackageDirectory).Path
 $configuration=Get-Content -LiteralPath (Join-Path $package 'configuration.json') -Raw | ConvertFrom-Json
-if(-not $configuration.PlantarPointStudy -or $configuration.ExpectedTestCases -ne 250 -or $configuration.ExpectedEndpoints -ne 203 -or -not $configuration.NoLiveMonitoring){throw 'Wrong point-load study.'}
-$studyScript='source/tools/plantar_point_study.py'
-$total=250
+if(-not $configuration.PlantarPointStudy -or -not $configuration.NoLiveMonitoring){throw 'Wrong point-load study.'}
+$placement=($configuration.PSObject.Properties.Name -contains 'PlacementStudy') -and [bool]$configuration.PlacementStudy
+if($placement){
+ if($configuration.ExpectedTestCases -ne 266 -or $configuration.ExpectedEndpoints -ne 355){throw 'Incomplete sole placement study.'}
+ $studyScript='source/tools/sole_start_study.py'
+ $probeMode='--initial-sole-load'
+}else{
+ if($configuration.ExpectedTestCases -ne 250 -or $configuration.ExpectedEndpoints -ne 203){throw 'Incomplete point study.'}
+ $studyScript='source/tools/plantar_point_study.py'
+ $probeMode='--plantar-point-load'
+}
+$total=$configuration.ExpectedTestCases
 function Sha([string]$Path){(Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash}
 function Assert-Package {
  foreach($entry in $configuration.PackageFiles){if((Sha (Join-Path $package $entry.Path)) -ne $entry.Sha256){throw ('Frozen input changed: '+$entry.Path)}}
@@ -64,9 +73,10 @@ if(Test-Path -LiteralPath $statusPath){throw 'Refusing to overwrite an earlier r
 function Save-Status([string]$Name){$status['Stage']=$Name;$status | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath $statusPath -Encoding UTF8}
 try{
  Start-Transcript -Path (Join-Path $package 'powershell.log') | Out-Null;$transcribing=$true
- $Host.UI.RawUI.WindowTitle='Avatar | individual foot contacts | isolated Unity'
+ $Host.UI.RawUI.WindowTitle=if($placement){'Avatar | paused floor placement | isolated Unity'}else{'Avatar | individual foot contacts | isolated Unity'}
  Write-Host ('Results: '+$package) -ForegroundColor Cyan
- Write-Host '250 focused tests and 8 Avatar build controls. Three paused, isolated Unity drops with the original zero-tension input. No live DNNE.'
+ Write-Host "$total focused tests and 8 Avatar build controls. Paused isolated Unity with zero tendon tension. No live DNNE."
+ if($placement){Write-Host 'Two original drops, two initial floor heights at matched step sizes and one repeat. No posture assistance.'}
  Save-Status 'preflight';Assert-Package;Stage 'preflight'
  Invoke-Logged $configuration.DotnetExecutable @('--info') 'dotnet-info.log'
  $build=Join-Path $package 'source/artifacts/motor-epoch-tests'
@@ -123,10 +133,15 @@ try{
  foreach($folder in @('Assets','Packages','ProjectSettings')){Copy-Tree (Join-Path $workProject $folder) (Join-Path $package ('built-project/'+$folder))}
  $player=Join-Path $playerOutput 'DNNE Unity World.exe';$playerFiles=Capture-Binaries $player 'player-files.json';$status['UnityBuildSucceeded']=$true
  $status['NativeProbeAttempted']=$true;Save-Status 'point-capture'
- Invoke-Logged $configuration.DotnetExecutable @($probe,'--plantar-point-load',$player,(Join-Path $package 'prior/preserved/native'),(Join-Path $package 'native')) 'capture.log'
+ Invoke-Logged $configuration.DotnetExecutable @($probe,$probeMode,$player,(Join-Path $package 'prior/preserved/native'),(Join-Path $package 'native')) 'capture.log'
  $status.NativeUnityExecuted=$true;Save-Status 'point-accounting'
  Stage 'analyse'
  $status['PointAccountingPassed']=$true
+ if($placement){
+  $support=Get-Content -Raw -LiteralPath (Join-Path $package 'sole-start.json') | ConvertFrom-Json
+  $status['InitialPlacementPassed']=$support.mechanicalChecksPassed
+  $status['EarlyBilateralInputSupported']=$support.earlyBilateralInputSupported
+ }
  $status.Status='DIAGNOSTICS_COMPLETE';$status.ExitCode=0
 }catch{
  $status.Status='FAILED';$status.ExitCode=1;$status['Error']=$_.Exception.ToString();Write-Host ('FAILED: '+$_.Exception.Message) -ForegroundColor Red
@@ -152,5 +167,6 @@ try{
  if($LaunchTaskName){Unregister-ScheduledTask -TaskName $LaunchTaskName -Confirm:$false -ErrorAction SilentlyContinue}
  Write-Host ('========== '+$status.Status+' ==========') -ForegroundColor Cyan
  Write-Host ('Results: '+$package)
- Write-Host 'Tell Orion the individual foot contact result. Mechanical load, sensory firing and standing are separate.'
+ if($placement){Write-Host 'Tell Orion the initial floor contact result. Early loading, neuronal control and standing are separate.'}
+ else{Write-Host 'Tell Orion the individual foot contact result. Mechanical load, sensory firing and standing are separate.'}
 }

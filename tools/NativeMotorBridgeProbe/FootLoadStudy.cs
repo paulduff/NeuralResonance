@@ -31,7 +31,7 @@ internal static class FootLoadStudy
         return replies;
     }
 
-    internal static void Run(string player,string inputs,string output,bool capturePoints=false)
+    internal static void Run(string player,string inputs,string output,bool capturePoints=false,bool placementStudy=false)
     {
         Require(new[]{player,inputs,output}.All(Path.IsPathFullyQualified)&&File.Exists(player)&&Directory.Exists(inputs)
             &&!Directory.Exists(output)&&!File.Exists(output),"Use immutable original inputs, a qualified player and new output.");
@@ -52,6 +52,18 @@ internal static class FootLoadStudy
             Console.WriteLine("Recovered all 10 original native head endpoints for "+key);
         }
         var template=File.ReadAllText(Path.Combine(inputs,"sensory-16384","input.json"));
+        if(placementStudy)
+        {
+            Require(capturePoints,"Placement study needs individual foot observations.");
+            var cases=new[]{("drop",50,1,false),("half-step",100,2,false),
+                ("floor",50,1,true),("floor-half",100,2,true),("floor-repeat",50,1,true)};
+            foreach(var (name,steps,divisor,place) in cases)
+                Capture(player,template,original!,Path.Combine(output,name),steps,divisor,true,place);
+            foreach(var (name,_,_,_) in cases) ReducePoints(Path.Combine(output,name));
+            Write(Path.Combine(output,"result.json"),new{Completed=true,ReconstructedOriginalEndpoints=20,
+                NewPhysicalSteps=350,NewEndpoints=355,ActiveTensions=false,StandingQualified=false});
+            return;
+        }
         foreach(var (name,steps,divisor) in new[]{("drop",50,1),("half-step",100,2),("repeat",50,1)})
             Capture(player,template,original!,Path.Combine(output,name),steps,divisor,capturePoints);
         Write(Path.Combine(output,"result.json"),new{Completed=true,ReconstructedOriginalEndpoints=20,
@@ -76,7 +88,7 @@ internal static class FootLoadStudy
         }
     }
 
-    private static void Capture(string player,string template,Wire.Reply[] original,string folder,int steps,int divisor,bool capturePoints)
+    private static void Capture(string player,string template,Wire.Reply[] original,string folder,int steps,int divisor,bool capturePoints,bool place=false)
     {
         Directory.CreateDirectory(folder);
         var session=Guid.NewGuid();
@@ -92,6 +104,7 @@ internal static class FootLoadStudy
         foreach(string arg in new[]{"-logFile",Path.Combine(folder,"player.log"),"--neuronal-muscle-qualify","1",
             "--tendon-bridge",config.sessionId,"--tendon-config",path,"--output",folder})start.ArgumentList.Add(arg);
         if(capturePoints){start.ArgumentList.Add("--plantar-points");start.ArgumentList.Add("1");}
+        if(place){start.ArgumentList.Add("--sole-start");start.ArgumentList.Add("floor");}
         Console.WriteLine("PASSIVE AVATAR "+Path.GetFileName(folder)+"  "+steps+" steps. Zero tendon tensions.");
         using var process=Process.Start(start)??throw new InvalidOperationException("Native player did not start.");
         NativeArticulatedBody? body=null; NativeArticulatedHeadInput? head=null;
@@ -110,7 +123,14 @@ internal static class FootLoadStudy
                     var sample=head.ReadAcknowledgedEndpoint();heads.WriteLine(JsonSerializer.Serialize(sample,Json));
                     Require(sample.PhysicsStep==step&&sample.Samples.Count==3&&reply.paused&&reply.isolated&&!reply.connected,
                         "Expected a complete paused native endpoint.");
-                    if(step==0||step==1&&divisor==1)
+                    if(place&&step==0)
+                    {
+                        var bridge=Path.Combine(folder,"tendon-bridge");
+                        Require(File.Exists(Path.Combine(bridge,"start-before.json"))&&
+                            File.Exists(Path.Combine(bridge,"start-after.json"))&&reply.stateJson!=original[0].stateJson,
+                            "Initial sole placement was not recorded.");
+                    }
+                    if(!place&&(step==0||step==1&&divisor==1))
                         Require(reply.stateJson==original[step].stateJson,"Original physical starting condition changed.");
                 }
                 Record(0);

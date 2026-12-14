@@ -134,13 +134,16 @@ public sealed class ArticulatedAvatar {
  static bool Finite(float x)=>!float.IsNaN(x)&&!float.IsInfinity(x);
 }
 public sealed class ContactSensor:MonoBehaviour {
+ internal PlantarContactCapture plantarCapture;
  public ArticulatedAvatar avatar;public string region;public float force,impulse,impactImpulse,penetration,slip,duration;public Vector3 point,normal;public readonly List<Vector3> supportPoints=new List<Vector3>();
  bool wasTouching,measured;Vector3 incomingVelocity,incomingAngular,center;
  public void BeginStep(){wasTouching=force>0;measured=false;force=impulse=impactImpulse=penetration=slip=0;supportPoints.Clear();
+  plantarCapture?.Clear();
   var body=avatar.links[region].body;incomingVelocity=body.linearVelocity;incomingAngular=body.angularVelocity;center=body.worldCenterOfMass;
  }
  void OnCollisionEnter(Collision c)=>Measure(c,true);void OnCollisionStay(Collision c)=>Measure(c,false);
  void Measure(Collision c,bool onset){if(c.contactCount==0)return;var contact=c.GetContact(0);float dt=avatar.PhysicalStepSeconds;for(int i=0;i<c.contactCount;i++){var cp=c.GetContact(i);if(cp.normal.y>.5f)supportPoints.Add(cp.point);}
+  plantarCapture?.Record(c,onset);
   var surfaceVelocity=c.rigidbody!=null?c.rigidbody.GetPointVelocity(contact.point):Vector3.zero;
   var approach=Mathf.Max(0,-Vector3.Dot(incomingVelocity+Vector3.Cross(incomingAngular,contact.point-center)-surfaceVelocity,contact.normal));
   impactImpulse+=(float)BodyPhysiology.EstimateImpact(onset&&!wasTouching,approach,c.impulse.magnitude,avatar.totalMass,dt);

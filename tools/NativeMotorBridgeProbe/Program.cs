@@ -30,6 +30,11 @@ if (args.Length == 4 && args[0] == "--replay-vestibular-head")
     VestibularLoadReplay.Run(args[1],args[2],args[3]);
     return;
 }
+if (args.Length == 4 && args[0] == "--plantar-point-load")
+{
+    FootLoadStudy.Run(args[1], args[2], args[3], capturePoints: true);
+    return;
+}
 if (args.Length == 4 && args[0] == "--passive-foot-load")
 {
     FootLoadStudy.Run(args[1], args[2], args[3]);

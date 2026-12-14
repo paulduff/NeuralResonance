@@ -18,6 +18,7 @@ namespace Nre.UnityWorld
         Configuration configuration;
         string directory, configurationHash, observationsJson;
         Reply last;
+        PlantarContactCapture[] plantar;
         bool ownsDirectory, advanceAttempted;
 
         ArticulatedTendonBridge(WorldController world) { this.world = world; }
@@ -45,6 +46,9 @@ namespace Nre.UnityWorld
                     allowPassivePrelude: configuration.passivePreludeSteps == 1,
                     namedMusclePaths: configuration.protocol == NamedMuscleProtocol);
                 mechanics.Bound();
+                if (WorldController.Argument("--plantar-points") == "1")
+                    plantar = new[] { "left_foot", "right_foot" }.Select(id =>
+                        new PlantarContactCapture(world.Avatar.links[id])).ToArray();
                 var initial = Capture("hello", 0, true); Validate(initial, configuration, configurationHash);
                 Write("hello.json", JsonUtility.ToJson(initial)); last = initial;
             }
@@ -111,6 +115,13 @@ namespace Nre.UnityWorld
                         JsonUtility.ToJson(SkullMotionCapture.Capture(body, s.PhysicsStep, "right", new Vector3(.0625f, 0, 0))) }
                 });
             }
+            if (captureObservations && plantar != null)
+                Write("plantar-" + s.PhysicsStep.ToString("D6") + ".json",
+                    JsonUtility.ToJson(new PlantarContactCapture.Endpoint {
+                        sessionId = configuration.sessionId, sequence = sequence, physicsStep = s.PhysicsStep,
+                        stateHash = s.StateHash, observationsHash = Digest(observationsJson),
+                        feet = plantar.Select(p => p.Snapshot()).ToArray()
+                    }));
             // Inspections replay the original endpoint observation, including its
             // wall receipt timestamp. They do not manufacture another sample.
             return new Reply { protocol = configuration.protocol, sessionId = configuration.sessionId, configurationHash = configurationHash,

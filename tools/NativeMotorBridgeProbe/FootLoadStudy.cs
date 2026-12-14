@@ -31,7 +31,7 @@ internal static class FootLoadStudy
         return replies;
     }
 
-    internal static void Run(string player,string inputs,string output)
+    internal static void Run(string player,string inputs,string output,bool capturePoints=false)
     {
         Require(new[]{player,inputs,output}.All(Path.IsPathFullyQualified)&&File.Exists(player)&&Directory.Exists(inputs)
             &&!Directory.Exists(output)&&!File.Exists(output),"Use immutable original inputs, a qualified player and new output.");
@@ -53,12 +53,30 @@ internal static class FootLoadStudy
         }
         var template=File.ReadAllText(Path.Combine(inputs,"sensory-16384","input.json"));
         foreach(var (name,steps,divisor) in new[]{("drop",50,1),("half-step",100,2),("repeat",50,1)})
-            Capture(player,template,original!,Path.Combine(output,name),steps,divisor);
+            Capture(player,template,original!,Path.Combine(output,name),steps,divisor,capturePoints);
         Write(Path.Combine(output,"result.json"),new{Completed=true,ReconstructedOriginalEndpoints=20,
             NewPhysicalSteps=200,NewEndpoints=203,ActiveTensions=false,StandingQualified=false});
+        // Keep all three native recordings even if the subsequent point audit fails.
+        if(capturePoints)foreach(string name in new[]{"drop","half-step","repeat"})
+            ReducePoints(Path.Combine(output,name));
     }
 
-    private static void Capture(string player,string template,Wire.Reply[] original,string folder,int steps,int divisor)
+    private static void ReducePoints(string folder)
+    {
+        var clock=JsonSerializer.Deserialize<PhysicalSampleClock>(File.ReadAllText(Path.Combine(folder,"clock.json")),Json)!;
+        var required=new JsonSerializerOptions(Json){RespectRequiredConstructorParameters=true,PropertyNameCaseInsensitive=false};
+        using var rows=Rows(Path.Combine(folder,"point-loads.jsonl"));
+        foreach(var reply in ReadRows<Wire.Reply>(Path.Combine(folder,"acknowledged.jsonl")))
+        {
+            var path=Path.Combine(folder,"tendon-bridge",$"plantar-{reply.physicsStep:D6}.json");
+            var sample=JsonSerializer.Deserialize<PlantarPointEndpoint>(File.ReadAllText(path),required)!;
+            var endpoint=AvatarPlantarImpulse.Resolve(sample,reply.sessionId,reply.physicsStep,
+                reply.stateHash,reply.observationsHash,clock.PhysicsStepMs);
+            rows.WriteLine(JsonSerializer.Serialize(endpoint,Json));
+        }
+    }
+
+    private static void Capture(string player,string template,Wire.Reply[] original,string folder,int steps,int divisor,bool capturePoints)
     {
         Directory.CreateDirectory(folder);
         var session=Guid.NewGuid();
@@ -73,6 +91,7 @@ internal static class FootLoadStudy
             WorkingDirectory=Path.GetDirectoryName(player)};
         foreach(string arg in new[]{"-logFile",Path.Combine(folder,"player.log"),"--neuronal-muscle-qualify","1",
             "--tendon-bridge",config.sessionId,"--tendon-config",path,"--output",folder})start.ArgumentList.Add(arg);
+        if(capturePoints){start.ArgumentList.Add("--plantar-points");start.ArgumentList.Add("1");}
         Console.WriteLine("PASSIVE AVATAR "+Path.GetFileName(folder)+"  "+steps+" steps. Zero tendon tensions.");
         using var process=Process.Start(start)??throw new InvalidOperationException("Native player did not start.");
         NativeArticulatedBody? body=null; NativeArticulatedHeadInput? head=null;

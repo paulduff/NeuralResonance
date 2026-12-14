@@ -71,10 +71,14 @@ internal sealed class AvatarPlantarStressInput
     }
 
     internal PlantarStressReceipt Publish(PlantarPointEndpoint sample, long step, string stateHash, string observationsHash)
+        => PublishAcknowledged(sample,step,stateHash,observationsHash,step<=0 ? 0 : checked(2*step-1));
+
+    internal PlantarStressReceipt PublishAcknowledged(PlantarPointEndpoint sample, long step, string stateHash,
+        string observationsHash, long captureSequence)
     {
         if (_owner!=Environment.CurrentManagedThreadId) throw new InvalidOperationException("Wrong sensory owner.");
-        var reading=AvatarPlantarImpulse.Resolve(sample,_clock.SessionId.ToString("N"),step,stateHash,
-            observationsHash,_clock.PhysicsStepMs);
+        var reading=AvatarPlantarImpulse.ResolveAcknowledged(sample,_clock.SessionId.ToString("N"),step,stateHash,
+            observationsHash,_clock.PhysicsStepMs,captureSequence);
         var key=PhysicalSampleProtocol.Digest(JsonSerializer.Serialize(new { _clock.Fingerprint,Geometry=_geometry,Sample=sample }));
         if (_last?.Step==step)
         {

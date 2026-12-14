@@ -18,6 +18,8 @@ internal static class NativeActiveFeedbackStudy
     internal sealed record Condition(string Name,int SensorySteps,int MuscleSubsteps);
     internal sealed record Protocol(string Version,int BodyIntervals,Condition[] Cases);
     internal static readonly Condition[] Cases=[new("sensory-8192",8192,160),new("sensory-16384",16384,160)];
+    internal static readonly Condition[] FootCases=[new("cut-8192",8192,160),new("touch-8192",8192,160),
+        new("cut-16384",16384,160),new("touch-16384",16384,160)];
     private static readonly JsonSerializerOptions Json=Options();
     private static JsonSerializerOptions Options()
     {
@@ -25,13 +27,15 @@ internal static class NativeActiveFeedbackStudy
         options.Converters.Add(new JsonStringEnumConverter());return options;
     }
     private static string Serialize(object value)=>JsonSerializer.Serialize(value,Json);
-    internal static void Run(string player,string inputs,string output,bool visible,bool mixed=false)
+    internal static void Run(string player,string inputs,string output,bool visible,bool mixed=false,bool plantar=false)
     {
         Require(new[]{player,inputs,output}.All(Path.IsPathFullyQualified)&&File.Exists(player)&&Directory.Exists(inputs)&&
             !Directory.Exists(output)&&!File.Exists(output),"Use a frozen native player/input and a NEW absolute result directory.");
         var protocol=JsonSerializer.Deserialize<Protocol>(File.ReadAllText(Path.Combine(inputs,"protocol.json")),Json)!;
-        var selectedVersion=mixed?NativeActiveVestibularInputs.MixedProtocol:Version;
-        Require(protocol.Version==selectedVersion&&protocol.BodyIntervals==8&&protocol.Cases.SequenceEqual(Cases),"Preserve the declared two-resolution, eight-interval inventory.");
+        Require(!plantar||mixed,"Plantar feedback requires both canal and otolith input.");
+        var selectedVersion=plantar?NativePlantarFeedback.Version:mixed?NativeActiveVestibularInputs.MixedProtocol:Version;
+        var cases=plantar?FootCases:Cases;
+        Require(protocol.Version==selectedVersion&&protocol.BodyIntervals==8&&protocol.Cases.SequenceEqual(cases),"Preserve the declared two-resolution, eight-interval inventory.");
         using var population=JsonDocument.Parse(File.ReadAllText(Path.Combine(inputs,"population.json")));
         using var sensory=JsonDocument.Parse(File.ReadAllText(Path.Combine(inputs,"sensory.json")));
         NativeActiveVestibularInputs.Selection? selection=null;
@@ -50,7 +54,8 @@ internal static class NativeActiveFeedbackStudy
         Require(paths.Length==2&&paths.Sum(p=>p.GetProperty("Anchors").GetArrayLength())==8,"Retain both complete named TA paths.");
         Directory.CreateDirectory(output);Write(Path.Combine(output,"protocol.json"),new{Protocol=protocol,Visible=visible,
             MechanicalTicksPerBodyInterval=262144,SourcePacketSteps=512,KeepaliveWallSeconds=30,ReceiverStepMs=.125,
-            SourceGeometry=mixed?"Original two right canal cells plus the explicit mounted otoliths in otoliths.json. Diagnostic parameters only.":
+            SourceGeometry=plantar?"Two right canal cells, declared mounted otoliths and eight uncalibrated sole fibres at 2 mm depth and 15 mm inset.":
+                mixed?"Original two right canal cells plus the explicit mounted otoliths in otoliths.json. Diagnostic parameters only.":
                 "two separately owned reference cells at the same right-canal attachment; not bilateral calibration",
             MotorAnatomy="294 distinct cells; explicit row-interleaved primary/collateral map, recruitment uncalibrated",
             PrescribedNeuronalEvents=false,PrescribedTendonForces=false,StandingQualified=false});
@@ -58,22 +63,22 @@ internal static class NativeActiveFeedbackStudy
         int complete=0;
         try
         {
-            foreach(var condition in Cases)
+            foreach(var condition in cases)
             {
                 try{RunCase(player,output,protocol.BodyIntervals,condition,paths,population.RootElement,sensory.RootElement,
-                    originalGeometry.RootElement,quiet,catalog.RootElement,visible,selection);complete++;}
+                    originalGeometry.RootElement,quiet,catalog.RootElement,visible,selection,plantar);complete++;}
                 catch(Exception error){Console.WriteLine("NATIVE FEEDBACK CASE FAILED "+condition.Name+": "+error);}
             }
-            Write(Path.Combine(output,"result.json"),new{Version=selectedVersion,CompletedCases=complete,ExpectedCases=Cases.Length,Completed=complete==Cases.Length,
-                ActualUnityExecuted=complete>0?(bool?)true:null,OriginalActiveSensoryCellsPerCase=2+(selection?.Otoliths.Length??0),OriginalSlowUnitsPerMuscle=147,DistinctMotorCellsPerCase=294,
+            Write(Path.Combine(output,"result.json"),new{Version=selectedVersion,CompletedCases=complete,ExpectedCases=cases.Length,Completed=complete==cases.Length,
+                ActualUnityExecuted=complete>0?(bool?)true:null,OriginalActiveSensoryCellsPerCase=2+(selection?.Otoliths.Length??0)+(plantar?8:0),OriginalSlowUnitsPerMuscle=147,DistinctMotorCellsPerCase=294,
                 NeuronalMotorAuthorityQualified=false,IndependentCoupledAccuracyQualified=false,PhysiologyQualified=false,StandingQualified=false});
-            Require(complete==Cases.Length,"Incomplete native feedback cases; retain all partial evidence.");
+            Require(complete==cases.Length,"Incomplete native feedback cases; retain all partial evidence.");
         }
         finally{foreach(var item in quiet)item.Dispose();}
     }
 
     private static void RunCase(string player,string output,int intervals,Condition condition,JsonElement[] paths,JsonElement population,
-        JsonElement sensory,JsonElement originalGeometry,JsonDocument[] quiet,JsonElement catalog,bool visible,NativeActiveVestibularInputs.Selection? selection)
+        JsonElement sensory,JsonElement originalGeometry,JsonDocument[] quiet,JsonElement catalog,bool visible,NativeActiveVestibularInputs.Selection? selection,bool plantar)
     {
         Console.WriteLine("NATIVE ACTIVE FULL-POPULATION FEEDBACK "+condition.Name);
         string folder=Path.Combine(output,condition.Name);Directory.CreateDirectory(folder);Guid session=Guid.NewGuid();
@@ -90,7 +95,9 @@ internal static class NativeActiveFeedbackStudy
         if(!visible){start.ArgumentList.Add("-batchmode");start.ArgumentList.Add("-nographics");}
         foreach(var arg in new[]{"-logFile",Path.Combine(folder,"player.log"),"--neuronal-muscle-qualify","1",
             "--tendon-bridge",session.ToString("N"),"--tendon-config",configPath,"--output",folder})start.ArgumentList.Add(arg);
+        if(plantar){start.ArgumentList.Add("--plantar-points");start.ArgumentList.Add("1");}
         using var process=Process.Start(start)??throw new InvalidOperationException("Native player did not start.");
+        NativePlantarFeedback? feet=null;
         NativeArticulatedBody? body=null;NativeArticulatedHeadInput? head=null;NativeFeedbackKeepalive? keepalive=null;
         VestibularConvergenceConnection? connection=null;ReticulospinalCircuit? circuit=null;NativeCanalMotorLoop? loop=null;
         NativeActiveVestibularInputs? active=null;
@@ -114,7 +121,22 @@ internal static class NativeActiveFeedbackStudy
                 actualGeometry.RootElement.GetProperty("gravity").GetRawText()==originalGeometry.GetProperty("gravity").GetRawText()&&
                 body.Last.stateJson==quiet[0].RootElement.GetProperty("stateJson").GetString(),"Original full-body geometry and initial pose changed.");
             var clock=new PhysicalSampleClock(session,"native-active-feedback","avatar_unity_body",0,body.PhysicsStepMs,0,1000);
+            const string instance="isolated-native-feedback-nucleus";
+            if(plantar)
+            {
+                // Same fixed spatial field in both conditions. Cut removes
+                // pressure at the ending only, leaving the raw forces intact.
+                var geometry=new PlantarStressGeometry(.002,.015);
+                int divisions=condition.SensorySteps==8192?32:64;
+                bool cut=condition.Name.StartsWith("cut-",StringComparison.Ordinal);
+                feet=new(body,clock,instance,geometry,divisions,cut,step=>
+                    File.ReadAllText(Path.Combine(folder,"tendon-bridge",$"plantar-{step:D6}.json")));
+                Write(Path.Combine(folder,"plantar-configuration.json"),new{NativePlantarFeedback.Version,
+                    geometry,divisions,cut,feet.Fingerprint,feet.Inputs,feet.Baseline,CalibratedSkin=false});
+            }
             head=new(body,clock);var baseline=Record();var attachment=body.InitializePassiveInterval(clock);var endpoint=Record();
+            feet?.AcceptPassive(attachment);
+            if(feet is not null)Write(Path.Combine(folder,"plantar-passive.json"),feet.Passive!);
             Require(body.Last.stateJson==quiet[1].RootElement.GetProperty("stateJson").GetString(),"Original passive prelude changed.");
             keepalive=new(body,head,clock,TimeSpan.FromSeconds(30),Path.Combine(folder,"keepalive.jsonl"));
             var assumptions=new NativeFeedbackPopulation.Assumptions(
@@ -124,16 +146,15 @@ internal static class NativeActiveFeedbackStudy
             plan.ValidatePassiveEndpoint(attachment.Frame);
             Save(Path.Combine(folder,"population-plan.json"),new{plan.CanonicalJson,plan.Fingerprint});keepalive.InspectIfDue();
             var sensoryClock=new AvatarCanalAfferentClock(clock,262144,condition.SensorySteps);
-            const string instance="isolated-native-feedback-nucleus";
             active=new(sensory,sensoryClock,baseline,endpoint,instance,selection);
             var sources=active.Canals;
             connection=new(active.Fibres,instance,Path.Combine(folder,"fresh-nucleus"),.125,
                 NeuralSubstrateSupply.ReferenceBath,timePolicy:CanalReceiverTimePolicy.ObservedHeadEndpoint);
             circuit=new(instance,"L",attachment.NeuralEpochMs,.125,.125,.125,Path.Combine(folder,"fresh-circuit"),
                 Catalog(catalog,StructureId.VestibularNuclei),Catalog(catalog,StructureId.ReticularFormation),Catalog(catalog,StructureId.SpinalCordMotor),
-                NeuralSubstrateSupply.ReferenceBath,declaredReticularOutput:plan.Descending,motorBranch:plan.MotorBranch);
+                NeuralSubstrateSupply.ReferenceBath,declaredReticularOutput:plan.Descending,motorBranch:plan.MotorBranch,plantarInputs:feet?.Inputs);
             keepalive.InspectIfDue();
-            loop=new(body,head,attachment,connection,circuit,"L",plan.Muscles,condition.MuscleSubsteps,keepalive:keepalive);
+            loop=new(body,head,attachment,connection,circuit,"L",plan.Muscles,condition.MuscleSubsteps,keepalive:keepalive,feet:feet);
             loop.InitializePaused();
             Save(Path.Combine(folder,"initial.json"),new{Clock=clock,Condition=condition,Attachment=attachment,
                 OriginalInitializationEvidence=body.InitializationEvidenceJson,PlanFingerprint=plan.Fingerprint,KeepaliveFingerprint=keepalive.Fingerprint,
@@ -159,12 +180,17 @@ internal static class NativeActiveFeedbackStudy
             }
             loop.Pause();var final=loop.Capture();Save(Path.Combine(folder,"final.json"),new{Loop=final,Motor=circuit.Motor!.Capture(),
                 Sensory=SensoryState(),Sources=active.Fibres.Select(f=>f.Source.Capture().Neuronal).ToArray(),keepalive.InspectionCount});
+            if(feet is not null)
+            {
+                Write(Path.Combine(folder,"plantar-final.json"),feet.Capture());
+                Require(feet.CompletedIntervals==closed,"Foot history does not match the closed body intervals.");
+            }
             Require(final.Failure is null&&final.Pending is null&&closed==intervals&&endpoints==intervals+2&&
                 active.Fibres.All(s=>s.Source.Capture().CompletedSteps==(long)intervals*condition.SensorySteps&&
                     s.Source.Capture().AcknowledgedSteps==s.Source.Capture().CompletedSteps),"Original source/body intervals are incomplete.");
             body.Stop();Require(process.WaitForExit(30000)&&process.ExitCode==0,"Native player did not stop cleanly.");
-            Save(Path.Combine(folder,"result.json"),new{Version=selection?.Version??Version,Completed=true,Condition=condition,PhysicalIntervals=closed,Endpoints=endpoints,
-                Publications=publications,SensorySteps=(long)intervals*condition.SensorySteps*active.Count,keepalive.InspectionCount,
+            Save(Path.Combine(folder,"result.json"),new{Version=plantar?NativePlantarFeedback.Version:selection?.Version??Version,Completed=true,Condition=condition,PhysicalIntervals=closed,Endpoints=endpoints,
+                Publications=publications,SensorySteps=(long)intervals*condition.SensorySteps*active.Count+(feet?.TotalFibreSteps??0),keepalive.InspectionCount,
                 OriginalNeuronalEventsSuppliedByFixture=false,TendonForcesSuppliedByFixture=false,ActualUnityExecuted=true,
                 IndependentCoupledAccuracyQualified=false,PhysiologicalControlQualified=false,StandingQualified=false});
             ArticulatedHeadFrame Record()
@@ -180,6 +206,7 @@ internal static class NativeActiveFeedbackStudy
             Write(Path.Combine(folder,"failure-error.json"),new{Error=error.ToString(),publications,endpoints,closed,CommandResent=false});
             try
             {
+                if(feet is not null)Write(Path.Combine(folder,"plantar-failure.json"),feet.Capture());
                 Save(Path.Combine(folder,"failure.json"),new{Error=error.ToString(),LastAcknowledgedJson=body is null?null:JsonSerializer.Serialize(body.Last,NativeArticulatedBody.Json),
                     LastHead=head?.Last,Loop=loop?.Capture(),Sensory=SensoryState(),Motor=circuit?.Motor?.Capture(),
                     Sources=active?.Fibres.Select(f=>f.Source.Capture().Neuronal).ToArray(),KeepaliveFailure=keepalive?.Failure,publications,endpoints,closed,CommandResent=false});

@@ -35,6 +35,20 @@ internal sealed class ReticulospinalCircuit : IDisposable
     internal IReadOnlyList<SynapticConnection> InputRoutes { get; }
     internal IReadOnlyList<ServiceInstance> InputRecipients { get; }
     internal static string PlantarRecipient(string sourceInstance)=>ObservedPlantarOrigin.SpinalInstancePrefix+sourceInstance;
+    private bool _nativeFeetBound;
+    internal bool HasPlantarInputs=>_spinal.PlantarFingerprint is not null;
+
+    // Transfer admission to one body owner before any source progress.
+    // This excludes injecting fixture packets alongside measured foot contacts.
+    internal Func<ObservedAfferentPacket,AfferentIngressReceipt> BindNativeFeet(string fingerprint)
+    {
+        Healthy();
+        if(_nativeFeetBound||!_spinal.PlantarIsFresh||_spinal.PlantarFingerprint!=fingerprint||
+            _lastInput is not null||_pending is not null)
+            throw new ArgumentException("Bind the exact eight original plantar sources to a fresh spinal receiver once.");
+        _nativeFeetBound=true;
+        return AdmitOriginalPlantar;
+    }
 
     internal ReticulospinalCircuit(string sourceInstance,string hemisphere,double epochMs,double sourceStepMs,
         double reticularStepMs,double spinalStepMs,string stateDirectory,
@@ -103,6 +117,12 @@ internal sealed class ReticulospinalCircuit : IDisposable
     // Admit original touch packets before sealing the next nucleus frame.
     // A pending output permits only exact retries of an existing admission.
     internal AfferentIngressReceipt AdmitPlantar(ObservedAfferentPacket packet)
+    {
+        if(_nativeFeetBound)throw new InvalidOperationException("The attached body owns the plantar inputs.");
+        return AdmitOriginalPlantar(packet);
+    }
+
+    private AfferentIngressReceipt AdmitOriginalPlantar(ObservedAfferentPacket packet)
     {
         Healthy();
         bool retryOnly=_input is not null || _pending is not null || _motor?.Capture().Pending is not null;

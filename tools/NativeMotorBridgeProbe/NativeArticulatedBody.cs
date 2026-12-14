@@ -42,6 +42,8 @@ internal sealed class NativeArticulatedBody : IAvatarMotorMechanicalBody
     public long CompletedPhysicsStep => _last.physicsStep;
     public double PhysicsStepMs { get; }
     internal bool Faulted => _faulted;
+    // Hello owns sequence zero. Bind, inspect and keepalive reuse observations.
+    internal long ObservationSequence { get; private set; }
     internal Reply Last => Copy(_last);
     internal Reply ReadAcknowledgedForSensory()
     {
@@ -127,6 +129,7 @@ internal sealed class NativeArticulatedBody : IAvatarMotorMechanicalBody
         var reply = Copy(_exchange.ReadReply(request.sequence));
         ValidateReceipt(reply);
         ValidateTransition(_last, request, reply, _configuration, _configurationHash);
+        if (request.operation is "prelude" or "step") ObservationSequence = reply.sequence;
         _last = reply; return reply;
     }
     private void ValidateReceipt(Reply r)

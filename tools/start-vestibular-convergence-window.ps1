@@ -14,6 +14,8 @@ $currentStudy=($configuration.PSObject.Properties.Name -contains 'AfferentCurren
 $transferStudy=($configuration.PSObject.Properties.Name -contains 'VestibularTransferStudy') -and [bool]$configuration.VestibularTransferStudy
 $tissue=($configuration.PSObject.Properties.Name -contains 'PlantarTransferStudy') -and [bool]$configuration.PlantarTransferStudy
 $sharedSpinal=($configuration.PSObject.Properties.Name -contains 'SharedSpinalStudy') -and [bool]$configuration.SharedSpinalStudy
+$footPeer=($configuration.PSObject.Properties.Name -contains 'PlantarPeerStudy') -and [bool]$configuration.PlantarPeerStudy
+if($footPeer -and (-not $sharedSpinal -or $configuration.ExpectedPeerIntervals -ne 22)){throw 'Unexpected plantar peer protocol.'}
 if($sharedSpinal -and ($tissue -or $transferStudy -or $currentStudy -or $plantarIngress -or $merkel -or $plantar -or $loadReplay -or $active -or $feedback -or $footLoad -or $configuration.Histories.Count -ne 5)){throw 'Unexpected shared spinal study.'}
 if($tissue -and ($transferStudy -or $currentStudy -or $plantarIngress -or $merkel -or $plantar -or $loadReplay -or $active -or $feedback -or $footLoad -or $configuration.ExpectedHistories -ne 15 -or $configuration.ExpectedEndpoints -ne 203)){throw 'Unexpected plantar transfer study.'}
 if($transferStudy -and ($currentStudy -or $plantarIngress -or $merkel -or $plantar -or $loadReplay -or $active -or $feedback -or $footLoad -or $configuration.ExpectedCases -ne 4 -or $configuration.ExpectedSensorySteps -ne 540672)){throw 'Unexpected vestibular transfer study.'}
@@ -23,7 +25,7 @@ if($merkel -and ($plantar -or $loadReplay -or $active -or $feedback -or $footLoa
 if($plantar -and ($loadReplay -or $active -or $feedback -or $footLoad -or $configuration.ExpectedEndpoints -ne 223)){throw 'Unexpected plantar protocol.'}
 if($loadReplay -and ($footLoad -or -not $active -or -not $feedback -or $configuration.ExpectedSensorySteps -ne 1851392)){throw 'Unexpected impact replay protocol.'}
 $studyScript=if($sharedSpinal){'source/tools/shared_spinal_study.py'}elseif($tissue){'source/tools/plantar_transfer_study.py'}elseif($transferStudy){'source/tools/vestibular_transfer_study.py'}elseif($currentStudy){'source/tools/afferent_current_study.py'}elseif($plantarIngress){'source/tools/plantar_ingress_study.py'}elseif($merkel){'source/tools/merkel_fibre_study.py'}elseif($plantar){'source/tools/plantar_observation_study.py'}elseif($loadReplay){'source/tools/vestibular_load_replay.py'}elseif($footLoad){'source/tools/native_foot_load_study.py'}else{'source/tools/vestibular_convergence_study.py'}
-$total=if($sharedSpinal){373}elseif($tissue){364}elseif($transferStudy){139}elseif($currentStudy){134}elseif($plantarIngress){332}elseif($merkel){252}elseif($plantar){234}elseif($loadReplay){319}elseif($footLoad){317}elseif($active){293}elseif($feedback){275}else{261}
+$total=if($footPeer){389}elseif($sharedSpinal){373}elseif($tissue){364}elseif($transferStudy){139}elseif($currentStudy){134}elseif($plantarIngress){332}elseif($merkel){252}elseif($plantar){234}elseif($loadReplay){319}elseif($footLoad){317}elseif($active){293}elseif($feedback){275}else{261}
 if($footLoad -and (-not $active -or -not $feedback -or $configuration.ExpectedPhysicalSteps -ne 200 -or -not $configuration.ZeroTension)){throw 'Unexpected passive foot-load study.'}
 if((-not $sharedSpinal -and -not $tissue -and -not $transferStudy -and -not $currentStudy -and -not $plantarIngress -and -not $merkel -and -not $plantar -and -not $loadReplay -and -not $footLoad -and -not $configuration.VestibularConvergenceStudy) -or -not $configuration.NoLiveMonitoring -or $configuration.ExpectedTestCases -ne $total){throw 'Unexpected mixed vestibular protocol.'}
 function Sha([string]$Path){(Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash}
@@ -76,7 +78,10 @@ try{
  Start-Transcript -Path (Join-Path $package 'powershell.log') | Out-Null;$transcribing=$true
  $Host.UI.RawUI.WindowTitle=if($sharedSpinal){'DNNE | heel and brainstem inputs to spinal neurons'}elseif($tissue){'Avatar | original foot contacts to spinal cells'}elseif($transferStudy){'Avatar | hair cell to vestibular nerve'}elseif($currentStudy){'Avatar | isolated vestibular nerve excitability'}elseif($plantarIngress){'DNNE touch nerves to spinal contacts'}elseif($merkel){'Avatar touch nerve - internal stress controls'}elseif($plantar){'DNNE saved foot load and impulse'}elseif($loadReplay){'DNNE saved contact to active balance nerves'}elseif($footLoad){'DNNE passive foot load and head motion'}elseif($active){'DNNE active vestibular cells - 293 controls'}elseif($feedback){'DNNE mixed vestibular feedback - 275 controls'}else{'DNNE mixed vestibular sources - 261 controls'}
  Write-Host ('Results: '+$package) -ForegroundColor Cyan
- if($sharedSpinal){
+ if($footPeer){
+  $Host.UI.RawUI.WindowTitle='Avatar | measured foot sequence and spinal timing on the protocol peer'
+  Write-Host '389 controls, including 22 prescribed body intervals with eight original touch fibres. No Unity or standing assessment.'
+ }elseif($sharedSpinal){
   Write-Host '373 controls, including five paired spinal histories. Prescribed heel and nucleus inputs. No live brain, muscle commands or standing.'
  }elseif($tissue){
   Write-Host '364 controls, 203 saved Unity endpoints and 15 tissue-to-spinal histories. No live body, brain or commands.'
@@ -116,6 +121,7 @@ try{
  Stage 'runtime'
  $env:NRE_SYNAPSE_STATE_DIR=Join-Path $package 'isolated-synapses'
  if($sharedSpinal){$env:NRE_SHARED_SPINAL_EVIDENCE=Join-Path $package 'shared-spinal'}
+ if($footPeer){$env:NRE_PLANTAR_PEER_EVIDENCE=Join-Path $package 'plantar-peer'}
  if($active){
   $env:NRE_ACTIVE_VESTIBULAR_EVIDENCE=Join-Path $package 'active-evidence'
   [IO.Directory]::CreateDirectory($env:NRE_ACTIVE_VESTIBULAR_EVIDENCE) | Out-Null
@@ -134,6 +140,11 @@ try{
   $summary=Get-Content (Join-Path $package 'shared-spinal.json') -Raw | ConvertFrom-Json
   if(-not $summary.accountingPassed -or -not $summary.partitionPreserved){throw 'Incomplete paired spinal study.'}
   $status['SharedSpinalAccountingPassed']=$true
+  if($footPeer){
+   $peerResult=Get-Content (Join-Path $package 'plantar-peer.json') -Raw | ConvertFrom-Json
+   if(-not $peerResult.accountingPassed -or $peerResult.intervals -ne 22 -or $peerResult.received -ne 1){throw 'Incomplete plantar peer evidence.'}
+   $status['PlantarPeerAccountingPassed']=$true
+  }
  }elseif($tissue){
   $status['PlantarTransferAttempted']=$true;Save-Status 'plantar-transfer'
   Invoke-Logged $configuration.DotnetExecutable @($probe,'--plantar-transfer',(Join-Path $package 'input'),(Join-Path $package 'transfer')) 'transfer.log'
@@ -219,7 +230,9 @@ try{
  if($LaunchTaskName){Unregister-ScheduledTask -TaskName $LaunchTaskName -Confirm:$false -ErrorAction SilentlyContinue}
  Write-Host ('========== '+$status.Status+' ==========') -ForegroundColor Cyan
  Write-Host ('Results: '+$package)
- if($sharedSpinal){
+ if($footPeer){
+  Write-Host 'Tell Orion the foot timing and spinal delivery result. This used a prescribed body. Unity feedback and standing remain unqualified.'
+ }elseif($sharedSpinal){
   Write-Host 'Tell Orion the shared spinal result. Prescribed touch and nucleus inputs, motor recruitment and standing are separate.'
  }elseif($tissue){
   Write-Host 'Tell Orion the saved foot-to-spinal result. Stress sensitivity, nerve firing, physiological calibration and standing are separate.'

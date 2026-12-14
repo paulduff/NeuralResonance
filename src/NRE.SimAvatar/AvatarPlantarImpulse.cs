@@ -33,11 +33,18 @@ public static class AvatarPlantarImpulse
     // prelude, bind, alternating step/inspect protocol. Inspections do not sample.
     public static PlantarPointReading Resolve(PlantarPointEndpoint sample, string sessionId,
         long step, string stateHash, string observationsHash, double stepMs)
+        => ResolveAcknowledged(sample,sessionId,step,stateHash,observationsHash,stepMs,
+            step<=0 ? 0 : checked(2*step-1));
+
+    // The active host may inspect a stationary endpoint any number of times.
+    // Only the command which advanced physics owns the point capture.
+    internal static PlantarPointReading ResolveAcknowledged(PlantarPointEndpoint sample, string sessionId,
+        long step, string stateHash, string observationsHash, double stepMs, long captureSequence)
     {
         if (sample is null || step < 0 || !(stepMs > 0) || !double.IsFinite(stepMs) ||
             !Guid.TryParseExact(sessionId, "N", out var session) || session == Guid.Empty ||
             sample.SessionId != sessionId || sample.PhysicsStep != step ||
-            sample.Sequence != (step == 0 ? 0 : checked(2*step-1)) ||
+            sample.Sequence != captureSequence || (step==0 ? captureSequence!=0 : captureSequence<step) ||
             !Hash(stateHash) || !Hash(observationsHash) ||
             sample.StateHash != stateHash || sample.ObservationsHash != observationsHash ||
             sample.Feet is not [{ Site:"left_foot", Pairs: not null }, { Site:"right_foot", Pairs: not null }] ||

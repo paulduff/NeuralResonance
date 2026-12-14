@@ -60,6 +60,8 @@ internal sealed class VestibularProjectionReceiver : IDisposable
     internal StructureId Structure=>_structure;
     internal string Instance=>_instance;
     internal double EpochMs=>_epoch;
+    internal string? PlantarFingerprint=>_plantar?.Fingerprint;
+    internal bool PlantarIsFresh=>_plantar is not null && _ticks==0 && _admissions==0;
     internal double StepMs=>_step;
     internal bool CanAdvance { get { Healthy();return Time(checked(_ticks+1))<=PermittedThrough(); } }
 

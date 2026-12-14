@@ -34,26 +34,43 @@ INGRESS='3D17432B6AA670928407BF3A95838F3F6AAAC2D56D8F7D276B2A142BDF1C2D84'
 PROJECTION=ingress.PROJECTION
 HISTORIES=['cut-quiet','touch-quiet','cut-driven','touch-driven','touch-driven-split']
 TOTAL=373
+PEER_BASE='7b86696560b897cd0701a9a83829a1032aae4a28'
+PEER_FILES=[
+    'src/NRE.SimAvatar/AvatarPlantarImpulse.cs',
+    'src/NRE.SimAvatar/AvatarPlantarStressInput.cs',
+    'tests/NeuralResonanceEngine.DNNE.Tests/NativeCanalMotorLoopTests.cs',
+    'tests/NeuralResonanceEngine.DNNE.Tests/NativePlantarFeedbackTests.cs',
+    'tests/NeuralResonanceEngine.DNNE.Tests/NeuralResonanceEngine.DNNE.Tests.csproj',
+    'tools/NativeMotorBridgeProbe/NativeActiveFeedbackStudy.cs',
+    'tools/NativeMotorBridgeProbe/NativeArticulatedBody.cs',
+    'tools/NativeMotorBridgeProbe/NativeCanalMotorLoop.cs',
+    'tools/NativeMotorBridgeProbe/NativePlantarFeedback.cs',
+    'tools/NativeMotorBridgeProbe/Program.cs',
+    'tools/NativeMotorBridgeProbe/ReticulospinalCircuit.cs',
+    'tools/NativeMotorBridgeProbe/VestibularProjectionReceiver.cs',
+]
+PEER_COUNTS=dict(COUNTS,NativePlantarFeedbackTests=16)
 
-def inventory():
+def inventory(peer=False):
     prior=h.COUNTS
     try:
-        h.COUNTS=COUNTS
+        h.COUNTS=PEER_COUNTS if peer else COUNTS
         return h.inventory()
     finally:h.COUNTS=prior
 
-def prepare():
+def prepare(peer=False):
     assert not h.git('status','--porcelain'),'Commit source first.'
     revision=h.git('rev-parse','HEAD')
     assert revision==h.git('rev-parse','origin/main')
-    changed=h.git('diff','--name-only',BASE,revision,'--',*v.SCOPES).splitlines()
-    assert sorted(changed)==sorted(FILES),changed
-    tests=inventory()
+    base,files,counts=(PEER_BASE,PEER_FILES,PEER_COUNTS) if peer else (BASE,FILES,COUNTS)
+    changed=h.git('diff','--name-only',base,revision,'--',*v.SCOPES).splitlines()
+    assert sorted(changed)==sorted(files),changed
+    tests=inventory(peer)
     review=ROOT/'artifacts'/'recurrent-motor-20261204-2dd271-review'
     assert digest(review/'backup-manifest.json')==REVIEW
     route=ROOT/'artifacts'/'plantar-ingress-20261214-85ef65-review'
     assert digest(route/'backup-manifest.json')==INGRESS
-    name='shared-spinal-'+datetime.now(timezone.utc).strftime('%Y%m%d')+'-'+uuid.uuid4().hex[:6]
+    name=('plantar-peer-' if peer else 'shared-spinal-')+datetime.now(timezone.utc).strftime('%Y%m%d')+'-'+uuid.uuid4().hex[:6]
     pkg=Path('D:/DNNE-build-work')/name
     backup=Path('D:/DNNE-desktop-runs/UnityWorld')/name
     assert not pkg.exists() and not backup.exists()
@@ -62,12 +79,13 @@ def prepare():
     paired.head.protected_copy(review,pkg/'review',['review.json','analysis.json'])
     paired.head.protected_copy(route,pkg/'route',['review.json','plantar-ingress.json'])
     shutil.copyfile(pkg/'source/tools/backup-unity-run.ps1',pkg/'backup-run.ps1')
-    (pkg/'route.patch').write_bytes(subprocess.check_output(['git','diff',BASE,revision,'--',*v.SCOPES],cwd=ROOT))
+    (pkg/'route.patch').write_bytes(subprocess.check_output(['git','diff',base,revision,'--',*v.SCOPES],cwd=ROOT))
     python=Path(sys.executable);dotnet=Path(shutil.which('dotnet'))
-    write(pkg/'configuration.json',dict(Revision=revision,BaseRevision=BASE,ChangedFiles=changed,BackupDestination=str(backup),
+    write(pkg/'configuration.json',dict(Revision=revision,BaseRevision=base,ChangedFiles=changed,BackupDestination=str(backup),
         NoLiveMonitoring=True,SharedSpinalStudy=True,Histories=HISTORIES,
-        ExpectedTestCases=TOTAL,ExpectedTestMethods=tests,NewControls=13,ExistingControls=TOTAL-13,
-        TestFilter='|'.join('FullyQualifiedName~'+name for name in COUNTS),
+        PlantarPeerStudy=peer,ExpectedPeerIntervals=22 if peer else 0,
+        ExpectedTestCases=sum(counts.values()),ExpectedTestMethods=tests,NewControls=16 if peer else 13,ExistingControls=TOTAL if peer else TOTAL-13,
+        TestFilter='|'.join('FullyQualifiedName~'+name for name in counts),
         PythonExecutable=str(python),PythonExecutableSha256=digest(python),PythonRuntime=h.python_runtime(),
         DotnetExecutable=str(dotnet),DotnetExecutableSha256=digest(dotnet),
         PackageFiles=[dict(Path=p.relative_to(pkg).as_posix(),Sha256=digest(p)) for p in sorted(pkg.rglob('*')) if p.is_file()]))
@@ -75,9 +93,11 @@ def prepare():
 
 def preflight(pkg):
     cfg=read(pkg/'configuration.json')
-    assert cfg['NoLiveMonitoring'] and cfg['SharedSpinalStudy'] and cfg['BaseRevision']==BASE
-    assert sorted(cfg['ChangedFiles'])==sorted(FILES) and cfg['ExpectedTestMethods']==inventory()
-    assert cfg['ExpectedTestCases']==sum(COUNTS.values())==TOTAL and cfg['Histories']==HISTORIES
+    peer=cfg.get('PlantarPeerStudy',False)
+    assert cfg['NoLiveMonitoring'] and cfg['SharedSpinalStudy'] and cfg['BaseRevision']==(PEER_BASE if peer else BASE)
+    assert sorted(cfg['ChangedFiles'])==sorted(PEER_FILES if peer else FILES) and cfg['ExpectedTestMethods']==inventory(peer)
+    assert cfg['ExpectedTestCases']==sum((PEER_COUNTS if peer else COUNTS).values())==(389 if peer else TOTAL)
+    assert cfg['Histories']==HISTORIES and cfg.get('ExpectedPeerIntervals',0)==(22 if peer else 0)
     assert digest(pkg/'review/backup-manifest.json')==REVIEW and read(pkg/'review/review.json')['originalReticularEvents']==527
     assert digest(pkg/'route/backup-manifest.json')==INGRESS and read(pkg/'route/plantar-ingress.json')['deliveryCriteriaPassed']
     tract=[c for p in read(pkg/'source/connectivity/dnne-connectivity.json') if p['source']=='SomaticAfferents'
@@ -203,9 +223,12 @@ def analyse(pkg):
     write(pkg/'shared-spinal.json',dict(accountingPassed=True,partitionPreserved=True,
         histories={name:x[2] for name,x in observed.items()},effects=effects,
         prescribedStress=True,prescribedNucleus=True,liveWorld=False,standingQualified=False))
+    if read(pkg/'configuration.json').get('PlantarPeerStudy'):
+        from analyse_plantar_peer import analyse_peer
+        write(pkg/'plantar-peer.json',analyse_peer(pkg/'plantar-peer/peer.jsonl.gz',PROJECTION))
 
 if __name__=='__main__':
     assert __debug__
     p=argparse.ArgumentParser();p.add_argument('stage');p.add_argument('package',nargs='?',type=Path);a=p.parse_args()
-    if a.stage=='prepare':prepare()
+    if a.stage in ('prepare','prepare-peer'):prepare(a.stage=='prepare-peer')
     else:dict(preflight=preflight,runtime=v.epoch.runtime,analyse=analyse,**{'check-tests':paired.check_tests})[a.stage](a.package.resolve())

@@ -15,7 +15,7 @@ public sealed class NativeCanalMotorLoopTests
 {
     static readonly JsonSerializerOptions Options=new(){NumberHandling=JsonNumberHandling.AllowNamedFloatingPointLiterals};
     static string Json(object value)=>JsonSerializer.Serialize(value,Options);
-    const string Instance="isolated-native-loop-vestibular";
+    internal const string Instance="isolated-native-loop-vestibular";
     internal sealed class Rig:IDisposable
     {
         internal readonly Peer Peer;
@@ -28,11 +28,15 @@ public sealed class NativeCanalMotorLoopTests
         internal readonly CanalConvergenceConnection Sensory;
         internal readonly ReticulospinalCircuit Circuit;
         internal readonly CausalMuscleDefinition[] Muscles;
-        internal Rig(CanalReceiverTimePolicy policy=CanalReceiverTimePolicy.ObservedHeadEndpoint)
+        internal readonly NativePlantarFeedback? Feet;
+        internal Rig(CanalReceiverTimePolicy policy=CanalReceiverTimePolicy.ObservedHeadEndpoint,
+            Func<NativeArticulatedBody,PhysicalSampleClock,NativePlantarFeedback>? makeFeet=null)
         {
             Peer=NativeArticulatedHeadInputTests.Prepared();Body=Peer.Host();
             Clock=new(Session,"full-body-peer","avatar_unity_body",0,Body.PhysicsStepMs,0,1000);
+            Feet=makeFeet?.Invoke(Body,Clock);
             Head=new(Body,Clock);var first=Baseline=Head.ReadAcknowledgedEndpoint();Attachment=Body.InitializePassiveInterval(Clock);var second=Head.ReadAcknowledgedEndpoint();
+            Feet?.AcceptPassive(Attachment);
             AvatarCanalAfferentInput Source(int index)
             {
                 var clock=new AvatarCanalAfferentClock(Clock,32,16);Guid id=StableNeuralIdentity.Create("native-loop-passive-cell",index);
@@ -63,12 +67,14 @@ public sealed class NativeCanalMotorLoopTests
             Circuit=new(Instance,"L",Attachment.NeuralEpochMs,.0625,.125,.125,Path.Combine(Path.GetTempPath(),"native-loop-circuit",Guid.NewGuid().ToString("N")),
                 ReticulospinalMotorBranchTests.Catalog(StructureId.VestibularNuclei),ReticulospinalMotorBranchTests.Catalog(StructureId.ReticularFormation),
                 ReticulospinalMotorBranchTests.Catalog(StructureId.SpinalCordMotor),NeuralSubstrateSupply.ReferenceBath,
-                declaredReticularOutput:mapping,motorBranch:new(Session,"isolated-native-loop-pool",cells));
+                declaredReticularOutput:mapping,motorBranch:new(Session,"isolated-native-loop-pool",cells),plantarInputs:Feet?.Inputs);
             Muscles=Names.Select((name,i)=>new CausalMuscleDefinition(name,DynamicMuscleGeometry.NagamoriTibialisAnterior,
                 [SlowMotorUnitDefinition.NagamoriSlowUnit1(MotorAxonContact.Create(cells[i].Identity.Instance,cells[i].Identity.Neuron,cells[i].Identity.Projection,"unit-"+i,2.0625))],
                 DynamicMuscleGeometry.NagamoriTibialisAnterior.OptimalFiberLengthMeters)).ToArray();
         }
-        internal NativeCanalMotorLoop Connect(NativeArticulatedHeadInput? head=null,NativeFeedbackKeepalive? keepalive=null)=>new(Body,head??Head,Attachment,Sensory,Circuit,"L",Muscles,2,4,keepalive);
+        internal NativeCanalMotorLoop Connect(NativeArticulatedHeadInput? head=null,NativeFeedbackKeepalive? keepalive=null,
+            NativePlantarFeedback? feet=null,int sensoryStepsPerFibre=4)=>
+            new(Body,head??Head,Attachment,Sensory,Circuit,"L",Muscles,2,sensoryStepsPerFibre,keepalive,feet);
         public void Dispose(){Circuit.Dispose();Sensory.Dispose();}
     }
     static StreamWriter? Evidence()

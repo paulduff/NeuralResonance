@@ -146,7 +146,8 @@ namespace Nre.UnityWorld
             var shapes=root.GetComponentsInChildren<Collider>();
             MuscleHingeWire.Require(shapes.Length==15 && body.links.Count==15 && root.gameObject.activeInHierarchy,
                 "Require the complete active Avatar before placement.");
-            var positions=body.links.Values.ToDictionary(l=>l.body,b=>b.body.transform.position);
+            var positions=body.links.Values.ToDictionary(l=>l.body,l=>l.body.transform.position);
+            var sleepThresholds=positions.Keys.ToDictionary(link=>link,link=>link.sleepThreshold);
             var scene=ArticulatedMechanicsIdentity.Capture(body);
             Write("placement-mechanics-before.json",scene);
             var ignored=new bool[shapes.Length,shapes.Length];
@@ -156,6 +157,10 @@ namespace Nre.UnityWorld
             root.gameObject.SetActive(false);
             try { root.transform.position=positions[root]+shift; }
             finally { root.gameObject.SetActive(true); }
+            // Re-registration reset all 15 sleep thresholds to the project default
+            // in the recorded 6000.3.19f1 run. Restore the actual pre-placement values.
+            foreach(var pair in sleepThresholds)
+                if(pair.Key.sleepThreshold!=pair.Value) pair.Key.sleepThreshold=pair.Value;
             for(int i=0;i<shapes.Length;i++)for(int j=i+1;j<shapes.Length;j++)
                 if(Physics.GetIgnoreCollision(shapes[i],shapes[j])!=ignored[i,j])
                     Physics.IgnoreCollision(shapes[i],shapes[j],ignored[i,j]);

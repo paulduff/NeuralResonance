@@ -38,3 +38,9 @@ The frozen package includes the failed attempt's original bounds, stop evidence 
 ## Retry launch
 
 Revision `4c084ea712d986d0bdb6b8a12a4f503f57661396` is pushed. The Unity API compile succeeded with the same seven warnings. PowerShell parsed and the inventory retained 266 cases across 203 methods. The preparation verified the prior failed placement and protected evidence. Initial D drive backup verified 2,679 files plus manifest. Started independent visible PowerShell task `DNNE-Plantar-Points-92259a67a7cc` for `sole-start-20261214-40c4b7`. Await the operator's final report. Check the two copies, player, frozen sources, actual sessions, per-link and per-step data and sole-start.json before drawing conclusions.
+
+## Failed registration 40c4b7
+
+Paul reported the final failure. The [review](../tools/review-sole-registration-20261214.py) verified 4,348 files per copy, 144 player files, both runtime inventories and the 152 original-height endpoints. Review manifest SHA-256 `8299704DBC5401AB0B241C933A2FE081CEBA6836203AE82B110C14004805C342`. All 266 focused tests and eight build input checks passed. Placement reached the planned sole clearances of 0.976 and 528.060 micrometres. The largest error among the four recorded height shifts was 0.066 micrometres. The player stopped before the first placed physics step.
+
+Every recorded mechanical field was identical except the sleep threshold on each of the 15 links. All 15 changed from zero to approximately 0.005 after reactivation. The retry restores the saved value on each original link before the full identity check. No parameter is excluded from comparison. Preserve both failed attempts, both original-height controls, the paired initial clearances, the time steps and the early load criteria.

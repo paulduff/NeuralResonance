@@ -10,7 +10,10 @@ sys.path.insert(0,str(ROOT/'tools'))
 import plantar_point_study as point
 
 read,write,digest=point.read,point.write,point.digest
-BASE='76d28de807f8cfff1c74adb7d2c79fe91fa41cb6'
+BASE='38f0cdd537bf8b046452c9c614efa2dda4b28905'
+REGISTRATION=Path('D:/DNNE-build-work/sole-start-20261214-40c4b7')
+REGISTRATION_MANIFEST='F3A518BBE381AA01E8708104993FFF738A4DAC2FF96DCA75F9CB499E4BF874E2'
+REGISTRATION_REVIEW='8299704DBC5401AB0B241C933A2FE081CEBA6836203AE82B110C14004805C342'
 FILES=["UnityWorld/Assets/NRE/Runtime/ArticulatedTendonBridge.cs"]
 FAILURE=Path('D:/DNNE-build-work/sole-start-20261214-0292ae')
 FAILED_MANIFEST='EF79AF5AC121E1353DA6641BB052F27E39532336D4637E98DAE60B6675040880'
@@ -26,6 +29,10 @@ CRITERIA=dict(soleGapMeters=1e-6,translationToleranceMeters=5e-7,earlyMs=45,
 def inventory():return point.inventory(COUNTS)
 
 def copy_baseline(pkg):
+    point.paired.head.protected_copy(REGISTRATION,pkg/'registration',['window-status.json',
+        *['native/floor/tendon-bridge/'+f+'.json' for f in ('failure','start-before','start-after',
+          'placement-mechanics-before','placement-mechanics-after')]])
+    point.paired.head.protected_copy(ROOT/'artifacts'/(REGISTRATION.name+'-review'),pkg/'registration-review',['review.json'])
     point.paired.head.protected_copy(FAILURE,pkg/'failure',['window-status.json',
         'native/floor/tendon-bridge/failure.json','native/floor/tendon-bridge/start-before.json',
         'native/floor/tendon-bridge/start-after.json'])
@@ -40,6 +47,14 @@ def copy_baseline(pkg):
     point.paired.head.protected_copy(ORIGINAL,pkg/'baseline',files)
 
 def check_baseline(pkg,cfg):
+    assert digest(pkg/'registration/backup-manifest.json')==REGISTRATION_MANIFEST
+    assert digest(pkg/'registration-review/backup-manifest.json')==REGISTRATION_REVIEW
+    assert read(pkg/'registration/window-status.json')['Status']=='FAILED'
+    prior=read(pkg/'registration-review/review.json')
+    assert prior['preservation']['manifestSha256']==REGISTRATION_MANIFEST and prior['placementPassed'] is False
+    assert len(prior['measurements']['sleepThresholdChanges'])==15 and prior['measurements']['placedSteps']==0
+    stop=read(pkg/'registration/native/floor/tendon-bridge/failure.json')
+    assert stop['observedPhysicsStep']==0 and stop['advanceAttempted'] is False
     assert digest(pkg/'failure/backup-manifest.json')==FAILED_MANIFEST
     assert digest(pkg/'failed-review/backup-manifest.json')==FAILED_REVIEW
     assert read(pkg/'failure/window-status.json')['Status']=='FAILED'

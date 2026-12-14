@@ -1,3 +1,10 @@
+TOUCH NERVE CHECK LAUNCHED — 14 December 2026
+Two operator reports outstanding. Leave both studies unmonitored.
+- vestibular-load-20261214-9e7771 at f6fb7f7 uses saved head motion.
+- merkel-fibre-20261214-7e9b5f at cdd8897 uses prescribed internal stress.
+See docs/DNNE_Merkel_Fibre_2026-12-14.md for the model, limits and checks.
+Keep the goal active. No skin stress transfer or live somatic route yet.
+
 PAIRED FOOT INPUT REVIEWED — 14 December 2026
 Paul reported 19ac8f complete. All 234 cases, both packet partitions,
 223 endpoints and 3,345 contact frames passed. Both 3,110 file copies verified.

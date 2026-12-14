@@ -22,3 +22,9 @@ Run 252 component and regression cases, including 18 new tests. Then evaluate qu
 Require equal event counts, order, initiating sites and stable identities across the two native resolutions. Maximum absolute differences are limited to 1e-8 Pa for stress histories, 2e-9 pA per complex, 1e-6 mV for voltage and 1e-6 ms for crossing time and residual refractoriness. The reference methods must agree to one eighth of those bounds. Every individual trigger site must be able to initiate an event in the separate-site case. Preserve all failed measurements and the fixed criteria.
 
 Even a pass leaves human calibration, pressure transfer, the remaining fibre types, observed somatic delivery to identified receiving cells, coupled timing and Avatar standing open. No live service, body, editor selector, neuronal learning or old save is changed.
+
+## Launch record
+
+The candidate and test assemblies compiled without warnings or errors. Source `cdd889780b67fe6440a7f5e61febce2fc21e434c` was pushed. The package `merkel-fibre-20261214-7e9b5f` preserved both the reviewed load summary and the numerical environment. The initial D drive backup verified 2,467 files plus manifest. An independent visible PowerShell task was started. No live monitoring.
+
+After the operator reports the final footer, verify the source, binaries, runtime and both inventories. Check the case count, merkel-analysis.json, the seven individual results and raw event order. Keep the independent head-motion study separate. The vestibular route currently fixes its source and target structures to vestibular afferents and vestibular nuclei. Do not send a somatic fibre through that route.

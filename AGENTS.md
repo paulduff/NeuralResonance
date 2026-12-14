@@ -1,3 +1,10 @@
+NATIVE PLANTAR ANALYSIS PREPARED — 14 December 2026
+See docs/DNNE_Native_Plantar_Accounting_2026-12-14.md. The new reader
+and 20 controls are prepared, imported and inventoried only. Include
+the controls before capture in the next independent PowerShell study.
+Check first usable contact and time remaining after spinal delivery.
+No new launch. Only the two studies listed below await reports.
+
 FEEDBACK STORAGE AND TIMING — 14 December 2026
 Two independent launches await operator reports. No monitoring of
 processes, files or backups. Only access the specific run after Paul

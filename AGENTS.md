@@ -4,6 +4,12 @@ and 20 controls are prepared, imported and inventoried only. Include
 the controls before capture in the next independent PowerShell study.
 Check first usable contact and time remaining after spinal delivery.
 No new launch. Only the two studies listed below await reports.
+Once Paul reports a final footer, inspect that specific final status.
+For a completed success use tools/review-feedback-prerequisites-20261214.py
+with --operator-reported-complete, its six-character suffix and final
+manifest SHA256. The review needs the repository Python environment and
+Git. Preserve a failure separately. Do not apply the success checks to
+a failed or unfinished capture.
 
 FEEDBACK STORAGE AND TIMING — 14 December 2026
 Two independent launches await operator reports. No monitoring of

@@ -1,0 +1,112 @@
+"""Read a reported completed prerequisite only. Never discover or poll live jobs."""
+from datetime import datetime,timezone
+import importlib.util
+import json
+from pathlib import Path
+import shutil
+import sys
+
+ROOT=Path(__file__).resolve().parents[1]
+sys.path.insert(0,str(ROOT/'tools'))
+import plantar_observation_study as checks
+
+def module(name,file):
+    spec=importlib.util.spec_from_file_location(name,ROOT/'tools'/file)
+    m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m);return m
+
+common=module('completed_files','review-olive-and-motor-20261109.py')
+archive=module('completed_archive','review-spindle-root-and-causal-motor-20261113.py')
+read,digest=common.read,common.digest
+
+
+def timing(pkg,status,proof):
+    import shared_spinal_study as peer
+    assert status['PassedTests']==396
+    for key in ('SavedPeerAccountingPassed','TimingControlsPassed','SharedSpinalAccountingPassed','PlantarPeerAccountingPassed'):
+        assert status[key] is True
+    checks.check_tests(pkg)
+    log=(pkg/'timing-controls.log').read_text(encoding='utf-8-sig')
+    assert 'Ran 8 tests' in log and 'OK' in log.splitlines()
+    old=read(pkg/'saved-peer.json')
+    fresh=read(pkg/'plantar-peer.json')
+    assert old['originalStatus']=='FAILED' and old['modelRerun'] is False
+    assert old['originalSha256']==digest(peer.check_failed_peer(pkg))
+    for rec in (old,fresh):
+        assert rec['accountingPassed'] and rec['prescribedPeer'] and not rec['nativeUnity']
+        assert rec['intervals']==22 and rec['packets']==176 and rec['endingSteps']==704
+        assert rec['spikes']==rec['received']==1 and rec['sourceTimeMs']+2.5==rec['arrivalMs']
+        assert not rec['standingQualified']
+    shared=read(pkg/'shared-spinal.json')
+    assert shared['accountingPassed'] and shared['partitionPreserved'] and len(shared['histories'])==5
+    assert len(list((pkg/'shared-spinal').glob('*.json.gz')))==10
+    return dict(pythonControls=8,original=old,fresh=fresh,spinal=shared['effects']),[
+        'timing-controls.log','saved-peer.json','plantar-peer.json','shared-spinal.json','analyse.log']
+
+
+def storage(pkg,status,proof):
+    from feedback_storage_study import EXPECTED,signal
+    assert status['BytesReproduced'] and status['OriginalArchivesPreserved']
+    prior=read(pkg/'original-preservation-before.json')
+    assert prior==read(pkg/'original-preservation-after.json') and prior['manifestSha256']==signal.CAPTURE
+    assert prior['passedOriginalComponentCases']==64
+    controls=read(pkg/'controls.json')
+    assert controls['exactStrings']==6 and controls['corruptionsRejected']==10
+    data=read(pkg/'storage.json')
+    assert data['complete'] and data['exactBytes'] and not data['modelsExecuted']
+    assert data['largeRecords']==388 and data['originalUtf8Bytes']==50833360389
+    assert len(data['cases'])==len(EXPECTED)==2
+    assert {r['name']:(r['exactTextBlobs'],r['originalUtf8Bytes']) for r in data['cases']}==EXPECTED
+    for k in ('originalUtf8Bytes','previousBytes','packedBytes'):
+        assert sum(r[k] for r in data['cases'])==data[k]
+    for r in data['cases']:
+        directory=pkg/'packed'/r['name']/'text-evidence'
+        assert sum(f.stat().st_size for f in directory.iterdir())==r['packedBytes']
+    assert data['storageReduced']==status['StorageReduced']==(data['packedBytes']<data['previousBytes'])
+    assert data['scenarioBytesAtOldPackedBytesPerPacketWithBackup']==32*data['packedBytes']
+    assert not any(data[k] for k in ('capacityGuaranteed','performanceQualified','standingQualified'))
+    return data,['storage.json','controls.json','original-preservation-before.json','original-preservation-after.json']
+
+
+RUNS={
+    '73a1d6':('feedback-cost-controls-20261214-73a1d6','5563bab79dc16123f2f4ff117a2d0391b2e06780',timing),
+    '90f2d9':('feedback-storage-20261214-90f2d9','9d5a573d2393e9965d26e89d0bc0e0592f43116a',storage)
+}
+
+
+def review(key,manifest):
+    name,revision,inspect=RUNS[key]
+    pkg=Path('D:/DNNE-build-work')/name
+    out=ROOT/'artifacts'/(name+'-review')
+    backup=Path('D:/DNNE-desktop-runs/UnityWorld')/out.name
+    assert not out.exists() and not backup.exists() and digest(pkg/'backup-manifest.json')==manifest
+    assert Path(read(pkg/'backup-manifest.json')['Destination'])==backup.parent/name
+    binaries=['probe-binaries.json'] if inspect is storage else ['test-binaries.json','probe-binaries.json']
+    proof=common.verify(pkg,binaries,revision)
+    proof['verifiedGitFiles']=archive.source_archive(common,pkg,revision)
+    assert proof['manifestSha256']==manifest and digest(pkg/'managed-runtime-before.json')==digest(pkg/'managed-runtime-after.json')
+    status=read(pkg/'window-status.json')
+    for field in ('NoLiveMonitoring','ComponentChecksPassed','FrozenSourceAndBinariesPreserved','ManagedRuntimePreserved'):
+        assert status[field] is True
+    for field in ('NativeUnityExecuted','LiveBrainAccessed','OldSavesLoaded','PhysiologicalFiringQualified','StandingQualified'):
+        assert status[field] is False
+    details,files=inspect(pkg,status,proof)
+    saved=dict(reviewedUtc=datetime.now(timezone.utc).isoformat(),operatorReportedCompletion=True,preservation=proof,
+        originalStatus=status['Status'],passedCases=status.get('PassedTests'),measurements=details,standingQualified=False,
+        physiologicalCalibrationQualified=False,modelsExecutedDuringReview=False,testsExecutedDuringReview=False)
+    out.mkdir();(out/'review.json').write_text(json.dumps(saved,indent=2,allow_nan=False)+'\n',encoding='utf-8')
+    for f in ['window-status.json',*files]:shutil.copyfile(pkg/f,out/f)
+    shutil.copyfile(__file__,out/Path(__file__).name)
+    backup.mkdir();entries=[]
+    for path in sorted(out.iterdir()):
+        shutil.copyfile(path,backup/path.name);assert digest(path)==digest(backup/path.name)
+        entries.append(dict(Path=path.name,Bytes=path.stat().st_size,Sha256=digest(path),LogByteSnapshot=False))
+    report=json.dumps(dict(CapturedUtc=datetime.now(timezone.utc).isoformat(),Source=str(out),Destination=str(backup),Files=entries),indent=2)+'\n'
+    for folder in (out,backup):(folder/'backup-manifest.json').write_text(report,encoding='utf-8')
+    assert digest(out/'backup-manifest.json')==digest(backup/'backup-manifest.json')
+    print(json.dumps(dict(name=name,verified=len(read(pkg/"backup-manifest.json")["Files"]),files=len(entries),reviewManifest=digest(out/'backup-manifest.json'))))
+
+
+if __name__=='__main__':
+    if not __debug__ or len(sys.argv)!=4 or sys.argv[1]!='--operator-reported-complete':
+        raise SystemExit('Require a confirmed completed run suffix and its final manifest SHA256.')
+    review(sys.argv[2],sys.argv[3].upper())

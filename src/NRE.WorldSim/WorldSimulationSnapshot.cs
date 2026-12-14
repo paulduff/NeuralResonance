@@ -131,7 +131,9 @@ public sealed record WorldSimulationSnapshot(
     double BrainFrameLatencyMilliseconds = 0.0,
     int ConsecutiveSlowBrainFrames = 0,
     long BrainFrameOverloadSafetyPauses = 0,
-    string LastBrainFrameOverloadReason = "none");
+    string LastBrainFrameOverloadReason = "none",
+    long? BodySampleTick = null,
+    bool ExternalWorldActive = false);
 
 public sealed record WorldEntityStatus(
     string Kind,

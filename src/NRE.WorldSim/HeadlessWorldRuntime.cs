@@ -101,6 +101,7 @@ public sealed class HeadlessWorldRuntime : IAsyncDisposable
     private WorldTerrain terrain;
     private WorldPhysicsScene? physicsScene;
     private PhysicalArticulationFrame acceptedArticulation = PhysicalArticulationFrame.Neutral;
+    private long? bodySampleTick;
     private bool running = true;
     private bool disposed;
     private long worldTick;
@@ -206,7 +207,6 @@ public sealed class HeadlessWorldRuntime : IAsyncDisposable
         somaticClient = CreateHttpClient(TimeSpan.FromSeconds(5));
         audioClient = CreateHttpClient(TimeSpan.FromSeconds(9));
         ResetCore(options.Seed);
-        running = !options.StartPaused;
     }
 
     public bool IsStarted
@@ -327,6 +327,7 @@ public sealed class HeadlessWorldRuntime : IAsyncDisposable
         {
             if (!externalWorldLease.TryAcquire(owner, out token)) return null;
             running = false;
+            bodySampleTick = null;
             lastForwardSpeed = lastTurnRateDegrees = 0;
         }
         PersistRunReport("unity-handoff");
@@ -484,7 +485,9 @@ public sealed class HeadlessWorldRuntime : IAsyncDisposable
                 BrainFrameLatencyMilliseconds: latestBrainFrameLatencyMilliseconds,
                 ConsecutiveSlowBrainFrames: consecutiveSlowBrainFrames,
                 BrainFrameOverloadSafetyPauses: brainFrameOverloadSafetyPauses,
-                LastBrainFrameOverloadReason: lastBrainFrameOverloadReason);
+                LastBrainFrameOverloadReason: lastBrainFrameOverloadReason,
+                BodySampleTick: bodySampleTick,
+                ExternalWorldActive: externalWorldLease.IsHeld);
         }
     }
 
@@ -1267,6 +1270,9 @@ public sealed class HeadlessWorldRuntime : IAsyncDisposable
                 latestSpinalWithdrawalDrive,
                 latestSpinalWithdrawalSources);
             AdvancePredatorsCore(dt);
+            // Only the completed physical step owns these readings. A reset pose
+            // or a newly generated snapshot is not a fresh contact sample.
+            bodySampleTick = worldTick;
         }
     }
 
@@ -2086,6 +2092,7 @@ public sealed class HeadlessWorldRuntime : IAsyncDisposable
         PopulateEntitiesCore(seed);
         elapsedSeconds = 0.0;
         worldTick = 0;
+        bodySampleTick = null;
         distanceTravelled = 0.0;
         avatarX = 0.0;
         avatarZ = 6.0;
@@ -2158,11 +2165,12 @@ public sealed class HeadlessWorldRuntime : IAsyncDisposable
         acceptedArticulation = articulatedBody.CaptureFrame();
         RefreshBodyContactsCore(null, 0.0);
         visitedCells.Add(terrain.CellKey(avatarX, avatarZ));
-        running = true;
+        running = !options.StartPaused;
     }
 
     private void ResetBodyCore()
     {
+        bodySampleTick = null;
         avatarX = 0.0;
         avatarZ = 6.0;
         avatarY = terrain.SurfaceAt(avatarX, avatarZ) + AvatarFootClearance;

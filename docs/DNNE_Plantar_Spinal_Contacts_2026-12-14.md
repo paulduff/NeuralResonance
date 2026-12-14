@@ -15,3 +15,9 @@ Touch afferents have spinal recipients. The [mouse mechanosensory dorsal horn st
 * Run 332 controls including 15 new cases. Compare one-step packets against 17-step packets in reverse source admission order, retry every packet and require one admission and one actual integration for each original event. Observe before and after each presynaptic learning operation. No other contact may change during that operation. Require 64 arrivals, five distinct contacts, a receptor response at each of the four target cells and no unprocessed deliveries. Compare event streams, actual arrivals, learning records and all 7,296 target observations byte for byte across the partitions. Keep all outbound records separate from commands.
 
 This study does not establish a correspondence between Unity force and internal stress, sensory physiology, balanced motor recruitment, independent coupled trajectory accuracy, live authority or standing. Preserve all failed recordings and the verified originals.
+
+## Launch record
+
+Source `8c635996f06e8c9641fa439eb866444b73018d42` is pushed. The release assemblies built without errors or warnings. The frozen package `plantar-ingress-20261214-85ef65` passed its input checks. The initial D drive backup verified 2,483 files plus the manifest. The independent visible PowerShell task was started without live monitoring.
+
+After Paul reports its final footer, verify the two inventories, binary hashes, runtime and archived source. Check the 332 control results and the two relay summaries. Inspect plantar-ingress.json and the original event, admission, delivery, learning and target records independently of the completion flag. Keep the 9e7771 vestibular replay separate.

@@ -1,3 +1,10 @@
+TOUCH NERVE TO SPINAL POPULATION LAUNCHED — 14 December 2026
+Await two operator reports. Keep both windows and results unmonitored.
+- vestibular-load-20261214-9e7771 (f6fb7f7) recorded-head response.
+- plantar-ingress-20261214-85ef65 (8c63599) original Merkel events into
+  isolated spinal cells. No body commands or live world.
+See docs/DNNE_Plantar_Spinal_Contacts_2026-12-14.md. Keep the goal active.
+
 TOUCH FIBRE REVIEWED — 14 December 2026
 Paul reported 7e9b5f complete. Both 3,096-file copies verified, 252 tests
 and seven prescribed stress histories passed. Hold intervals lengthened

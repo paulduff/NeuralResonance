@@ -67,7 +67,32 @@ def storage(pkg,status,proof):
     return data,['storage.json','controls.json','original-preservation-before.json','original-preservation-after.json']
 
 
+def reader(pkg,status,proof):
+    import native_plantar_study as study
+    cfg=read(pkg/'configuration.json')
+    assert cfg['PlantarReaderStudy'] and not cfg['NativeUnityExecuted']
+    assert status['TestExecutionAttempted'] and status['PassedReceiptControls']==cfg['ExpectedReceiptControls']==26
+    assert status['SharedSpinalReaderChecks']==cfg['ExpectedSpinalRecords']==5
+    study.checked_subset(pkg/'prior',study.SHARED_MANIFEST,study.RECORDS)
+    study.checked_subset(pkg/'prior-review',study.SHARED_REVIEW,['review.json','shared-spinal.json'])
+    assert digest(pkg/'prior/shared-spinal.json')==digest(pkg/'prior-review/shared-spinal.json')
+    saved=read(pkg/'prior/shared-spinal.json')
+    records=read(pkg/'central-controls.json')
+    assert saved['accountingPassed'] and saved['partitionPreserved']
+    assert set(records)==set(saved['histories'])==set(study.neural.HISTORIES)
+    log=(pkg/'response-controls.log').read_text(encoding='utf-8-sig')
+    assert 'Ran 26 tests in ' in log and log.strip().endswith('OK')
+    for name,item in records.items():
+        assert item['nonMotorRouted']==item['received']+item['waiting'] and min(item.values())>0
+        assert item['admittedMotorEvents']==saved['histories'][name]['admittedMotorEvents']
+    assert records['cut-quiet']==records['touch-quiet']
+    assert records['cut-driven']==records['touch-driven']==records['touch-driven-split']
+    return dict(pythonControls=26,histories=records,originalManifest=study.SHARED_MANIFEST),[
+        'response-controls.log','saved-controls.log','central-controls.json','prior/shared-spinal.json']
+
+
 RUNS={
+    'f730ad':('plantar-reader-20261214-f730ad','a1aae116e75433a8e08f65bd327a1f261cd66f4e',reader),
     '73a1d6':('feedback-cost-controls-20261214-73a1d6','5563bab79dc16123f2f4ff117a2d0391b2e06780',timing),
     '90f2d9':('feedback-storage-20261214-90f2d9','9d5a573d2393e9965d26e89d0bc0e0592f43116a',storage)
 }
@@ -80,12 +105,14 @@ def review(key,manifest):
     backup=Path('D:/DNNE-desktop-runs/UnityWorld')/out.name
     assert not out.exists() and not backup.exists() and digest(pkg/'backup-manifest.json')==manifest
     assert Path(read(pkg/'backup-manifest.json')['Destination'])==backup.parent/name
-    binaries=['probe-binaries.json'] if inspect is storage else ['test-binaries.json','probe-binaries.json']
+    binaries={reader:[],storage:['probe-binaries.json'],timing:['test-binaries.json','probe-binaries.json']}[inspect]
     proof=common.verify(pkg,binaries,revision)
     proof['verifiedGitFiles']=archive.source_archive(common,pkg,revision)
-    assert proof['manifestSha256']==manifest and digest(pkg/'managed-runtime-before.json')==digest(pkg/'managed-runtime-after.json')
+    assert proof['manifestSha256']==manifest
     status=read(pkg/'window-status.json')
-    for field in ('NoLiveMonitoring','ComponentChecksPassed','FrozenSourceAndBinariesPreserved','ManagedRuntimePreserved'):
+    if binaries:
+        assert status['ManagedRuntimePreserved'] and digest(pkg/'managed-runtime-before.json')==digest(pkg/'managed-runtime-after.json')
+    for field in ('NoLiveMonitoring','ComponentChecksPassed','FrozenSourceAndBinariesPreserved'):
         assert status[field] is True
     for field in ('NativeUnityExecuted','LiveBrainAccessed','OldSavesLoaded','PhysiologicalFiringQualified','StandingQualified'):
         assert status[field] is False
@@ -94,7 +121,7 @@ def review(key,manifest):
         originalStatus=status['Status'],passedCases=status.get('PassedTests'),measurements=details,standingQualified=False,
         physiologicalCalibrationQualified=False,modelsExecutedDuringReview=False,testsExecutedDuringReview=False)
     out.mkdir();(out/'review.json').write_text(json.dumps(saved,indent=2,allow_nan=False)+'\n',encoding='utf-8')
-    for f in ['window-status.json',*files]:shutil.copyfile(pkg/f,out/f)
+    for f in ['window-status.json',*files]:shutil.copyfile(pkg/f,out/Path(f).name)
     shutil.copyfile(__file__,out/Path(__file__).name)
     backup.mkdir();entries=[]
     for path in sorted(out.iterdir()):

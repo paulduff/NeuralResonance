@@ -1,4 +1,10 @@
-AWAIT REPORTS FOR THREE WINDOWS — 14 December 2026
+REVIEWED TWO WINDOWS — 14 December 2026
+Paul reported f730ad and 73a1d6 complete. Both copies verified.
+See docs/DNNE_Native_Plantar_Run_2026-12-14.md for review hashes,
+in-transit counts and the original vs fresh 2.5 ms foot contact.
+Storage 90f2d9 remains pending. Do not inspect it until reported.
+
+EARLIER LAUNCHES — 14 December 2026
 Do not monitor the windows, files, backups or processes. After Paul's
 report inspect only those confirmed complete. No Unity session launched.
 - plantar-reader-20261214-f730ad at a1aae11, independent visible

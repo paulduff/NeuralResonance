@@ -1,5 +1,18 @@
 # Measuring what changes when Avatar feels a landing
 
+## Completed reader and timing controls on 14 December
+
+The [review](../tools/review-feedback-prerequisites-20261214.py) verified both copies of each completed package, the frozen sources against Git, and the managed binaries and runtime where present. It ran no simulation. The review directories under `artifacts` have the original folder name followed by `-review`. The matching copies under `D:\DNNE-desktop-runs\UnityWorld` have the same suffix.
+
+| Package | Files per copy | Git files | SHA256 of review manifest |
+| --- | ---: | ---: | --- |
+| `plantar-reader-20261214-f730ad` | 2548 | 2526 | `0298F215D366C3FCFB4F6BA23B13009BE93FDECBD34F2DEA1EC59ED142275F84` |
+| `feedback-cost-controls-20261214-73a1d6` | 3138 | 2513 | `664126ECBE115E179A69130FF58872F355116EBC9B08FD201260597B12A8103F` |
+
+All 26 reader controls passed. Each quiet recording accounted for 548 routed nonmotor events, with 328 received and 220 in transit at the boundary. Each driven recording accounted for 633, with 405 received and 228 in transit. The 15 packets admitted by the motor pool carried 512 events in quiet conditions and 527 under the prescribed drive. These are inputs to the cells. Each history had two motor emissions, including with touch disconnected. None can be attributed to touch on this evidence.
+
+The timing study passed 396 managed cases and eight Python controls. Both the retained failed `56aa59` recording and the new prescribed body run had 22 intervals, 176 packets and one touch spike delivered to contact `10b30b55-b59e-b3ed-0f71-97a56528c8b7`. It left at 1000.12589764243 ms and arrived at 1002.62589764243 ms. The corrected reader accounted for both inspections after a step. Preserve the original failure. Neither study measured Unity speed or tested standing.
+
 ## Saved recording checks
 
 Before using the new [reader](DNNE_Native_Plantar_Accounting_2026-12-14.md) on new Unity output, check its central routing on all five raw [shared spinal recordings](DNNE_Avatar_Contact_Results_2026-12-14.md) from `5201af`. These are completed controls. The explicitly prescribed nucleus volley is available in the two projection packets. Check that both packets agree on the original events. The spinal and reticular events have independent receiver step records, so require each spike exactly once in order on every declared branch. Check individual arrivals against the original packet bytes and the recipient clock. Only events still in transit may remain pending. Match motor packet admissions to the reticular output and the independently recorded motor input counts.

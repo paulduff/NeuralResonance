@@ -1,3 +1,14 @@
+SHARED SPINAL INPUT — 14 December 2026
+Five operator reports pending. No monitoring. Wait for Paul's report on
+each separate final footer before checking that run, window or processes.
+- shared-spinal-20261214-5201af at 3cb4d62. Inspect both full copies,
+  Git archive, managed runtime, test and probe binaries, 373 cases, five
+  paired histories and shared-spinal.json. See
+  docs/DNNE_Shared_Spinal_Input_2026-12-14.md. Separate spinal effects,
+  upstream emissions and motor-cell responses.
+- ea0e01, 4c1b0c, 6392b1 and 23069f remain unreviewed. See below.
+Do not enable live inputs or claim standing. Goal remains active.
+
 SAVED FOOT CONTACT TO SPINAL CELLS — 14 December 2026
 Four operator reports pending. Check each only when Paul reports its
 final footer. No live monitoring, including processes or saved outputs.

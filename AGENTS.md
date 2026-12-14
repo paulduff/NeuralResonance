@@ -1,3 +1,9 @@
+MEASURED MUSCLE START — 14 December 2026
+See docs/DNNE_Measured_Muscle_Start_2026-12-14.md. Saved floor and
+drop receipts only. Wait for the operator's footer before any review.
+This uses the same unmodified C# probe as the initial population study.
+The native timing experiment retains its original placement.
+
 REVIEWED TWO WINDOWS — 14 December 2026
 Paul reported f730ad and 73a1d6 complete. Both copies verified.
 See docs/DNNE_Native_Plantar_Run_2026-12-14.md for review hashes,

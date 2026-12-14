@@ -86,11 +86,9 @@ def preflight(package):
     assert read(package/'population-input.json')==make_input(package),'Population source/dimension inputs changed.'
 
 
-def compare(package):
-    preflight(package)
-    assert read(package/'configuration.json')['MusclePopulationInitialStudy']
+def validate_results(source,result):
+    """Check one four-condition solve with the original independent tolerances."""
     reference=module('population_decimal_reference',ROOT/'tools/muscle_initial_balance_reference.py')
-    source=read(package/'population-input.json'); result=read(package/'population-study/result.json')
     assert result['completed'] and result['passed'] and len(result['cases'])==4
     assert not any(result[k] for k in ('neuronalSourceExecuted','muscleTrajectoryExecuted','nativeUnityExecuted','anatomicalCalibrationQualified','avatarStandingQualified'))
     report=[]
@@ -115,6 +113,13 @@ def compare(package):
     outcome=dict(completed=True,passed=all(r['passed'] for r in report),cases=report,unitsPerMuscle=147,
         originalLimitsRetained=True,geometryIsExplicitCandidate=True,sourcePeakForcesRetained=True,fastUnitsImplemented=False,
         muscleTrajectoryQualified=False,anatomicalFitQualified=False,neuronalAuthority=False,avatarStandingQualified=False)
+    return outcome
+
+
+def compare(package):
+    preflight(package)
+    assert read(package/'configuration.json')['MusclePopulationInitialStudy']
+    outcome=validate_results(read(package/'population-input.json'),read(package/'population-study/result.json'))
     with (package/'population-analysis.json').open('x',encoding='utf-8') as f:json.dump(outcome,f,indent=2,allow_nan=False);f.write('\n')
     if not outcome['passed']:raise RuntimeError('Population initial balance failed; preserve source, candidate geometry and original bounds.')
     print('Four complete 147-unit passive initial conditions reconciled at 80/110 digits. Candidate dimensions, active populations, native muscle coupling and standing remain separate.',flush=True)

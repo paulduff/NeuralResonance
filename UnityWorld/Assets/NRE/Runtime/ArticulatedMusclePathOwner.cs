@@ -275,7 +275,12 @@ namespace Nre.UnityWorld
             version = namedMusclePaths ? ArticulatedTendonWire.NamedGeometryVersion : "declared-full-avatar-tendon-paths-v2",
             unity = Application.unityVersion, declarationsJson = declarationsJson, sceneMechanicsJson = ArticulatedMechanicsIdentity.Capture(body),
             stepSeconds = physicalStepSeconds, gravity = Physics.gravity,
-            links = body.links.Values.OrderBy(l => l.name, StringComparer.Ordinal).Select(l => new GeometryLink {
+            links = CaptureLinks(body) });
+        [Serializable] sealed class PlacementLinks { public GeometryLink[] links; }
+        internal static string PlacementLinksJson(ArticulatedAvatar body) =>
+            JsonUtility.ToJson(new PlacementLinks { links = CaptureLinks(body) });
+        static GeometryLink[] CaptureLinks(ArticulatedAvatar body) =>
+            body.links.Values.OrderBy(l => l.name, StringComparer.Ordinal).Select(l => new GeometryLink {
                 id = l.name, parent = l.body.transform.parent == null ? "" : l.body.transform.parent.name, mass = l.body.mass,
                 inertia = l.body.inertiaTensor, inertiaRotation = l.body.inertiaTensorRotation, centerOfMass = l.body.centerOfMass,
                 linearDamping = l.body.linearDamping, angularDamping = l.body.angularDamping, jointFriction = l.body.jointFriction,
@@ -285,7 +290,7 @@ namespace Nre.UnityWorld
                 activeNativeIndices = Enumerable.Range(0,l.dofs).Select(axis => l.coordinates.NativeIndex(axis)).ToArray(),
                 gravityEnabled = l.body.useGravity, immovable = l.body.immovable, dofCount = l.body.dofCount,
                 solverIterations = l.body.solverIterations, solverVelocityIterations = l.body.solverVelocityIterations,
-                twistLock = l.body.twistLock, swingYLock = l.body.swingYLock, swingZLock = l.body.swingZLock }).ToArray() });
+                twistLock = l.body.twistLock, swingYLock = l.body.swingYLock, swingZLock = l.body.swingZLock }).ToArray();
         void ValidateBodyScale()
         {
             foreach (var link in body.links.Values)

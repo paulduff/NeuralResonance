@@ -10,11 +10,15 @@ sys.path.insert(0,str(ROOT/'tools'))
 import plantar_point_study as point
 
 read,write,digest=point.read,point.write,point.digest
-BASE='38f0cdd537bf8b046452c9c614efa2dda4b28905'
+BASE='a010932cafc1338f8178a14fba353cc46dc29ba9'
+SOLVER=Path('D:/DNNE-build-work/sole-start-20261214-b42aa5')
+SOLVER_MANIFEST='C84D8AC5871C203681F572AC94F6947CA704536863E765DBD097F5E958F2AA46'
+SOLVER_REVIEW='6CC2731A3C4BF7E0B648FE144C399DBBB9B8222B5FBBF1187F5F62A2E1C7388A'
 REGISTRATION=Path('D:/DNNE-build-work/sole-start-20261214-40c4b7')
 REGISTRATION_MANIFEST='F3A518BBE381AA01E8708104993FFF738A4DAC2FF96DCA75F9CB499E4BF874E2'
 REGISTRATION_REVIEW='8299704DBC5401AB0B241C933A2FE081CEBA6836203AE82B110C14004805C342'
-FILES=["UnityWorld/Assets/NRE/Runtime/ArticulatedTendonBridge.cs"]
+FILES=["UnityWorld/Assets/NRE/Runtime/ArticulatedTendonBridge.cs",
+       "UnityWorld/Assets/NRE/Runtime/ArticulatedMusclePathOwner.cs"]
 FAILURE=Path('D:/DNNE-build-work/sole-start-20261214-0292ae')
 FAILED_MANIFEST='EF79AF5AC121E1353DA6641BB052F27E39532336D4637E98DAE60B6675040880'
 FAILED_REVIEW='72B121FFCF51A80469A1F8D7526324180171DAE402C53D12A1799DF13B084828'
@@ -29,6 +33,9 @@ CRITERIA=dict(soleGapMeters=1e-6,translationToleranceMeters=5e-7,earlyMs=45,
 def inventory():return point.inventory(COUNTS)
 
 def copy_baseline(pkg):
+    point.paired.head.protected_copy(SOLVER,pkg/'solver',['window-status.json','sole-start.json',
+        *['native/'+name+'/tendon-bridge/hello.json' for name in CASES]])
+    point.paired.head.protected_copy(ROOT/'artifacts'/(SOLVER.name+'-review'),pkg/'solver-review',['review.json'])
     point.paired.head.protected_copy(REGISTRATION,pkg/'registration',['window-status.json',
         *['native/floor/tendon-bridge/'+f+'.json' for f in ('failure','start-before','start-after',
           'placement-mechanics-before','placement-mechanics-after')]])
@@ -47,6 +54,17 @@ def copy_baseline(pkg):
     point.paired.head.protected_copy(ORIGINAL,pkg/'baseline',files)
 
 def check_baseline(pkg,cfg):
+    assert digest(pkg/'solver/backup-manifest.json')==SOLVER_MANIFEST
+    assert digest(pkg/'solver-review/backup-manifest.json')==SOLVER_REVIEW
+    assert read(pkg/'solver/window-status.json')['Status']=='FAILED'
+    assert read(pkg/'solver/sole-start.json')['mechanicalChecksPassed'] is False
+    evidence=read(pkg/'solver-review/review.json')
+    assert evidence['originalStatus']=='FAILED' and evidence['preservation']['manifestSha256']==SOLVER_MANIFEST
+    for name in CASES:
+        old=geometry(read(pkg/'solver/native'/name/'tendon-bridge/hello.json'))
+        expected=(6,1) if name.startswith('floor') else (24,12)
+        assert len(old['links'])==15
+        assert all((b['solverIterations'],b['solverVelocityIterations'])==expected for b in old['links'])
     assert digest(pkg/'registration/backup-manifest.json')==REGISTRATION_MANIFEST
     assert digest(pkg/'registration-review/backup-manifest.json')==REGISTRATION_REVIEW
     assert read(pkg/'registration/window-status.json')['Status']=='FAILED'
@@ -127,6 +145,12 @@ def verify_start(pkg,name,acks):
     residual={k:math.dist((x,y+dy,z),after[k]) for k,(x,y,z) in before.items()}
     folder=pkg/'native'/name/'tendon-bridge'
     assert digest(folder/'placement-mechanics-before.json')==digest(folder/'placement-mechanics-after.json')
+    assert digest(folder/'placement-links-before.json')==digest(folder/'placement-links-after.json')
+    saved=read(folder/'placement-links-before.json')['links']
+    assert len(saved)==len(g['links'])==15
+    for a,b in zip(saved,g['links'],strict=True):
+        assert a['id']==b['id']
+        assert (a['solverIterations'],a['solverVelocityIterations'])==(b['solverIterations'],b['solverVelocityIterations'])==(24,12)
     start,end=(read(folder/('start-'+stage+'.json')) for stage in ('before','after'))
     raw_match=all(abs(q['floor']-f)<=tolerance and abs(q['pelvis']-p['pelvis'][1])<=tolerance
                   and all(abs(q[k]-f-h[k])<=tolerance for k in h)

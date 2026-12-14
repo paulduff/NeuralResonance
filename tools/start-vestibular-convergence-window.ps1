@@ -4,7 +4,8 @@ $ErrorActionPreference='Stop'
 $package=(Resolve-Path -LiteralPath $PackageDirectory).Path
 $configuration=Get-Content -LiteralPath (Join-Path $package 'configuration.json') -Raw | ConvertFrom-Json
 $feedback=($configuration.PSObject.Properties.Name -contains 'VestibularFeedbackStudy') -and [bool]$configuration.VestibularFeedbackStudy
-$total=if($feedback){275}else{261}
+$active=($configuration.PSObject.Properties.Name -contains 'ActiveVestibularStudy') -and [bool]$configuration.ActiveVestibularStudy
+$total=if($active){293}elseif($feedback){275}else{261}
 if(-not $configuration.VestibularConvergenceStudy -or -not $configuration.NoLiveMonitoring -or $configuration.ExpectedTestCases -ne $total){throw 'Unexpected mixed vestibular protocol.'}
 function Sha([string]$Path){(Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash}
 function Assert-Package {
@@ -54,9 +55,11 @@ if(Test-Path -LiteralPath $statusPath){throw 'Refusing to overwrite an earlier r
 function Save-Status([string]$Name){$status['Stage']=$Name;$status | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath $statusPath -Encoding UTF8}
 try{
  Start-Transcript -Path (Join-Path $package 'powershell.log') | Out-Null;$transcribing=$true
- $Host.UI.RawUI.WindowTitle=if($feedback){'DNNE mixed vestibular feedback - 275 controls'}else{'DNNE mixed vestibular sources - 261 controls'}
+ $Host.UI.RawUI.WindowTitle=if($active){'DNNE active vestibular cells - 293 controls'}elseif($feedback){'DNNE mixed vestibular feedback - 275 controls'}else{'DNNE mixed vestibular sources - 261 controls'}
  Write-Host ('Results: '+$package) -ForegroundColor Cyan
- if($feedback){
+ if($active){
+  Write-Host '18 new active controls and 275 retained cases. Prescribed support, free fall, tilt and translation. No Unity or live brain.'
+ }elseif($feedback){
   Write-Host '14 mixed feedback controls and 261 retained cases. Prescribed head motion, actual isolated recipient neurons, no Unity or live brain.'
  }else{Write-Host '17 mixed-source/original-owner controls and 244 retained cases. Includes actual isolated receiving neurons; no Unity or live brain.'}
  Write-Host 'Declared input and ownership checks are separate from sensory calibration and standing. This window stays open after its final backup.'
@@ -75,6 +78,10 @@ try{
  Invoke-Logged $configuration.DotnetExecutable @($probe,'--runtime-fingerprint',(Join-Path $package 'managed-runtime-before.json')) 'managed-runtime-before.log'
  Stage 'runtime'
  $env:NRE_SYNAPSE_STATE_DIR=Join-Path $package 'isolated-synapses'
+ if($active){
+  $env:NRE_ACTIVE_VESTIBULAR_EVIDENCE=Join-Path $package 'active-evidence'
+  [IO.Directory]::CreateDirectory($env:NRE_ACTIVE_VESTIBULAR_EVIDENCE) | Out-Null
+ }
  if($feedback){
   $env:NRE_MIXED_FEEDBACK_EVIDENCE=Join-Path $package 'mixed-evidence'
   [IO.Directory]::CreateDirectory($env:NRE_MIXED_FEEDBACK_EVIDENCE) | Out-Null
@@ -109,7 +116,9 @@ try{
  if($LaunchTaskName){Unregister-ScheduledTask -TaskName $LaunchTaskName -Confirm:$false -ErrorAction SilentlyContinue}
  Write-Host ('========== '+$status.Status+' ==========') -ForegroundColor Cyan
  Write-Host ('Results: '+$package)
- if($feedback){
+ if($active){
+  Write-Host 'Tell Orion the active vestibular cell result. Prescribed motion and active membrane transfer are separate from native Unity control and standing.'
+ }elseif($feedback){
   Write-Host 'Tell Orion the mixed vestibular feedback result. This checks delivery to the brainstem and spinal cord. Physiological firing and standing remain unqualified.'
  }else{Write-Host 'Tell Orion the mixed vestibular/nucleus outcome. Original event/contact delivery, coupled accuracy, physiological firing and Avatar standing are separate.'}
 }

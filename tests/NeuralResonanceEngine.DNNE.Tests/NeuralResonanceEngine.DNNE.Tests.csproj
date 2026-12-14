@@ -39,6 +39,7 @@
     <Compile Include="..\..\tools\NativeMotorBridgeProbe\NativeEvidenceTextArchive.cs" Link="NativeEvidenceTextArchive.cs" />
     <Compile Include="..\..\tools\NativeMotorBridgeProbe\NativeFeedbackPopulation.cs" Link="NativeFeedbackPopulation.cs" />
     <Compile Include="..\..\tools\NativeMotorBridgeProbe\NativeActiveCanalSource.cs" Link="NativeActiveCanalSource.cs" />
+    <Compile Include="..\..\tools\NativeMotorBridgeProbe\NativeActiveVestibularInputs.cs" Link="NativeActiveVestibularInputs.cs" />
     <EmbeddedResource Include="Fixtures\NativeFeedbackPopulationSource.json" LogicalName="NativeFeedbackPopulationSource.json" />
     <EmbeddedResource Include="Fixtures\NativeActiveCanalSource.json" LogicalName="NativeActiveCanalSource.json" />
     <Compile Include="..\..\tools\NativeMotorBridgeProbe\DescendingMotorPool.cs" Link="DescendingMotorPool.cs" />

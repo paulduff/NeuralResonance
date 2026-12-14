@@ -1,5 +1,6 @@
 """Freeze the shared vestibular source or its extension to the recurrent circuit."""
 import json
+import math
 import argparse
 from collections import Counter
 from datetime import datetime,timezone
@@ -28,6 +29,15 @@ COUNTS.update(VestibularConvergenceConnectionTests=17,ConvergentAfferentIngressT
 TOTAL=261
 FEEDBACK_BASE='7545766b1f236be275dd6fcada775238a7bceff6'
 FEEDBACK_TESTS=14
+ACTIVE_BASE='ac9b5730d5420c3b6393cdd425f92b0c11946cf5'
+ACTIVE_TESTS=18
+ACTIVE_FILES=[
+    'tools/NativeMotorBridgeProbe/NativeActiveCanalSource.cs',
+    'tools/NativeMotorBridgeProbe/NativeActiveVestibularInputs.cs',
+    'tools/NativeMotorBridgeProbe/NativeActiveFeedbackStudy.cs',
+    'tools/NativeMotorBridgeProbe/Program.cs',
+    'tests/NeuralResonanceEngine.DNNE.Tests/NeuralResonanceEngine.DNNE.Tests.csproj',
+    'tests/NeuralResonanceEngine.DNNE.Tests/ActiveVestibularInputsTests.cs']
 FEEDBACK_FILES=[
     'tools/NativeMotorBridgeProbe/CanalConvergenceConnection.cs',
     'tools/NativeMotorBridgeProbe/VestibularConvergenceConnection.cs',
@@ -53,27 +63,44 @@ def reference_source(original,revision):
     return header+'// Frozen '+revision+' '+ORIGINAL+'\n// SHA256 '+ORIGINAL_SHA+'; class-name-only adaptation, shared original record declarations.\n'+body
 
 
-def inventory(feedback=False):
+def profile(feedback,active):
+    counts=dict(COUNTS)
+    if feedback:counts['VestibularFeedbackTests']=FEEDBACK_TESTS
+    if active:
+        assert feedback
+        counts['ActiveVestibularInputsTests']=ACTIVE_TESTS
+        return counts,ACTIVE_FILES,ACTIVE_TESTS
+    return counts,FEEDBACK_FILES if feedback else EXPECTED,FEEDBACK_TESTS if feedback else 17
+
+def inventory(feedback=False,active=False):
     prior=h.COUNTS
     try:
-        h.COUNTS=COUNTS|({'VestibularFeedbackTests':FEEDBACK_TESTS} if feedback else {})
+        h.COUNTS=profile(feedback,active)[0]
         return h.inventory()
     finally:h.COUNTS=prior
 
-def prepare(feedback=False):
+def prepare(feedback=False,active=False):
     assert not h.git('status','--porcelain'),'Commit a clean candidate first.'
     revision=h.git('rev-parse','HEAD');assert revision==h.git('rev-parse','origin/main'),'Push first.'
     reference_base=h.git('rev-parse',BASE)
-    base=FEEDBACK_BASE if feedback else reference_base
+    counts,expected,added=profile(feedback,active)
+    base=ACTIVE_BASE if active else FEEDBACK_BASE if feedback else reference_base
     changed=h.git('diff','--name-only',base,revision,'--',*SCOPES).splitlines()
-    assert sorted(changed)==sorted(FEEDBACK_FILES if feedback else EXPECTED),changed
-    if feedback:
+    assert sorted(changed)==sorted(expected),changed
+    if active:
+        # The active profile may only add the new source link to the project.
+        test=ACTIVE_FILES[-2]
+        prior=subprocess.check_output(['git','show',base+':'+test],cwd=ROOT).decode()
+        current=subprocess.check_output(['git','show',revision+':'+test],cwd=ROOT).decode()
+        extra=[line for line in current.splitlines(keepends=True) if 'NativeActiveVestibularInputs.cs' in line]
+        assert len(extra)==1 and current.replace(extra[0],'')==prior
+    elif feedback:
         # The only edit in the legacy rig exposes the original inputs and fresh canal factory.
         test=FEEDBACK_FILES[-2]
         prior=subprocess.check_output(['git','show',base+':'+test],cwd=ROOT).decode()
         actual=subprocess.check_output(['git','show',revision+':'+test],cwd=ROOT).decode()
         assert prior[prior.index('    [Fact]'):]==actual[actual.index('    [Fact]'):]
-    name=('vestibular-feedback-' if feedback else 'vestibular-convergence-')+datetime.now(timezone.utc).strftime('%Y%m%d')+'-'+uuid.uuid4().hex[:6]
+    name=('active-vestibular-' if active else 'vestibular-feedback-' if feedback else 'vestibular-convergence-')+datetime.now(timezone.utc).strftime('%Y%m%d')+'-'+uuid.uuid4().hex[:6]
     package=Path('D:/DNNE-build-work')/name;backup=Path('D:/DNNE-desktop-runs/UnityWorld')/name
     assert not package.exists() and not backup.exists();package.mkdir()
     subprocess.run(['git','archive','--format=zip','--output='+str(package/'source.zip'),revision],cwd=ROOT,check=True)
@@ -94,33 +121,35 @@ def prepare(feedback=False):
     write(package/'source-declaration.json',dict(baseRevision=base,candidateRevision=revision,changedFiles=changed,
         originalBiologicalKernelsUnchanged=True,originalNativeBodyUnchanged=True,existingTestMethodsUnchanged=True,
         sharedReceivingOwner=True,originalCanalReferencePreserved=True,pendingCaptureAccessed=False,
-        modelParameters='Original neuronal kernels; passive analytic crossing controls and diagnostic otolith gains; no anatomical calibration or native mixed selection.'))
+        modelParameters=('Loaded original hair/cleft/calyx/cable with explicit diagnostic projections. The native selector is compiled only.'
+            if active else 'Original neuronal kernels; passive analytic crossing controls and diagnostic otolith gains; no anatomical calibration or native mixed selection.')))
     (package/'owner-change.patch').write_bytes(subprocess.check_output(['git','diff',base,revision,'--',*SCOPES],cwd=ROOT))
     python=Path(sys.executable);dotnet=Path(shutil.which('dotnet'))
-    counts=COUNTS|({'VestibularFeedbackTests':FEEDBACK_TESTS} if feedback else {})
     write(package/'configuration.json',dict(Revision=revision,BaseRevision=base,ReferenceRevision=reference_base,
-        VestibularConvergenceStudy=True,VestibularFeedbackStudy=feedback,NoLiveMonitoring=True,
+        VestibularConvergenceStudy=True,VestibularFeedbackStudy=feedback,ActiveVestibularStudy=active,NoLiveMonitoring=True,
         BackupDestination=str(backup),PythonExecutable=str(python),PythonExecutableSha256=digest(python),PythonRuntime=h.python_runtime(),
         DotnetExecutable=str(dotnet),DotnetExecutableSha256=digest(dotnet),ExpectedTestCases=sum(counts.values()),ExpectedClassCounts=counts,
-        ExpectedTestMethods=inventory(feedback),TestFilter='|'.join('FullyQualifiedName~'+c for c in counts),
+        ExpectedTestMethods=inventory(feedback,active),TestFilter='|'.join('FullyQualifiedName~'+c for c in counts),
         PackageFiles=[dict(Path=p.relative_to(package).as_posix(),Sha256=digest(p)) for p in sorted(package.rglob('*')) if p.is_file()],
-        NewControls=FEEDBACK_TESTS if feedback else 17,ExistingControls=TOTAL if feedback else 244,NativeUnityExecuted=False,PhysiologicalCalibrationQualified=False,StandingQualified=False))
+        NewControls=added,ExistingControls=sum(counts.values())-added,NativeUnityExecuted=False,PhysiologicalCalibrationQualified=False,StandingQualified=False))
     preflight(package);print(str(package),flush=True)
 
 def preflight(package):
     cfg=read(package/'configuration.json');assert cfg['VestibularConvergenceStudy'] and cfg['NoLiveMonitoring']
     feedback=cfg.get('VestibularFeedbackStudy',False)
-    counts=COUNTS|({'VestibularFeedbackTests':FEEDBACK_TESTS} if feedback else {})
+    active=cfg.get('ActiveVestibularStudy',False)
+    counts,expected,added=profile(feedback,active)
     assert cfg['ExpectedTestCases']==sum(counts.values()) and cfg['ExpectedClassCounts']==counts
-    assert cfg['ExpectedTestMethods']==inventory(feedback)
+    assert cfg['ExpectedTestMethods']==inventory(feedback,active)
     assert cfg['TestFilter']=='|'.join('FullyQualifiedName~'+c for c in counts)
-    assert (cfg['NewControls'],cfg['ExistingControls'])==((FEEDBACK_TESTS,TOTAL) if feedback else (17,244))
-    if feedback:assert cfg['BaseRevision']==FEEDBACK_BASE
+    assert (cfg['NewControls'],cfg['ExistingControls'])==(added,sum(counts.values())-added)
+    if active:assert cfg['BaseRevision']==ACTIVE_BASE
+    elif feedback:assert cfg['BaseRevision']==FEEDBACK_BASE
     for entry in cfg['PackageFiles']:assert digest(package/entry['Path'])==entry['Sha256'],entry['Path']
     for name in ('Python','Dotnet'):assert digest(cfg[name+'Executable'])==cfg[name+'ExecutableSha256']
     assert cfg['PythonRuntime']==h.python_runtime()
     d=read(package/'source-declaration.json')
-    assert d['candidateRevision']==cfg['Revision'] and d['baseRevision']==cfg['BaseRevision'] and sorted(d['changedFiles'])==sorted(FEEDBACK_FILES if feedback else EXPECTED)
+    assert d['candidateRevision']==cfg['Revision'] and d['baseRevision']==cfg['BaseRevision'] and sorted(d['changedFiles'])==sorted(expected)
     assert all(d[k] for k in ('originalBiologicalKernelsUnchanged','originalNativeBodyUnchanged','existingTestMethodsUnchanged','sharedReceivingOwner','originalCanalReferencePreserved'))
     assert not d['pendingCaptureAccessed']
     assert digest(package/'original-canal-owner.cs')==ORIGINAL_SHA
@@ -163,6 +192,50 @@ def check_feedback(package):
                 projectedEvents=sum(p['EventCount'] for r in rows for p in r['Packets']),sha256=digest(path)))
     return summaries
 
+def check_active(package):
+    root=package/'active-evidence'
+    cases={'supported':9.81,'free':0,'roll-positive':-4.905,'roll-negative':4.905,'translation':-2}
+    assert {p.name for p in root.iterdir()}=={name+'.json' for name in (*cases,'mixed')}
+    saved=read(package/'source/tests/NeuralResonanceEngine.DNNE.Tests/Fixtures/NativeActiveCanalSource.json')
+    protocol=saved['protocol']
+    summaries=[]
+    for name,expected in cases.items():
+        path=root/(name+'.json')
+        case=read(path)
+        assert case['Motion']==name and case['DirectStateIdentical'] and not case['PhysiologicalCalibrationQualified']
+        start=case['Initial'];state=case['Final'];zero=case['Zero'];site=case['Site']
+        assert site['ThresholdMv']==protocol['thresholdMv'] and site['CableNodeId']==protocol['observationNode']
+        assert start['Values']==saved['originalInitial']['neuronal']['values']==state['InitialValues']==zero['InitialValues']
+        assert start['CompletedSteps']==0 and state['CompletedSteps']==zero['CompletedSteps']==256
+        assert start['Fingerprint']==state['Fingerprint']==zero['Fingerprint']
+        assert state['Failure'] is None and zero['Failure'] is None
+        assert abs(case['HeldNm']-expected)<=1e-12
+        assert state['MostRecentHeldInput']['BundleDisplacementNanometers']==case['HeldNm']
+        assert zero['MostRecentHeldInput']['BundleDisplacementNanometers']==0
+        rows=case['Intervals'];label='axon/'+site['CableNodeId']+'/potentialMv'
+        k=state['StateLabels'].index(label);j=state['LedgerLabels'].index('metOutwardChargeFc')
+        t=start['EpochMs'];v=start['Values'][k]-start['PerilymphMv'];crossed=[];observed=[v]
+        assert len(rows)==256
+        for i,interval in enumerate(rows,1):
+            assert interval['StartMs']==t<interval['EndMs'] and interval['StartMv']==v
+            t=interval['EndMs'];v=interval['EndMv'];assert math.isfinite(v)
+            if observed[-1]<site['ThresholdMv']<=v:crossed.append(i)
+            observed.append(v)
+        assert state['TimeMs']==t and v==state['Values'][k]-state['PerilymphMv']
+        assert case['Packet']['CompletedStep']==256 and [e['CompletedStep'] for e in case['Packet']['Events']]==crossed
+        delta=state['Ledgers'][j]-zero['Ledgers'][j]
+        assert math.isfinite(delta) and (not expected or delta!=0)
+        summaries.append(dict(motion=name,heldNm=case['HeldNm'],chargeDifferenceFc=delta,
+            observedNode=label,maximumObservedMv=max(observed),minimumObservedMv=min(observed),
+            thresholdMv=site['ThresholdMv'],events=len(crossed),sha256=digest(path)))
+    mixed=read(root/'mixed.json')
+    assert mixed['PrescribedPeer'] and not mixed['NativeUnityExecuted'] and mixed['CompletedIntervals']==1
+    cells=mixed['Sources'];assert len(cells)==len({c['CellId'] for c in cells})==4
+    assert all(c['State']['CellId']==c['CellId'] and c['State']['CompletedSteps']==256 and c['State']['Failure'] is None for c in cells)
+    assert sorted(c['Routes'][0]['TargetCell'] for c in cells)==[17,17,18,19]
+    return dict(physicalControls=summaries,activeMixedCells=4,activeMixedSteps=1024,peerIntervals=1,
+                measuredGravityPhysiologyQualified=False,unityPlayerExecuted=False)
+
 def check_tests(package):
     cfg=read(package/'configuration.json');ns={'t':'http://microsoft.com/schemas/VisualStudio/TeamTest/2010'}
     tree=ET.parse(package/'test-results/focused.trx')
@@ -174,8 +247,14 @@ def check_tests(package):
     assert len(results)==cfg['ExpectedTestCases'] and dict(counts)==cfg['ExpectedTestMethods']
     if cfg.get('VestibularFeedbackStudy',False):
         summaries=check_feedback(package)
-        write(package/'analysis.json',dict(completed=True,passedCases=len(results),newControls=FEEDBACK_TESTS,
-            existingRegressions=TOTAL,prescribedPeer=True,passiveSensoryControls=True,mixedCases=summaries,
+        active=cfg.get('ActiveVestibularStudy',False)
+        details=check_active(package) if active else {}
+        if active:
+            for case in details['physicalControls']:
+                print(case['motion'],'held nm',case['heldNm'],'MET charge difference fC',case['chargeDifferenceFc'],
+                      'highest sampled mV',case['maximumObservedMv'],'events',case['events'],flush=True)
+        write(package/'analysis.json',dict(completed=True,passedCases=len(results),newControls=cfg['NewControls'],
+            existingRegressions=cfg['ExistingControls'],prescribedPeer=True,passiveSensoryControls=True,mixedCases=summaries,**details,
             originalCanalEquivalenceCases=6,directProjectionCases=4,componentOwnershipPassed=True,
             nativeUnityExecuted=False,physiologicalCalibrationQualified=False,independentCoupledAccuracyQualified=False,
             liveBrainAuthorityQualified=False,standingQualified=False))
@@ -188,6 +267,6 @@ def check_tests(package):
 
 if __name__=='__main__':
     assert __debug__
-    p=argparse.ArgumentParser();p.add_argument('stage',choices=['prepare','prepare-feedback','preflight','runtime','check-tests']);p.add_argument('package',nargs='?',type=Path);a=p.parse_args()
-    if a.stage in ('prepare','prepare-feedback'):prepare(a.stage=='prepare-feedback')
+    p=argparse.ArgumentParser();p.add_argument('stage',choices=['prepare','prepare-feedback','prepare-active','preflight','runtime','check-tests']);p.add_argument('package',nargs='?',type=Path);a=p.parse_args()
+    if a.stage.startswith('prepare'):prepare(a.stage!='prepare',a.stage=='prepare-active')
     else:dict(preflight=preflight,runtime=epoch.runtime,**{'check-tests':check_tests})[a.stage](a.package.resolve())

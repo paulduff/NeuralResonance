@@ -1,3 +1,12 @@
+ACTIVE SENSORY COMPONENT WINDOW LAUNCHED — 14 December 2026
+Two reports outstanding at this checkpoint. Leave both unmonitored until Paul
+reports the respective final footer. This supersedes the one-window note below.
+- native-feedback-signal-20261214-15951b at 12c1f8b, original saved voltages
+- active-vestibular-20261214-8f9390 at 1c5c5a2, 293 component cases requested
+The new isolated native mixed selector was compiled only. No new Unity launch,
+live DNNE access, old save access or calibration. Keep the goal active.
+See docs/DNNE_Active_Vestibular_Inputs_2026-12-14.md for the decision gates.
+
 MIXED FEEDBACK REVIEWED AND SAVED VOLTAGE STUDY LAUNCHED — 14 December 2026
 Paul resumed the goal. This supersedes the 4 December pause and window uncertainty.
 One authorised check found no surviving process. Saved 91eb8e was complete.

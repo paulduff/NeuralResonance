@@ -21,3 +21,11 @@ This study does not establish a correspondence between Unity force and internal 
 Source `8c635996f06e8c9641fa439eb866444b73018d42` is pushed. The release assemblies built without errors or warnings. The frozen package `plantar-ingress-20261214-85ef65` passed its input checks. The initial D drive backup verified 2,483 files plus the manifest. The independent visible PowerShell task was started without live monitoring.
 
 After Paul reports its final footer, verify the two inventories, binary hashes, runtime and archived source. Check the 332 control results and the two relay summaries. Inspect plantar-ingress.json and the original event, admission, delivery, learning and target records independently of the completion flag. Keep the 9e7771 vestibular replay separate.
+
+## Reported and reviewed
+
+Paul reported completion of `85ef65`. [Review](../tools/review-plantar-ingress-20261214.py) verified 3,095 files in each copy, 2,465 Git files, executable inventories and unchanged managed runtime. All 332 tests passed. The review backup manifest SHA-256 is `3D17432B6AA670928407BF3A95838F3F6AAAC2D56D8F7D276B2A142BDF1C2D84`.
+
+Both 51,072 single-step packets and 3,010 grouped packets delivered the same 64 source events. Cells 8–11 received 31, 10, 13 and 10 arrivals respectively. Every arrival was applied at its own recorded crossing plus 2.5 ms. Five contacts participated. All four cells showed an AMPA response. The 64 presynaptic operations changed a weight 47 times, with other contacts unchanged during each operation. Event, arrival, contact and 7,296 target-sample records matched byte for byte between schedules. Each retained 26 outgoing messages and sent zero body commands.
+
+This establishes repeatable delivery from prescribed internal stress. A live foot still needs a measured load distribution and a justified tissue model. The current pressure display divides total foot force equally among support points. Check the raw point impulses before using those shares for sensory input. Neither this run nor a contact load alone demonstrates a corrective reflex or standing.

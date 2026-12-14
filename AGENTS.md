@@ -1,3 +1,10 @@
+SPINAL TOUCH DELIVERY REVIEWED — 14 December 2026
+Paul reported 85ef65 complete. Verified 3,095 files in each copy, all 332
+cases passed. Both schedules delivered the same 64 events through five
+synapses into four isolated spinal cells. No live motor output. See
+docs/DNNE_Plantar_Spinal_Contacts_2026-12-14.md. Keep 9e7771 unmonitored
+until Paul reports its footer. Next check actual per-point sole impulses.
+
 TOUCH NERVE TO SPINAL POPULATION LAUNCHED — 14 December 2026
 Await two operator reports. Keep both windows and results unmonitored.
 - vestibular-load-20261214-9e7771 (f6fb7f7) recorded-head response.

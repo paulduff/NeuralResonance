@@ -10,16 +10,11 @@ sys.path.insert(0,str(ROOT/'tools'))
 import plantar_point_study as point
 
 read,write,digest=point.read,point.write,point.digest
-BASE='78d640b1baf86bc914f19ab528d3125e6ce27e43'
-FILES=[
-    "UnityWorld/Assets/NRE/Runtime/ArticulatedTendonBridge.cs",
-    "UnityWorld/Assets/NRE/Runtime/SoleInitialPlacement.cs",
-    "UnityWorld/Assets/NRE/Runtime/SoleInitialPlacement.cs.meta",
-    "tests/NeuralResonanceEngine.DNNE.Tests/NeuralResonanceEngine.DNNE.Tests.csproj",
-    "tests/NeuralResonanceEngine.DNNE.Tests/SoleInitialPlacementTests.cs",
-    "tools/NativeMotorBridgeProbe/Program.cs",
-    "tools/NativeMotorBridgeProbe/FootLoadStudy.cs"
-]
+BASE='76d28de807f8cfff1c74adb7d2c79fe91fa41cb6'
+FILES=["UnityWorld/Assets/NRE/Runtime/ArticulatedTendonBridge.cs"]
+FAILURE=Path('D:/DNNE-build-work/sole-start-20261214-0292ae')
+FAILED_MANIFEST='EF79AF5AC121E1353DA6641BB052F27E39532336D4637E98DAE60B6675040880'
+FAILED_REVIEW='72B121FFCF51A80469A1F8D7526324180171DAE402C53D12A1799DF13B084828'
 COUNTS=dict(point.COUNTS,SoleInitialPlacementTests=16)
 CASES={'drop':50,'half-step':100,'floor':50,'floor-half':100,'floor-repeat':50}
 ORIGINAL=Path('D:/DNNE-build-work/plantar-point-20261214-565cf6')
@@ -31,6 +26,10 @@ CRITERIA=dict(soleGapMeters=1e-6,translationToleranceMeters=5e-7,earlyMs=45,
 def inventory():return point.inventory(COUNTS)
 
 def copy_baseline(pkg):
+    point.paired.head.protected_copy(FAILURE,pkg/'failure',['window-status.json',
+        'native/floor/tendon-bridge/failure.json','native/floor/tendon-bridge/start-before.json',
+        'native/floor/tendon-bridge/start-after.json'])
+    point.paired.head.protected_copy(ROOT/'artifacts'/(FAILURE.name+'-review'),pkg/'failed-review',['review.json'])
     review=ROOT/'artifacts'/(ORIGINAL.name+'-review')
     assert digest(ORIGINAL/'backup-manifest.json')==MANIFEST and digest(review/'backup-manifest.json')==REVIEW
     point.paired.head.protected_copy(review,pkg/'point-review',['review.json','plantar-points.json'])
@@ -41,6 +40,16 @@ def copy_baseline(pkg):
     point.paired.head.protected_copy(ORIGINAL,pkg/'baseline',files)
 
 def check_baseline(pkg,cfg):
+    assert digest(pkg/'failure/backup-manifest.json')==FAILED_MANIFEST
+    assert digest(pkg/'failed-review/backup-manifest.json')==FAILED_REVIEW
+    assert read(pkg/'failure/window-status.json')['Status']=='FAILED'
+    bridge=pkg/'failure/native/floor/tendon-bridge'
+    failure=read(bridge/'failure.json')
+    assert failure['observedPhysicsStep']==0 and failure['advanceAttempted'] is False
+    reviewed=read(pkg/'failed-review/review.json')
+    assert reviewed['placementPassed'] is False and reviewed['preservation']['manifestSha256']==FAILED_MANIFEST
+    for stage in ('before','after'):
+        assert read(bridge/('start-'+stage+'.json'))==reviewed['measurements'][stage]
     assert cfg['BaseRevision']==BASE and sorted(cfg['ChangedFiles'])==sorted(FILES)
     assert cfg['ExpectedTestCases']==sum(COUNTS.values())==266 and cfg['ExpectedTestMethods']==inventory()
     assert cfg['PlacementCriteria']==CRITERIA and cfg['Cases']==CASES and cfg['ExpectedEndpoints']==355
@@ -102,6 +111,7 @@ def verify_start(pkg,name,acks):
     tolerance=CRITERIA['translationToleranceMeters']
     residual={k:math.dist((x,y+dy,z),after[k]) for k,(x,y,z) in before.items()}
     folder=pkg/'native'/name/'tendon-bridge'
+    assert digest(folder/'placement-mechanics-before.json')==digest(folder/'placement-mechanics-after.json')
     start,end=(read(folder/('start-'+stage+'.json')) for stage in ('before','after'))
     raw_match=all(abs(q['floor']-f)<=tolerance and abs(q['pelvis']-p['pelvis'][1])<=tolerance
                   and all(abs(q[k]-f-h[k])<=tolerance for k in h)

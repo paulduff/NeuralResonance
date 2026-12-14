@@ -76,7 +76,7 @@ try{
  $Host.UI.RawUI.WindowTitle=if($placement){'Avatar | paused floor placement | isolated Unity'}else{'Avatar | individual foot contacts | isolated Unity'}
  Write-Host ('Results: '+$package) -ForegroundColor Cyan
  Write-Host "$total focused tests and 8 Avatar build controls. Paused isolated Unity with zero tendon tension. No live DNNE."
- if($placement){Write-Host 'Two original drops, two initial floor heights at matched step sizes and one repeat. No posture assistance.'}
+ if($placement){Write-Host 'Two original drops, two floor-level starts at matched step sizes and one repeat. No posture assistance.'}
  Save-Status 'preflight';Assert-Package;Stage 'preflight'
  Invoke-Logged $configuration.DotnetExecutable @('--info') 'dotnet-info.log'
  $build=Join-Path $package 'source/artifacts/motor-epoch-tests'
@@ -147,6 +147,18 @@ try{
  $status.Status='FAILED';$status.ExitCode=1;$status['Error']=$_.Exception.ToString();Write-Host ('FAILED: '+$_.Exception.Message) -ForegroundColor Red
 }finally{
  if($status.Status -eq 'RUNNING'){$status.Status='INTERRUPTED';$status.ExitCode=2}
+ # A later failed placement may follow several complete player sessions.
+ $native=Join-Path $package 'native'
+ try{
+  if(Test-Path -LiteralPath $native -PathType Container){
+   $sessions=@(Get-ChildItem -LiteralPath $native -Directory | Where-Object {
+    (Test-Path -LiteralPath (Join-Path $_.FullName 'tendon-bridge/configuration.json') -PathType Leaf) -or
+    (Test-Path -LiteralPath (Join-Path $_.FullName 'player.log') -PathType Leaf)
+   } | Select-Object -ExpandProperty Name)
+   $status['NativePlayerSessions']=$sessions
+   if($sessions.Count -gt 0){$status.NativeUnityExecuted=$true}
+  }
+ }catch{$status.Status='FAILED';$status.ExitCode=1;$status['PlayerInventoryError']=$_.Exception.ToString()}
  Save-Status 'preservation'
  try{Stage 'preflight';Assert-Package
   foreach($entry in @($testBinaries)+@($probeBinaries)+@($playerFiles)){if((Sha $entry.Path) -ne $entry.Sha256){throw ('Built binary changed: '+$entry.Path)}}

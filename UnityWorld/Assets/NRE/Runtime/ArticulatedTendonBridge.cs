@@ -141,12 +141,40 @@ namespace Nre.UnityWorld
             Write("start-before.json",JsonUtility.ToJson(before));
             var dy=SoleInitialPlacement.Offset(before.floor,before.left,before.right,before.lowestOther);
             var root=body.pelvis;
-            root.TeleportRoot(root.transform.position + Vector3.up * (float)dy,root.transform.rotation);
+            // No simulation step is available to reconcile a teleported articulation
+            // with its transforms. Register the entire fresh hierarchy at the new pose.
+            var shapes=root.GetComponentsInChildren<Collider>();
+            MuscleHingeWire.Require(shapes.Length==15 && body.links.Count==15 && root.gameObject.activeInHierarchy,
+                "Require the complete active Avatar before placement.");
+            var positions=body.links.Values.ToDictionary(l=>l.body,b=>b.body.transform.position);
+            var scene=ArticulatedMechanicsIdentity.Capture(body);
+            Write("placement-mechanics-before.json",scene);
+            var ignored=new bool[shapes.Length,shapes.Length];
+            for(int i=0;i<shapes.Length;i++)for(int j=i+1;j<shapes.Length;j++)
+                ignored[i,j]=Physics.GetIgnoreCollision(shapes[i],shapes[j]);
+            var shift=Vector3.up * (float)dy;
+            root.gameObject.SetActive(false);
+            try { root.transform.position=positions[root]+shift; }
+            finally { root.gameObject.SetActive(true); }
+            for(int i=0;i<shapes.Length;i++)for(int j=i+1;j<shapes.Length;j++)
+                if(Physics.GetIgnoreCollision(shapes[i],shapes[j])!=ignored[i,j])
+                    Physics.IgnoreCollision(shapes[i],shapes[j],ignored[i,j]);
             Physics.SyncTransforms();
             var after=MeasureStart();
             Write("start-after.json",JsonUtility.ToJson(after));
+            var placedScene=ArticulatedMechanicsIdentity.Capture(body);
+            Write("placement-mechanics-after.json",placedScene);
             SoleInitialPlacement.Verify(before.floor,before.left,before.right,before.lowestOther,
                 dy,after.left,after.right,after.lowestOther);
+            MuscleHingeWire.Require(placedScene==scene && world.physicsSteps==0 && !world.Running && !world.Connected,
+                "Initial placement changed the mechanics or clock.");
+            foreach(var pair in positions)
+            {
+                var link=pair.Key;
+                MuscleHingeWire.Require(Vector3.Distance(link.transform.position,pair.Value+shift)<=SoleInitialPlacement.Tolerance &&
+                    link.linearVelocity.Equals(Vector3.zero) && link.angularVelocity.Equals(Vector3.zero),
+                    "Initial rigid translation or rest failed for "+link.name);
+            }
             MuscleHingeWire.Require(before.floor==after.floor && Math.Abs(after.pelvis-before.pelvis-dy)<=SoleInitialPlacement.Tolerance,
                 "Floor or root changed outside initial placement.");
             body.initialPelvisHeight=after.pelvis;

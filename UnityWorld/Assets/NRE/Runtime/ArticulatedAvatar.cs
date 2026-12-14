@@ -114,7 +114,7 @@ public sealed class ArticulatedAvatar {
   physiology.Contact(link.name=="chest"?"torso":link.name,c.force,c.impulse,link.name.EndsWith("foot")?8000:2000,c.duration,dt,c.impactImpulse);
  }}
  public void SynchronizeSkin(){foreach(var l in links.Values.OrderBy(l=>l.bone.GetComponentsInParent<Transform>().Length)){l.bone.position=l.body.transform.position;l.bone.rotation=l.body.transform.rotation*l.bindRotation;}}
- public void Torques(string name,float first,float second=0,float posturalStiffness=0){var l=links[name];int n=l.body.dofCount;if(n==0)return;
+ public float Torques(string name,float first,float second=0,float posturalStiffness=0){var l=links[name];int n=l.body.dofCount;if(n==0)return 0;
   if(DirectTendonForcesEnabled)throw new InvalidOperationException("Legacy joint commands cannot enter direct tendon mechanics.");
   if(!MusclesEnabled){var drive=l.body.xDrive;drive.stiffness=8+Mathf.Clamp(posturalStiffness,0,150);l.body.xDrive=drive;}
   maximumRequestedTorqueNewtonMeters=Mathf.Max(maximumRequestedTorqueNewtonMeters,Mathf.Max(Mathf.Abs(first),l.dofs>1?Mathf.Abs(second):0));
@@ -122,6 +122,9 @@ public sealed class ArticulatedAvatar {
   first=Mathf.Clamp(first,-l.torqueLimit,l.torqueLimit);second=Mathf.Clamp(second,-l.torqueLimit,l.torqueLimit);
   maximumAppliedTorqueNewtonMeters=Mathf.Max(maximumAppliedTorqueNewtonMeters,Mathf.Max(Mathf.Abs(first),l.dofs>1?Mathf.Abs(second):0));
   l.body.jointForce=NativeState(l,first,second);
+  // Absolute effort written to active axes. This excludes drive stiffness
+  // and makes no inference about the resulting displacement.
+  return Mathf.Abs(first)+(l.dofs>1?Mathf.Abs(second):0f);
  }
  public void ZeroActuation(){foreach(var l in links.Values)if(l.dofs>0)Torques(l.name,0);}
  public Vector3 BodyPoint(Vector3 world){var p=Quaternion.Inverse(pelvis.transform.rotation)*(world-pelvis.transform.position);p.y+=initialPelvisHeight;return p;}

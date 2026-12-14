@@ -17,6 +17,7 @@ public sealed class WorldController:MonoBehaviour {
  public long motorPacketsReceived,bodySpikesGenerated,bodyFramesRejected,contactFramesAccepted,contactFramesRejected;
  public MotorFrame LastAppliedCommand {get;private set;}=new MotorFrame();
  public bool LegActuationApplied {get;private set;}
+ public float LegTorqueNewtonMeters {get;private set;}
  public MotorFrame ObservedMotor=>motor;
  public float MotorAgeSeconds=>Time.realtimeSinceStartup-lastMotorAt;
  public float LastBodyRequestSeconds {get;private set;}
@@ -95,7 +96,7 @@ public sealed class WorldController:MonoBehaviour {
  internal void StepForMusclePaths(object owner,Action applyForces){
   if(owner==null||!ReferenceEquals(owner,physicalSampleOwner)||applyForces==null||!IsolatedQualification||Connected||Running||!Avatar.DirectTendonForcesEnabled)
    throw new InvalidOperationException("Invalid direct tendon step owner.");
-  LastAppliedCommand=new MotorFrame();LegActuationApplied=false;
+  LastAppliedCommand=new MotorFrame();LegActuationApplied=false;LegTorqueNewtonMeters=0;
   float dt=Avatar.PhysicalStepSeconds;
   Avatar.BeginStep();applyForces();
   long start=MeasureMusclePathTime?System.Diagnostics.Stopwatch.GetTimestamp():0;
@@ -112,14 +113,16 @@ public sealed class WorldController:MonoBehaviour {
   if(Trial!=null&&!Trial.BeforeStep(this))return;
   MotorFrame command=DiagnosticMode?DiagnosticCommand:Connected&&motor.IsAuthorized()?motor:new MotorFrame();
   command=command??new MotorFrame();
-  LastAppliedCommand=command;LegActuationApplied=false;
+  LastAppliedCommand=command;LegActuationApplied=false;LegTorqueNewtonMeters=0;
   float descending=(Mathf.Abs(command.leftDrive)+Mathf.Abs(command.rightDrive))*.5f;
   var population=spinal.Advance(StepSeconds,descending,Mathf.Clamp01(Avatar.LeftLoad/(Avatar.totalMass*9.81f)),Mathf.Clamp01(Avatar.RightLoad/(Avatar.totalMass*9.81f)));
   var efforts=Avatar.MusclesEnabled?Avatar.muscles.Advance(command,population,(name,axis)=>Avatar.Angle(name,axis),
    (name,axis)=>Avatar.Speed(name,axis),Avatar.physiology.MotorCapacity,StepSeconds,Avatar.BoundMuscleTarget):MotorActuation.Build(command,population,Avatar.physiology.MotorCapacity);
   foreach(var effort in efforts){
-   if((effort.Joint.EndsWith("thigh")||effort.Joint.EndsWith("shin")||effort.Joint.EndsWith("foot"))&&(Math.Abs(effort.First)+Math.Abs(effort.Second)+Math.Abs(effort.Stiffness)>.00001f))LegActuationApplied=true;
-   Avatar.Torques(effort.Joint,effort.First,effort.Second,effort.Stiffness);
+   bool leg=effort.Joint.EndsWith("thigh")||effort.Joint.EndsWith("shin")||effort.Joint.EndsWith("foot");
+   if(leg&&(Math.Abs(effort.First)+Math.Abs(effort.Second)+Math.Abs(effort.Stiffness)>.00001f))LegActuationApplied=true;
+   float written=Avatar.Torques(effort.Joint,effort.First,effort.Second,effort.Stiffness);
+   if(leg)LegTorqueNewtonMeters=Mathf.Max(LegTorqueNewtonMeters,written);
   }
   Avatar.BeginStep();Physics.Simulate(StepSeconds);physicsSteps++;
   Avatar.AdvancePhysiology(StepSeconds);

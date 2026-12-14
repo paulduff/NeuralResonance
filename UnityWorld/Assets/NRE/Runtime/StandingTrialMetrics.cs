@@ -4,7 +4,8 @@ namespace Nre.UnityWorld
 {
     public sealed class StandingObservation
     {
-        public bool finite, authorizedMotor, legActuationApplied;
+        public bool finite, authorizedMotor, legActuationApplied, legCommanded;
+        public double legTorqueNewtonMeters;
         public long motorTick;
         public double uprightFraction, pelvisHeight, initialPelvisHeight;
         public double leftFootLoad, rightFootLoad, bodyWeight, otherSupportLoad;
@@ -15,6 +16,8 @@ namespace Nre.UnityWorld
     [Serializable]
     public sealed class StandingTrialMetrics
     {
+        public const string Version = "standing-supported-motor-window-v1";
+        public const double WindowSeconds = 10;
         public double simulationSeconds, standingSeconds, currentStandingSeconds, longestStandingSeconds;
         public double minimumLeftLoadShare = 1, maximumLeftLoadShare, leftDominantSeconds, rightDominantSeconds;
         public double maximumLimitViolation, maximumStandDrive;
@@ -23,15 +26,31 @@ namespace Nre.UnityWorld
         public long fallEvents, recoveries, stepsWithLegActuationAfterFall, authorizedMotorTicksAfterFall;
         public bool finite = true;
         long lastMotorTick = -1;
-        long lastPostFallMotorTick = -1, lastStandingMotorTick = -1, standingMotorTicks, standingActuationSteps;
-        bool previouslyFallen, recoveryPending;
+        long lastPostFallMotorTick = -1;
+        // Times are relative to the start of the current uninterrupted
+        // supported interval. Commands and torques act at a step's start.
+        public double latestSupportedTickSeconds = -1, precedingSupportedTickSeconds = -1;
+        public double latestLoadedCommandSeconds = -1;
+        public long advancingTicksUnderSupport, stepsWithCommandAndLegTorque;
+        bool previouslyFallen, recoveryPending, latestTickRequestedLeg;
 
-        public bool StandingCriterionMet => finite && currentStandingSeconds >= 10 &&
+        // Preserve the previous rule for comparison with historical reports.
+        public bool LegacyStandingCriterionMet => finite && currentStandingSeconds >= WindowSeconds &&
             maximumLimitViolation < .05 && stepsWithLegActuation > 0 && uniqueAuthorizedMotorTicks >= 2;
+        public bool StandingCriterionMet => NeuralStandingWindow && maximumLimitViolation < .05;
         public bool WeightTransferObserved => leftDominantSeconds >= .5 && rightDominantSeconds >= .5;
         public bool RecoveryObserved => finite && recoveries > 0;
         public bool RecoveryCriterionMet => RecoveryObserved && NeuralStandingWindow;
-        bool NeuralStandingWindow => currentStandingSeconds >= 10 && standingMotorTicks >= 2 && standingActuationSteps > 0;
+        public bool NeuralStandingWindow => finite && currentStandingSeconds >= WindowSeconds &&
+            precedingSupportedTickSeconds >= currentStandingSeconds - WindowSeconds &&
+            latestLoadedCommandSeconds >= currentStandingSeconds - WindowSeconds;
+
+        void BreakSupport()
+        {
+            currentStandingSeconds = 0;
+            latestTickRequestedLeg = false;
+            latestSupportedTickSeconds = precedingSupportedTickSeconds = latestLoadedCommandSeconds = -1;
+        }
 
         public void Observe(double seconds, StandingObservation sample)
         {
@@ -40,15 +59,17 @@ namespace Nre.UnityWorld
             simulationSeconds += seconds;
             finite &= sample.finite && Array.TrueForAll(new[] { sample.uprightFraction, sample.pelvisHeight,
                 sample.initialPelvisHeight, sample.leftFootLoad, sample.rightFootLoad, sample.bodyWeight,
-                sample.otherSupportLoad, sample.supportMargin, sample.limitViolation, sample.standDrive }, Finite);
-            if (!finite) { currentStandingSeconds = 0; return; }
+                sample.otherSupportLoad, sample.supportMargin, sample.limitViolation, sample.standDrive,
+                sample.legTorqueNewtonMeters }, Finite) && sample.legTorqueNewtonMeters >= 0;
+            if (!finite) { BreakSupport(); return; }
+            bool advancing = sample.authorizedMotor && sample.motorTick > lastMotorTick;
             maximumLimitViolation = Math.Max(maximumLimitViolation, sample.limitViolation);
             if (sample.authorizedMotor)
             {
                 authorizedSteps++;
                 maximumStandDrive = Math.Max(maximumStandDrive, sample.standDrive);
                 if (sample.legActuationApplied) stepsWithLegActuation++;
-                if (sample.motorTick > lastMotorTick) { uniqueAuthorizedMotorTicks++; lastMotorTick = sample.motorTick; }
+                if (advancing) { uniqueAuthorizedMotorTicks++; lastMotorTick = sample.motorTick; }
             }
             bool fallen = sample.uprightFraction < .3 || sample.pelvisHeight < sample.initialPelvisHeight * .4;
             if (fallen)
@@ -72,19 +93,28 @@ namespace Nre.UnityWorld
                 sample.supportMargin >= 0 && sample.limitViolation < .05;
             if (!standing)
             {
-                currentStandingSeconds = 0;
-                standingMotorTicks = standingActuationSteps = 0; lastStandingMotorTick = -1;
+                BreakSupport();
                 return;
+            }
+            if (advancing)
+            {
+                precedingSupportedTickSeconds = latestSupportedTickSeconds;
+                latestSupportedTickSeconds = currentStandingSeconds;
+                latestTickRequestedLeg = sample.legCommanded;
+                advancingTicksUnderSupport++;
+            }
+            // A held command may develop torque after its first sample. Keep
+            // its original tick time so repeated samples cannot renew it.
+            if (sample.authorizedMotor && sample.motorTick == lastMotorTick &&
+                latestSupportedTickSeconds >= 0 && latestTickRequestedLeg && sample.legCommanded &&
+                sample.legActuationApplied && sample.legTorqueNewtonMeters > .00001f)
+            {
+                latestLoadedCommandSeconds = latestSupportedTickSeconds;
+                stepsWithCommandAndLegTorque++;
             }
             standingSeconds += seconds;
             currentStandingSeconds += seconds;
             longestStandingSeconds = Math.Max(longestStandingSeconds, currentStandingSeconds);
-            if (sample.authorizedMotor)
-            {
-                if (sample.legActuationApplied) standingActuationSteps++;
-                if (sample.motorTick > lastStandingMotorTick)
-                { standingMotorTicks++; lastStandingMotorTick = sample.motorTick; }
-            }
             if (recoveryPending && NeuralStandingWindow)
             {
                 recoveries++; recoveryPending = false;

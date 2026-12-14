@@ -28,6 +28,7 @@ BASE='9d5a573d2393e9965d26e89d0bc0e0592f43116a'
 # Freeze the original-height timing control independently of later floor
 # attachment development. The runner, probe, Unity and tests come together.
 DROP_REVISION='6beb649433fba82c60fe79dbdd87d84b02f7a003'
+FLOOR_REVISION='e9e6dd0158ad79c8140a456b5a2faabd9139e153'
 REQUIRED={
     'timing':('feedback-cost-controls-20261214-73a1d6','5563bab79dc16123f2f4ff117a2d0391b2e06780'),
     'storage':('feedback-storage-20261214-90f2d9',BASE)
@@ -41,6 +42,8 @@ FLOOR_COUNTS=dict(COUNTS,MuscleInitialBalanceTests=20,NativeFloorAttachmentTests
 FLOOR_FILTER='|'.join('FullyQualifiedName~'+name for name in FLOOR_COUNTS)
 GATE_COUNTS={k:FLOOR_COUNTS[k] for k in ('NativeFeedbackSetupTests','MuscleInitialBalanceTests','NativeFloorAttachmentTests')}
 GATE_FILTER='|'.join('FullyQualifiedName~'+name for name in GATE_COUNTS)
+STANDING_COUNTS=dict(StandingBalanceEvidenceTests=12,UnityStandingTrialTests=9,UnityStandingWindowTests=14)
+STANDING_FILTER='|'.join('FullyQualifiedName~'+name for name in STANDING_COUNTS)
 FLOOR_FILES={
     'tests/NeuralResonanceEngine.DNNE.Tests/NativeFloorAttachmentTests.cs',
     'tests/NeuralResonanceEngine.DNNE.Tests/NeuralResonanceEngine.DNNE.Tests.csproj',
@@ -142,9 +145,11 @@ def prepare(manifests,attachment=None):
     assert not point.h.git('status','--porcelain'),'Commit the candidate first.'
     head=point.h.git('rev-parse','HEAD')
     assert head==point.h.git('rev-parse','origin/main')
-    revision=head if attachment else DROP_REVISION
+    revision=FLOOR_REVISION if attachment else DROP_REVISION
     assert point.h.git('merge-base',head,revision)==revision
-    assert not point.h.git('diff','--name-only',revision,head,'--','UnityWorld')
+    # Only ignored Avatar assets come from today's checkout. The entire
+    # player, including reporting code, comes from the selected Git archive.
+    assert not point.h.git('diff','--name-only',revision,head,'--','UnityWorld/Assets/Avatar')
     changes=set(point.h.git('diff','--name-only',BASE,revision,'--',*point.v.SCOPES).splitlines())
     assert changes==(FLOOR_FILES if attachment else set()),changes
     tests=inventory(bool(attachment))
@@ -184,7 +189,7 @@ def prepare(manifests,attachment=None):
 def preflight(pkg):
     cfg=read(pkg/'configuration.json')
     if cfg.get('PlantarReaderStudy'):return reader_preflight(pkg)
-    if cfg.get('FloorControlStudy'):return control_preflight(pkg)
+    if cfg.get('FloorControlStudy') or cfg.get('StandingControlStudy'):return control_preflight(pkg)
     assert pkg.parent==WORK and Path(cfg['BackupDestination'])==PROTECTED/pkg.name
     assert cfg['NativePlantarStudy'] and cfg['NoLiveMonitoring'] and cfg['VisibleNativePlayer'] and cfg['WorldStartsPaused']
     assert cfg['BaseRevision']==BASE and cfg['Protocol']==PROTOCOL and cfg['Limits']==analysis.LIMITS
@@ -205,14 +210,17 @@ def preflight(pkg):
     print('Verified frozen candidate, completed reviews, original inputs, Unity assets and runtime. Preflight executes no model or test.',flush=True)
 
 
-def prepare_controls():
+def prepare_controls(standing=False):
     assert not point.h.git('status','--porcelain')
-    revision=point.h.git('rev-parse','HEAD')
-    assert revision==point.h.git('rev-parse','origin/main')
-    assert set(point.h.git('diff','--name-only',BASE,revision,'--',*point.v.SCOPES).splitlines())==FLOOR_FILES
-    tests=point.inventory(GATE_COUNTS)
-    assert sum(tests.values())==40
-    name='floor-controls-'+datetime.now(timezone.utc).strftime('%Y%m%d')+'-'+uuid.uuid4().hex[:6]
+    head=point.h.git('rev-parse','HEAD')
+    assert head==point.h.git('rev-parse','origin/main')
+    revision=head if standing else FLOOR_REVISION
+    assert point.h.git('merge-base',head,revision)==revision
+    if not standing:
+        assert set(point.h.git('diff','--name-only',BASE,revision,'--',*point.v.SCOPES).splitlines())==FLOOR_FILES
+    tests=point.inventory(STANDING_COUNTS if standing else GATE_COUNTS)
+    assert sum(tests.values())==(35 if standing else 40)
+    name=('standing-controls-' if standing else 'floor-controls-')+datetime.now(timezone.utc).strftime('%Y%m%d')+'-'+uuid.uuid4().hex[:6]
     pkg=WORK/name
     backup=PROTECTED/name
     assert not pkg.exists() and not backup.exists()
@@ -220,8 +228,10 @@ def prepare_controls():
     point.paired.archive_source(pkg,revision)
     shutil.copyfile(pkg/'source/tools/backup-unity-run.ps1',pkg/'backup-run.ps1')
     dotnet=Path(shutil.which('dotnet'))
-    write(pkg/'configuration.json',dict(Revision=revision,BackupDestination=str(backup),FloorControlStudy=True,
-        NoLiveMonitoring=True,ExpectedTestMethods=tests,ExpectedTestCases=40,TestFilter=GATE_FILTER,
+    write(pkg/'configuration.json',dict(Revision=revision,BackupDestination=str(backup),
+        FloorControlStudy=not standing,StandingControlStudy=standing,
+        NoLiveMonitoring=True,ExpectedTestMethods=tests,ExpectedTestCases=sum(tests.values()),
+        TestFilter=STANDING_FILTER if standing else GATE_FILTER,
         PythonExecutable=sys.executable,PythonExecutableSha256=digest(sys.executable),PythonRuntime=storage.dependencies(),
         DotnetExecutable=str(dotnet),DotnetExecutableSha256=digest(dotnet),
         PackageFiles=[dict(Path=p.relative_to(pkg).as_posix(),Sha256=digest(p)) for p in sorted(pkg.rglob('*')) if p.is_file()]))
@@ -231,9 +241,12 @@ def prepare_controls():
 
 def control_preflight(pkg):
     cfg=read(pkg/'configuration.json')
-    assert cfg['FloorControlStudy'] and cfg['NoLiveMonitoring'] and cfg['ExpectedTestCases']==40
+    standing=cfg.get('StandingControlStudy',False)
+    assert cfg['FloorControlStudy']!=standing and cfg['NoLiveMonitoring']
+    assert cfg['ExpectedTestCases']==(35 if standing else 40)
     assert pkg.parent==WORK and Path(cfg['BackupDestination'])==PROTECTED/pkg.name
-    assert cfg['ExpectedTestMethods']==point.inventory(GATE_COUNTS) and cfg['TestFilter']==GATE_FILTER
+    assert cfg['ExpectedTestMethods']==point.inventory(STANDING_COUNTS if standing else GATE_COUNTS)
+    assert cfg['TestFilter']==(STANDING_FILTER if standing else GATE_FILTER)
     assert cfg['PythonRuntime']==storage.dependencies()
     for key in ('Python','Dotnet'):assert digest(cfg[key+'Executable'])==cfg[key+'ExecutableSha256']
     for entry in cfg['PackageFiles']:assert digest(pkg/entry['Path'])==entry['Sha256'],entry['Path']
@@ -329,7 +342,8 @@ def check_fixture(folder,name,catalog):
 
 def check_tests(pkg):
     point.paired.check_tests(pkg)
-    if read(pkg/'configuration.json').get('FloorControlStudy'):return
+    cfg=read(pkg/'configuration.json')
+    if cfg.get('FloorControlStudy') or cfg.get('StandingControlStudy'):return
     neural.analyse(pkg)
     check_recordings(pkg)
 
@@ -421,16 +435,16 @@ def analyse(pkg):
 if __name__=='__main__':
     if not __debug__:raise RuntimeError('Assertions required')
     parser=argparse.ArgumentParser()
-    parser.add_argument('stage',choices=['prepare','prepare-reader','prepare-floor-controls','preflight','runtime','check-tests','saved-controls','space-plain','space-profile','analyse'])
+    parser.add_argument('stage',choices=['prepare','prepare-reader','prepare-floor-controls','prepare-standing-controls','preflight','runtime','check-tests','saved-controls','space-plain','space-profile','analyse'])
     parser.add_argument('package',type=Path,nargs='?')
     parser.add_argument('--timing-review')
     parser.add_argument('--storage-review')
     parser.add_argument('--floor-review',nargs=2,metavar=('COMPLETED_PACKAGE','REVIEW_SHA256'))
     args=parser.parse_args()
     if args.floor_review and args.stage!='prepare':parser.error('Floor selection belongs to preparation only.')
-    if args.stage=='prepare-floor-controls':
+    if args.stage in ('prepare-floor-controls','prepare-standing-controls'):
         if args.package or args.timing_review or args.storage_review:parser.error('Use only embedded control fixtures.')
-        prepare_controls()
+        prepare_controls(standing=args.stage=='prepare-standing-controls')
     elif args.stage=='prepare-reader':
         if args.package or args.timing_review or args.storage_review:parser.error('Reader preparation uses the completed 5201af fixture only.')
         prepare_reader()

@@ -1,5 +1,8 @@
 # DNNE / Unity standing observation — 12 October 2026
 
+The original observation is recorded below. The [14 December revision](DNNE_Standing_Motor_Window_2026-12-14.md)
+keeps the previous standing calculation for comparison and requires motor evidence inside the final ten seconds.
+
 The isolated physical body passed all 19 bidirectional axes and 40 independent
 native-coordinate samples on revision `550a4db`. The next rung observes actual
 DNNE output with the unanchored Unity body on the same flat floor. This is a

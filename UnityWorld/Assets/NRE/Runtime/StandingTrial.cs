@@ -94,6 +94,7 @@ namespace Nre.UnityWorld
             metrics.Observe(WorldController.StepSeconds, new StandingObservation {
                 finite = body.IsFinite(), authorizedMotor = motor.IsAuthorized(), motorTick = motor.tick,
                 legActuationApplied = world.LegActuationApplied, standDrive = motor.standDrive,
+                legCommanded = motor.RequestsLegActuation(), legTorqueNewtonMeters = world.LegTorqueNewtonMeters,
                 uprightFraction = physical.uprightFraction, pelvisHeight = body.pelvis.transform.position.y,
                 initialPelvisHeight = body.initialPelvisHeight, leftFootLoad = body.LeftLoad, rightFootLoad = body.RightLoad,
                 bodyWeight = body.totalMass * 9.81, supportMargin = physical.balance.supportMarginMeters,
@@ -128,6 +129,8 @@ namespace Nre.UnityWorld
                 motorAppliedForThisStep = !baseline, motor = baseline ? null : world.LastAppliedCommand,
                 observedMotor = world.ObservedMotor, motorAgeSeconds = world.MotorAgeSeconds,
                 bodyRequestSeconds = world.LastBodyRequestSeconds, legActuationApplied = !baseline && world.LegActuationApplied,
+                legCommanded = !baseline && world.LastAppliedCommand.RequestsLegActuation(),
+                legTorqueNewtonMeters = baseline ? 0 : world.LegTorqueNewtonMeters,
                 body = frame, bodyFramesAccepted = world.bodyFramesAccepted, bodySpikesGenerated = world.bodySpikesGenerated,
                 retinalFramesAccepted = world.retinalFramesAccepted };
             trace.WriteLine(JsonUtility.ToJson(sample));
@@ -223,6 +226,8 @@ namespace Nre.UnityWorld
                 report.freshMotorObserved && report.retinalFramesAccepted > 0 && report.disconnectedAtCompletion &&
                 report.worldLeaseReleaseAccepted && report.pausedAtCompletion;
             report.standingCriterionMet = report.integrationChecksPassed && metrics.StandingCriterionMet;
+            report.legacyStandingCriterionMet = report.integrationChecksPassed && metrics.LegacyStandingCriterionMet;
+            report.finalSupportedMotorWindow = metrics.NeuralStandingWindow;
             report.recoveryObserved = report.integrationChecksPassed && metrics.RecoveryObserved;
             report.recoveryCriterionMet = report.integrationChecksPassed && metrics.RecoveryCriterionMet;
             report.weightTransferObserved = metrics.WeightTransferObserved;
@@ -233,10 +238,11 @@ namespace Nre.UnityWorld
         }
 
         [Serializable] sealed class TraceSample {
-            public string schemaVersion = "standing-trace-v2";
+            public string schemaVersion = "standing-trace-v3";
             public bool initialObservation, motorAppliedForThisStep;
             public double simulationSeconds; public long physicsStep, bodyFramesAccepted, bodySpikesGenerated, retinalFramesAccepted;
-            public bool legActuationApplied; public MotorFrame motor, observedMotor; public BodyFrame body;
+            public bool legActuationApplied, legCommanded; public double legTorqueNewtonMeters;
+            public MotorFrame motor, observedMotor; public BodyFrame body;
             public float motorAgeSeconds, bodyRequestSeconds;
         }
         [Serializable] sealed class BodyDeliverySample {
@@ -251,6 +257,8 @@ namespace Nre.UnityWorld
         }
         [Serializable] public sealed class Report {
             public string observationVersion = StandingBalanceEvidence.Version;
+            public string standingMetricVersion = StandingTrialMetrics.Version;
+            public bool legacyStandingCriterionMet, finalSupportedMotorWindow;
             public string motorPath = "legacy-population-command";
             public StandingBalanceEvidence balanceEvidence;
             public long traceSamples;

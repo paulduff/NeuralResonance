@@ -6,6 +6,7 @@ public sealed class UnityStandingTrialTests
 {
     static StandingObservation Supported(long tick, bool actuation = true) => new() {
         finite = true, authorizedMotor = true, legActuationApplied = actuation, motorTick = tick,
+        legCommanded = actuation, legTorqueNewtonMeters = actuation ? 1 : 0,
         uprightFraction = .95, pelvisHeight = 1, initialPelvisHeight = 1.1,
         leftFootLoad = 360, rightFootLoad = 360, bodyWeight = 720,
         otherSupportLoad = 0, supportMargin = .02, limitViolation = .001, standDrive = actuation ? .2 : 0 };

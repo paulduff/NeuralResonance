@@ -150,11 +150,16 @@ try {
  Save-TransportRead $report.metrics.simulationSeconds 'after-trial'
  if(-not $report.integrationChecksPassed){throw 'Observation ended without completing the motor/sensory integration checks.'}
  $exitCode=0
- if($report.standingCriterionMet){Write-Host 'The measured standing criterion was met. Learned standing was not assessed.' -ForegroundColor Green}
- else {Write-Host 'The run completed; the standing criterion was NOT met. Inspect the saved trace.' -ForegroundColor Yellow}
- if($report.metrics.fallEvents -eq 0){Write-Host 'No fall observed; recovery was not tested.' -ForegroundColor Yellow}
- elseif($report.recoveryCriterionMet){Write-Host 'Recovery criterion met: supported standing regained after a fall and held at completion, with neural actuation observed. Learned recovery was not assessed.' -ForegroundColor Green}
- else {Write-Host 'Recovery criterion NOT met. Inspect post-fall commands and body feedback.' -ForegroundColor Yellow}
+ if($report.standingMetricVersion -ne 'standing-supported-motor-window-v1'){
+  Write-Host 'Older player. Its historical verdict cannot establish recent leg commands and torque under support.' -ForegroundColor Yellow
+ }else{
+  Write-Host ('Final supported motor window {0}. Earlier whole-trial standing rule {1}.' -f $report.finalSupportedMotorWindow,$report.legacyStandingCriterionMet)
+  if($report.standingCriterionMet){Write-Host 'Standing observation passed. Corrective causality and learning remain unverified.' -ForegroundColor Green}
+  else {Write-Host 'Standing criterion unmet. Inspect the final ten seconds of support, motor ticks and leg torque.' -ForegroundColor Yellow}
+  if($report.metrics.fallEvents -eq 0){Write-Host 'No fall observed. Recovery was not tested.' -ForegroundColor Yellow}
+  elseif($report.recoveryCriterionMet){Write-Host 'Supported posture returned after a fall and lasted through completion with recent motor ticks and leg torque. Learned recovery was not assessed.' -ForegroundColor Green}
+  else {Write-Host 'Recovery criterion unmet. Inspect post-fall commands and body feedback.' -ForegroundColor Yellow}
+ }
 } catch {
  $_ | Out-String | Set-Content -LiteralPath (Join-Path $output 'failure.txt')
  Write-Host $_.Exception.Message -ForegroundColor Red

@@ -17,6 +17,9 @@ namespace Nre.UnityWorld
 
         public bool IsAuthorized() => active && IsFinite() &&
             minimumOutputConfidence >= 0 && confidence >= minimumOutputConfidence;
+        public bool RequestsLegActuation() => standDrive > 0 || leftDrive != 0 || rightDrive != 0 ||
+            leftHipCoronalDrive != 0 || rightHipCoronalDrive != 0 || leftAnkleSagittalDrive != 0 ||
+            rightAnkleSagittalDrive != 0 || leftAnkleCoronalDrive != 0 || rightAnkleCoronalDrive != 0;
         public bool IsFinite() => new[] { confidence, minimumOutputConfidence,
             leftDrive, rightDrive, leftHipCoronalDrive, rightHipCoronalDrive,
             leftAnkleSagittalDrive, rightAnkleSagittalDrive, leftAnkleCoronalDrive,

@@ -1,3 +1,11 @@
+STANDING OBSERVER PREPARED — 14 December 2026
+See docs/DNNE_Standing_Motor_Window_2026-12-14.md. Runtime compiled
+against installed Unity references and the managed assembly built.
+No result inferred from compilation. Active player experiments remain
+on frozen revisions 6beb649 and e9e6dd0. Both still need the storage
+review and D capacity check. Only the floor player needs the measured
+muscle review and attachment controls. Never overlap timing studies.
+
 AWAIT THREE REPORTS — 14 December 2026
 floor-controls-20261214-ac895c at ef5f4e0 launched separately as
 DNNE-Floor-Controls-2a5c104d3667 after 2534 files initially verified.

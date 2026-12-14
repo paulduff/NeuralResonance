@@ -13,14 +13,29 @@ The original `native-active-feedback-20261204-260ae9` remains FAILED. Its analys
 
 Each case also recorded 64 native point forces. Passive force delivery can coexist with zero active muscle force. The first visible absence of spikes is at the canal afferents. Neither capture establishes that a balance error elicited firing. This evidence alone cannot distinguish weak motion, initial state, receptor sensitivity or an insufficient observation duration.
 
-## Proposed component check
+## Component check at 0684c59
 
 `NativeCanalMotorLoop` now accepts a shared owner for original canal and otolith cells. Both sample material points on the same acknowledged head. The otolith holds the previous endpoint's projected gravity minus acceleration over the next interval. The measured head endpoint bounds the receiving clock. The outgoing path holds the original nucleus frame until the reticular and spinal recipients each acknowledge their exact packet, including quiet packets. Direct changes to a retained peripheral packet, progress or head are rejected. The typed canal API and its evidence shape remain available.
 
-The proposed run uses the prescribed protocol peer. It exercises real isolated neurons and original muscle scheduling without a Unity player, live brain or old saves. A passive crossing fixture and diagnostic projection provide positive and quiet delivery controls. No sensory gain, channel, learning or muscle equation has been retuned. The world connection starts paused.
+The run used the prescribed protocol peer. It exercises real isolated neurons and original muscle scheduling without a Unity player, live brain or old saves. A passive crossing fixture and diagnostic projection provide positive and quiet delivery controls. No sensory gain, channel, learning or muscle equation has been retuned. The world connection starts paused.
 
-Use the frozen `prepare-feedback` variant of `tools/vestibular_convergence_study.py`. Require the exact inventory of 261 retained and 14 new cases. The saved record checks four three-interval trials, 72 frames and 144 per-target receipts. Count actual outgoing events separately. Passing would establish component delivery only. Live mixed source selection, active sensory recruitment, whole-loop accuracy, postural intent, standing and recovery would remain open.
+## Reviewed component result
 
-## After the result
+Paul reported `vestibular-feedback-20261214-b6f861` complete. Both 3,033-file copies were verified against the manifest, including source, binaries and runtime checks. The frozen analysis was reproduced from the saved reports without model execution. All 275 cases passed, including 261 retained cases and 14 new controls. Five review files plus their manifest were verified on D: in `vestibular-feedback-20261214-b6f861-review`.
 
-Wait for Paul's final PowerShell report before reviewing the new run. If the controls pass, use the same head endpoints and active loaded sensory cells in a separate isolated mixed input study. Compare the original canal case with added gravity input. Record physical input, bundle displacement, membrane excursions, threshold crossings, contact arrivals and motor output separately. Determine whether the original eight-interval observation actually exposes the relevant stimulus before changing physiological parameters. Keep the canal reference and the failed original intact.
+The four mixed trials contained 72 frames and 144 recipient acknowledgements. The two quiet controls produced no crossings. Each positive control recorded a single peripheral crossing at the prescribed passive fixture. It reached the vestibular nucleus contact exactly 0.25 ms later. Both reticular and spinal recipients accepted all of their packets. The nucleus projected zero events in all four trials. A packet acknowledging a completed time interval is not evidence of an outgoing spike.
+
+| Otolith steps per interval | Crossing (ms) | Contact (ms) | Receiving time left (ms) |
+| ---: | ---: | ---: | ---: |
+| 16 | 1000.168524037 | 1000.418524037 | 0.081475969 |
+| 32 | 1000.168544936 | 1000.418544936 | 0.081455070 |
+
+The last receiving tick was at 1000.500000006 ms. One input with this short remaining observation cannot establish a recruitment failure. No gain, threshold or connection count should be changed on that basis. Use a longer observed interval and record actual contact currents and membrane responses when testing recruitment.
+
+## Saved voltage check and next decision
+
+Launched `native-feedback-signal-20261214-15951b` from `12c1f8b` as a separate visible PowerShell study. The 2,438-file initial D: backup plus manifest was verified. Await Paul's final footer before inspecting the window, status, logs, backups or results. This is the only pending report at this checkpoint. No live monitoring.
+
+This study reuses the two original `260ae9` captures and the verified `91eb8e` accounting record. Each original case covers eight approximately 5 ms intervals after passive attachment, about 40 ms total. The two sensory step counts change resolution, not duration. It checks held bundle inputs, bath-referenced sampled hair, calyx and axon potentials, upward voltage brackets and the original event records. It saves per-interval summaries and compressed traces. It does not infer a continuous voltage maximum between samples.
+
+After completion, inspect `saved-signal.json` and the preservation records. Confirm the original clocks, step counts, crossings and agreement between resolutions. Use the measured responses to select the stimulus and observation duration for an isolated active mixed input comparison. Keep the original canal case and the original loaded sensory state. Separate input strength, membrane response, contact delivery and postsynaptic recruitment. Additional work on calibration, whole-loop accuracy, DNNE postural intent and multi-joint recruitment is needed before claiming stand or recovery. No mixed native Unity case or live brain has run yet.

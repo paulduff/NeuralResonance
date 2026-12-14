@@ -1,3 +1,20 @@
+MIXED FEEDBACK REVIEWED AND SAVED VOLTAGE STUDY LAUNCHED — 14 December 2026
+Paul resumed the goal. This supersedes the 4 December pause and window uncertainty.
+One authorised check found no surviving process. Saved 91eb8e was complete.
+Both 2,434-file copies verified. Original 260ae9 stays FAILED. Accounting
+covered 393,216 sensory steps and found no sensory or motor events in either
+40 ms capture. No duplicate native run was launched.
+Paul reported b6f861 complete. All 275 cases passed. Both 3,033-file copies,
+binaries, source and runtime checked. Five-file review backed up on D:.
+Two positive passive controls reached VN contacts after 0.25 ms each. No
+outgoing VN events in the short observation. Recipient receipts include quiet
+packets. No mixed native selection, physiological recruitment or standing claim.
+Exactly one operator report pending at checkpoint, unmonitored since launch:
+native-feedback-signal-20261214-15951b (12c1f8b), saved data only. Wait for
+Paul's final footer before inspection. Keep all runs in visible independent
+PowerShell windows with no live monitoring. Worlds start paused.
+See docs/DNNE_Mixed_Feedback_2026-12-14.md for evidence and next decision.
+
 EVENING STOP REQUESTED; SOURCE AND MIXED CHECKS REVIEWED — 4 December:
 Paul requested note-up, commit/push and stopping until tomorrow. Pause the goal
 after checkpoint/push/backup; launch nothing else. Full goal remains incomplete.

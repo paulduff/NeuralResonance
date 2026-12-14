@@ -165,7 +165,23 @@ def floor_controls(pkg,status,proof):
                 embeddedFixturesOnly=True),['fixture-evidence/population.json','fixture-evidence/sensory.json']
 
 
+def standing_controls(pkg,status,proof):
+    cfg=read(pkg/'configuration.json')
+    assert cfg['StandingControlStudy'] and not cfg['FloorControlStudy']
+    assert status['PassedTests']==cfg['ExpectedTestCases']==35 and status['PassedStandingWindowControls']==14
+    assert len(cfg['ExpectedTestMethods'])==27 and not status['IndependentCoupledAccuracyQualified']
+    counts={}
+    for name,count in cfg['ExpectedTestMethods'].items():
+        group=name.split('.')[-2]
+        counts[group]=counts.get(group,0)+count
+    assert counts==dict(StandingBalanceEvidenceTests=12,UnityStandingTrialTests=9,UnityStandingWindowTests=14)
+    checks.check_tests(pkg)
+    return dict(groups=counts,fixtureControlsOnly=True,standingDemonstrated=False,
+                recoveryDemonstrated=False),['test-results/focused.trx','focused-tests.log']
+
+
 RUNS={
+    '76a7dd':('standing-controls-20261214-76a7dd','58cf60b6b31671f77e3532d3ccbe5cc9233f99aa',standing_controls),
     'ac895c':('floor-controls-20261214-ac895c','ef5f4e0c59ee0629f5808e1133e92166972a56f5',floor_controls),
     '7aaee4':('sole-population-20261214-7aaee4','416c1bc9eb9b011d6d5679abc19953b29a35823d',attachment),
     'f730ad':('plantar-reader-20261214-f730ad','a1aae116e75433a8e08f65bd327a1f261cd66f4e',reader),
@@ -182,7 +198,7 @@ def review(key,manifest):
     assert not out.exists() and not backup.exists() and digest(pkg/'backup-manifest.json')==manifest
     assert Path(read(pkg/'backup-manifest.json')['Destination'])==backup.parent/name
     managed=['test-binaries.json','probe-binaries.json']
-    binaries={reader:[],storage:['probe-binaries.json'],timing:managed,attachment:managed,floor_controls:managed}[inspect]
+    binaries=[] if inspect is reader else ['probe-binaries.json'] if inspect is storage else managed
     proof=common.verify(pkg,binaries,revision)
     proof['verifiedGitFiles']=archive.source_archive(common,pkg,revision)
     assert proof['manifestSha256']==manifest

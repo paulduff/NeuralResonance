@@ -1,3 +1,11 @@
+AWAIT FOUR REPORTED FOOTERS — 14 December 2026
+The three earlier windows below and standing-controls-20261214-76a7dd
+at 58cf60b are awaiting Paul. The latter launched in independent visible
+DNNE-Standing-Controls-0ac0d7a93890 after 2536 files initially verified.
+No monitoring or restarts. Open only the specific completed package once
+Paul reports it. The same prerequisite review script handles 76a7dd.
+This window checks 35 observation fixtures, no player or live DNNE.
+
 STANDING OBSERVER PREPARED — 14 December 2026
 See docs/DNNE_Standing_Motor_Window_2026-12-14.md. Runtime compiled
 against installed Unity references and the managed assembly built.

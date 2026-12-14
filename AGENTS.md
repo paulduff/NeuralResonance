@@ -1,3 +1,11 @@
+INDIVIDUAL UNITY FOOT CONTACTS LAUNCHED — 14 December 2026
+Two final footers outstanding. Keep both studies unmonitored until Paul
+reports each completion individually.
+- vestibular-load-20261214-9e7771 (f6fb7f7) recorded-head response.
+- plantar-point-20261214-565cf6 (d67a7e2) isolated native impulses.
+See docs/DNNE_Plantar_Contacts_2026-12-14.md. Verify player, source and
+both copies before any inference. The earlier 85ef65 review is complete.
+
 SPINAL TOUCH DELIVERY REVIEWED — 14 December 2026
 Paul reported 85ef65 complete. Verified 3,095 files in each copy, all 332
 cases passed. Both schedules delivered the same 64 events through five

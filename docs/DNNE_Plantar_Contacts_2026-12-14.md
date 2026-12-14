@@ -16,3 +16,11 @@ Unity exposes [an impulse for each contact point](https://docs.unity3d.com/6000.
 * The dedicated [PowerShell window](../tools/start-plantar-point-window.ps1) runs 250 focused cases including 16 new ones, eight Unity build input checks and a separate Unity player build. It preserves original source, model attribution, managed dependencies, raw native data, analysis and final backup. No live DNNE or existing saves are required.
 
 This is a check of the measurements used to locate loads. Estimating stress within the sole needs a separate physical model and calibration. The live wire and editor still show the previous estimates.
+
+## Launch record
+
+Pushed revision `d67a7e260cc11a6a75843c03990ed34f92227722`. The two managed projects compiled cleanly. The separate runtime compilation against Unity assemblies succeeded with seven warnings. This excludes the actual Editor build and execution.
+
+Frozen package `plantar-point-20261214-565cf6` passed preparation. The initial D drive copy verified 2,498 files plus its manifest. The independent visible PowerShell launch was accepted as `DNNE-Plantar-Points-719046e3c992`. Await Paul's report without live monitoring.
+
+After the final footer inspect the status and saved logs. Verify the completed work and backup inventories, Git source, runtime before and after, test and probe assemblies, player files and the eight Avatar build controls. Review the three point summaries and original records individually. If any criterion fails preserve all captures and diagnose from saved data before considering another drop. The vestibular run has its own independent reporting boundary.

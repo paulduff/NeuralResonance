@@ -24,3 +24,16 @@ Pushed revision `d67a7e260cc11a6a75843c03990ed34f92227722`. The two managed proj
 Frozen package `plantar-point-20261214-565cf6` passed preparation. The initial D drive copy verified 2,498 files plus its manifest. The independent visible PowerShell launch was accepted as `DNNE-Plantar-Points-719046e3c992`. Await Paul's report without live monitoring.
 
 After the final footer inspect the status and saved logs. Verify the completed work and backup inventories, Git source, runtime before and after, test and probe assemblies, player files and the eight Avatar build controls. Review the three point summaries and original records individually. If any criterion fails preserve all captures and diagnose from saved data before considering another drop. The vestibular run has its own independent reporting boundary.
+
+## Reviewed outcome
+
+Paul reported completion of `565cf6`. The [saved evidence review](../tools/review-plantar-point-20261214.py) verified 4,426 files in each copy, 2,473 Git files, 144 player files, test and probe inventories and the managed runtime. Review manifest SHA-256 `89A70FEB254460FFF1249C9231AC11577B32728418867B37F8884C18FA3347AF`. All 250 focused cases and eight build controls passed. The native player built without errors or warnings.
+
+The 203 endpoints retained the original body states and observations. The repeat reproduced the raw contacts. The independent reduction and Avatar reader agreed on all 1,404 points in 351 collision callbacks. The largest vector residual consumed 1.10% of its allowed bound. Both clocks had zero recorded tangential and excluded impulses, so wall and shear handling still have component evidence only.
+
+| Step | First loaded left heel share | First loaded right heel share | Total normal impulse | Impulse-weighted distribution difference |
+| --- | --- | --- | --- | --- |
+| 5 ms | 81.00% at 70 ms | 79.20% at 70 ms | 82.90 N·s | 33.02% |
+| 2.5 ms | 81.20% at 70 ms | 79.16% at 72.5 ms | 86.37 N·s | 34.65% |
+
+The original estimate assigned each heel 50% at first loading. At 5 ms the measured local centres were 77.5 and 73.0 mm behind the respective box centres. The maximum single distribution difference of 75% occurred even on a 0.045 N·s sample. Weighting by impulse shows the unequal distribution also matters on heavier samples. This is a solver observation on simplified feet. It does not determine human stress or sensory response. Preserve the old estimator for historical comparisons and identify its output as an estimate.

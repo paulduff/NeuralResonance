@@ -1,3 +1,17 @@
+SAVED LANDING CURRENT REPLAY — 14 December 2026
+Three independent Windows PowerShell reports outstanding. Wait for Paul
+to report each final footer before accessing that run. No monitoring.
+- vestibular-transfer-20261214-6392b1 at 8f4af68. Verify both copies,
+  archived source, runtimes, 139 controls, 540,672 retained steps, final
+  state and observer equality, and the two identical right canal traces.
+  See docs/DNNE_Vestibular_Transfer_2026-12-14.md. Check the current
+  ranges before, during and after the first loaded interval. The probe
+  has no electrode or release model. Keep node 2 at zero mV.
+- editor-support-20261214-ea0e01 and sole-start-20261214-4c1b0c still
+  await reports. Use the checks below. Do not infer support from the
+  confounded 6/1 run or count a second copy of any footer as a new run.
+No live DNNE, world or old saves used. Goal remains active.
+
 SOLVER RETRY AND EDITOR SUPPORT — 14 December 2026
 Two final reports outstanding. Do not access windows, processes or outputs
 until Paul reports the corresponding window complete.

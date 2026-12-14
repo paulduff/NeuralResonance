@@ -16,3 +16,7 @@ Use the reviewed half-step record from `vestibular-load-20261214-9e7771`. Recons
 - The measurements are instantaneous. No calcium integral, vesicle count, inferred spike rate, biological calibration, motor authority or standing decision follows from these checks. Preserve any failure and its original limits.
 
 Implementation is in [the isolated replay](../tools/NativeMotorBridgeProbe/VestibularTransferStudy.cs) and [its source and arithmetic checks](../tools/vestibular_transfer_study.py). The only model change factors out the joint evaluation for observation of a completed natural step. The integration path retains its evaluation counter and validation.
+
+## Launch
+
+Pushed revision `8f4af687073a25f1eeabd804aa8d2e83ec412b27`. Both Release builds compiled without warnings or errors. The inventory identified 139 cases across 104 methods. The preflight verified the selected input files, reviewed current controls, source revision and dependencies. The initial D drive backup verified 2,512 files plus manifest. The independent visible PowerShell task `DNNE-Vestibular-Convergence-e76f2431dd28` launched `vestibular-transfer-20261214-6392b1`. Await the operator's final report before reading results. Verify both complete copies and the archived sources, runtime and binaries before interpreting the saved measurements.

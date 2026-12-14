@@ -19,3 +19,16 @@ This control does not establish natural sensory discharge, full action-potential
 ## Launch
 
 Revision `76d28de807f8cfff1c74adb7d2c79fe91fa41cb6` is pushed. Both Release builds compiled cleanly. The metadata inventory counted 134 cases across 101 test methods. Initial D drive backup verified 2,498 files plus manifest. Started independent visible PowerShell task `DNNE-Vestibular-Convergence-d29b1381a3f5` for `afferent-current-20261214-59dd02`. Wait for the operator's completion report before reading any output. Check both copies, source, binaries, all conditions and current-analysis.json before interpreting the crossings.
+
+## Reviewed result
+
+Paul reported completion of `59dd02`. The [review](../tools/review-current-and-placement-20261214.py) verified both 3,140-file copies, the original code and runtime, 134 tests, and all 122,880 sample rows. Review manifest SHA-256 `E55EC8317612CD55361C31E740C05EE9BB216D0FAC6AE6E7924286FE256CF056`. No packets or commands left the isolated preparation.
+
+| Pulse (pA) | Peak at node 2 (mV) | Peak with axonal sodium blocked (mV) | Upward crossings per run, normal / blocked |
+| ---: | ---: | ---: | ---: |
+| 0 | −63.70 | −63.70 | 0 / 0 |
+| 100 | +28.55 | −55.38 | 1 / 0 |
+| 400 | +29.33 | −29.79 | 1 / 0 |
+| 1,600 | +57.86 | +49.95 | 1 / 1 |
+
+Both time steps agree on the counts. At 100 pA the remote crossing occurred 1.5993 ms from the start, after the 0.9375 ms pulse end. At 400 pA it occurred at 0.8521 ms. Both depended on axonal sodium conductance in this comparison. A crossing alone is ambiguous at 1,600 pA. A direct current can evoke a remote event with the original gates and observer. Natural head motion has yet to do so in the saved loaded replay. Next examine delivery from the hair cell and calyx to the nerve, including the missing synaptic release path. Keep the observer unchanged and electrode out of the live body.

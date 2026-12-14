@@ -43,6 +43,18 @@ def inventory():
         return h.inventory()
     finally:h.COUNTS=prior
 
+def archive_source(pkg,revision):
+    subprocess.run(['git','archive','--format=zip','--output='+str(pkg/'source.zip'),revision],cwd=ROOT,check=True)
+    with ZipFile(pkg/'source.zip') as archive:
+        for entry in archive.infolist():
+            path=PurePosixPath(entry.filename)
+            assert not path.is_absolute() and '..' not in path.parts and ':' not in entry.filename and '\\' not in entry.filename
+            assert ((entry.external_attr>>16)&0o170000)!=0o120000
+            if not entry.is_dir():
+                target=pkg/'source'/path
+                target.parent.mkdir(parents=True,exist_ok=True)
+                with target.open('xb') as stream:stream.write(archive.read(entry))
+
 def prepare():
     assert not h.git('status','--porcelain'),'Commit the candidate first.'
     revision=h.git('rev-parse','HEAD')
@@ -56,16 +68,7 @@ def prepare():
     pkg=INPUT.parent/name;backup=Path('D:/DNNE-desktop-runs/UnityWorld')/name
     assert not pkg.exists() and not backup.exists()
     pkg.mkdir()
-    subprocess.run(['git','archive','--format=zip','--output='+str(pkg/'source.zip'),revision],cwd=ROOT,check=True)
-    with ZipFile(pkg/'source.zip') as archive:
-        for entry in archive.infolist():
-            path=PurePosixPath(entry.filename)
-            assert not path.is_absolute() and '..' not in path.parts and ':' not in entry.filename and '\\' not in entry.filename
-            assert ((entry.external_attr>>16)&0o170000)!=0o120000
-            if not entry.is_dir():
-                target=pkg/'source'/path
-                target.parent.mkdir(parents=True,exist_ok=True)
-                with target.open('xb') as stream:stream.write(archive.read(entry))
+    archive_source(pkg,revision)
     head.protected_copy(review,pkg/'review',['review.json','foot-load.json'])
     files=['window-status.json','foot-load.json']
     for case in CASES:
@@ -113,7 +116,7 @@ def check_tests(package):
         assert row.attrib['outcome']=='Passed',row.attrib
         method=definitions[row.attrib['testId']];counts[method['className'].split(',')[0]+'.'+method['name']]+=1
     assert len(results)==cfg['ExpectedTestCases'] and dict(counts)==cfg['ExpectedTestMethods']
-    print('All 234 controls passed. Checking measured impact transfer separately.',flush=True)
+    print(len(results),'declared controls passed.',flush=True)
 
 def read_rows(path):
     with path.open(encoding='utf-8-sig') as stream:

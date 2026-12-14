@@ -1,3 +1,16 @@
+ACTIVE BODY FOOT PATH — 14 December 2026
+Six separate operator reports pending. No monitoring of any windows,
+files or processes. Wait for Paul to report each completion before review.
+- plantar-peer-20261214-56aa59 at 6684874. See
+  docs/DNNE_Native_Plantar_Feedback_2026-12-14.md. Verify both full copies,
+  source, managed runtime and binaries, 389 cases, shared-spinal.json,
+  plantar-peer.json and compressed peer evidence. Prescribed mechanical
+  peer, no Unity launch. New optional Unity mode has not been run.
+- 5201af shared spinal, 23069f plantar replay, 6392b1 vestibular transfer,
+  4c1b0c floor placement and ea0e01 editor remain unreviewed. See below.
+Use completed evidence to decide on actual body integration. Avoid adding
+more overlapping windows before the current reports. No standing claim.
+
 SHARED SPINAL INPUT — 14 December 2026
 Five operator reports pending. No monitoring. Wait for Paul's report on
 each separate final footer before checking that run, window or processes.

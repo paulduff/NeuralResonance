@@ -1,3 +1,19 @@
+FLOOR PLACEMENT RETRY AND VESTIBULAR CURRENT CONTROL — 14 December 2026
+Paul reported 0292ae failed. Both 4,333-file copies verified. Both drop
+controls ran, then the placed case stopped at step zero. The collider
+bounds and pelvis displacement disagreed. Keep the original failed.
+Await two independent final backup reports. Do not inspect the windows,
+processes or results until Paul reports the corresponding completion.
+- afferent-current-20261214-59dd02 at 76d28de. Inspect current-analysis.json
+  and all 16 conditions, including the matched sodium-blocked controls.
+  See docs/DNNE_Vestibular_Nerve_Current_2026-12-14.md.
+- sole-start-20261214-40c4b7 at 4c084ea. Inspect the recorded mechanics,
+  five cases and sole-start.json. Keep early bilateral loading separate
+  from successful placement. See docs/DNNE_Initial_Sole_Load_2026-12-14.md.
+Review each original and backup, frozen source, binaries and test totals.
+Keep live DNNE and old saves untouched. The editor still needs to label
+estimated regional loads and clear absent samples. Keep the goal active.
+
 VESTIBULAR LOAD REPLAY REVIEWED — 14 December 2026
 Paul reported 9e7771 complete. Verified both 3,132-file copies and 319
 tests. Across all four histories, no source crossing, arrival or outgoing

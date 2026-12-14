@@ -15,3 +15,7 @@ Take 5,120 steps at the saved drop reference interval and 10,240 at half that in
 [Analysis](../tools/afferent_current_study.py) checks all 134 controls, saved state identity, node and clock ownership, remote brackets, event residuals, the original four ledger bounds and commanded charge within 1e-9 fC. Report a selective crossing only when both grids have equal positive event counts with axonal sodium enabled, both blocked counterparts are silent, and both zero-current controls on both grids are silent. Preserve the raw outcome even without selectivity. A crossing in both variants could reflect passive spread. Inspect waveforms before attributing it to regeneration.
 
 This control does not establish natural sensory discharge, full action-potential propagation, independent trajectory accuracy, anatomical calibration, brainstem activity, posture or recovery.
+
+## Launch
+
+Revision `76d28de807f8cfff1c74adb7d2c79fe91fa41cb6` is pushed. Both Release builds compiled cleanly. The metadata inventory counted 134 cases across 101 test methods. Initial D drive backup verified 2,498 files plus manifest. Started independent visible PowerShell task `DNNE-Vestibular-Convergence-d29b1381a3f5` for `afferent-current-20261214-59dd02`. Wait for the operator's completion report before reading any output. Check both copies, source, binaries, all conditions and current-analysis.json before interpreting the crossings.

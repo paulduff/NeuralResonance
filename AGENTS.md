@@ -1,3 +1,14 @@
+AWAIT THREE REPORTS — 14 December 2026
+floor-controls-20261214-ac895c at ef5f4e0 launched separately as
+DNNE-Floor-Controls-2a5c104d3667 after 2534 files initially verified.
+No live monitoring. The storage 90f2d9 and measured 7aaee4 reports
+also remain outstanding. No active Unity feedback experiment launched.
+Only after Paul reports a final footer, read that window's status.
+On success use tools/review-feedback-prerequisites-20261214.py with
+--operator-reported-complete, suffix, final backup-manifest.json SHA256.
+For failure preserve both copies and inspect the named failed stage.
+Never infer completion from another window or from elapsed time.
+
 FLOOR ATTACHMENT CANDIDATE — 14 December 2026
 See docs/DNNE_Measured_Muscle_Start_2026-12-14.md. Use the separate
 prepare-floor-controls mode for the 40 embedded controls. A successful

@@ -143,7 +143,30 @@ def attachment(pkg,status,proof):
         'input-controls.json','attachment-summary.json']
 
 
+def floor_controls(pkg,status,proof):
+    from native_active_feedback_analysis import checked_population_plan
+    assert status['PassedTests']==40 and status['PassedAttachmentControls']==13
+    cfg=read(pkg/'configuration.json')
+    assert cfg['FloorControlStudy'] and cfg['ExpectedTestCases']==40
+    counts={}
+    for name,count in cfg['ExpectedTestMethods'].items():
+        group=name.split('.')[-2]
+        counts[group]=counts.get(group,0)+count
+    assert counts==dict(NativeFloorAttachmentTests=13,NativeFeedbackSetupTests=7,MuscleInitialBalanceTests=20)
+    checks.check_tests(pkg)
+    motor=read(pkg/'fixture-evidence/population.json')
+    sensory=read(pkg/'fixture-evidence/sensory.json')
+    plan=checked_population_plan({k:motor[k] for k in ('canonicalJson','fingerprint')})
+    assert motor['distinctMotorOwners']==len(plan['Bindings'])==294 and motor['originalRowsPerMuscle']==147
+    assert not motor['neuronalTrajectoryAdvanced'] and not motor['standingQualified']
+    assert sensory['originalInitialStateExact'] and sensory['originalFingerprint']==sensory['fingerprint']
+    assert not sensory['sensoryTrajectoryAdvanced'] and not sensory['standingQualified']
+    return dict(groups=counts,planSha256=motor['fingerprint'],sourceSha256=sensory['fingerprint'],
+                embeddedFixturesOnly=True),['fixture-evidence/population.json','fixture-evidence/sensory.json']
+
+
 RUNS={
+    'ac895c':('floor-controls-20261214-ac895c','ef5f4e0c59ee0629f5808e1133e92166972a56f5',floor_controls),
     '7aaee4':('sole-population-20261214-7aaee4','416c1bc9eb9b011d6d5679abc19953b29a35823d',attachment),
     'f730ad':('plantar-reader-20261214-f730ad','a1aae116e75433a8e08f65bd327a1f261cd66f4e',reader),
     '73a1d6':('feedback-cost-controls-20261214-73a1d6','5563bab79dc16123f2f4ff117a2d0391b2e06780',timing),
@@ -159,7 +182,7 @@ def review(key,manifest):
     assert not out.exists() and not backup.exists() and digest(pkg/'backup-manifest.json')==manifest
     assert Path(read(pkg/'backup-manifest.json')['Destination'])==backup.parent/name
     managed=['test-binaries.json','probe-binaries.json']
-    binaries={reader:[],storage:['probe-binaries.json'],timing:managed,attachment:managed}[inspect]
+    binaries={reader:[],storage:['probe-binaries.json'],timing:managed,attachment:managed,floor_controls:managed}[inspect]
     proof=common.verify(pkg,binaries,revision)
     proof['verifiedGitFiles']=archive.source_archive(common,pkg,revision)
     assert proof['manifestSha256']==manifest

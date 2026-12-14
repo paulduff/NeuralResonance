@@ -200,7 +200,7 @@ class Touch:
                 assert declared['source']==expected
                 route,=declared['routes']
                 assert route==dict(projectionId=skin.PROJECTION,targetCell=8+i//2,
-                    targetInstanceKey='isolated-plantar-spinal-isolated-native-feedback-nucleus',
+                    targetInstanceKey=SPINAL,
                     remainingDelayMs=skin.DELAY,releaseQuanta=1,reuptakeRate=8)
             self.sources=sources
         assert sources==self.sources
@@ -293,8 +293,107 @@ def spike_signature(event):
     return {k:v for k,v in event.items() if k!='MessageId'}
 
 
+NUCLEUS='isolated-native-feedback-nucleus'
+SPINAL='isolated-plantar-spinal-'+NUCLEUS
+RETICULAR=NUCLEUS+'-reticular'
+POOL='isolated-native-feedback-motor-pool'
+
+
+def projection_events(events,payload,projection):
+    # Each of the four declared central tracts carries every original
+    # event once. A count derived from the packet itself cannot prove this.
+    rows=payload['Events']
+    assert len(events)==len(rows),'Missing or extra event on a declared collateral'
+    routed=[]
+    for original,row in zip(events.values(),rows,strict=True):
+        assert text.loads(row['OriginalEventJson'])==original
+        value=text.loads(row['RoutedEventJson'])
+        assert row['ProjectionId']==value['ProjectionId']==projection
+        assert uuid.UUID(value['MessageId']).int and value['MessageId']!=original['MessageId']
+        assert value['SourceInstanceKey']==payload['SourceInstance'] and not value['IsSyntheticBackground']
+        # Routing assigns a fresh delivery identity and selects the tract
+        # and anatomical destination. Cellular target and chemistry stay fixed.
+        assert {**original,**{k:value[k] for k in ('MessageId','TargetStructure','ProjectionId')}}==value
+        routed.append((value['MessageId'],row['RoutedEventJson']))
+    return routed
+
+
+class CentralRoutes:
+    def __init__(self,catalog,*,nucleus=NUCLEUS,pool=POOL):
+        self.spinal='isolated-plantar-spinal-'+nucleus
+        self.reticular=nucleus+'-reticular'
+        self.pool=pool
+        self.projections={}
+        for source,region,targets in (
+                (nucleus,'VestibularNuclei',[(self.reticular,'ReticularFormation'),(self.spinal,'SpinalCordMotor')]),
+                (self.spinal,'SpinalCordMotor',[(self.reticular,'ReticularFormation')]),
+                (self.reticular,'ReticularFormation',[(self.spinal,'SpinalCordMotor'),(pool,'SpinalCordMotor')])):
+            entry,=[e for e in catalog if e['source']==region]
+            self.projections[source]={}
+            for target,binding in targets:
+                route,=[r for r in entry['connections'] if r['target']==binding]
+                self.projections[source][target]=str(uuid.UUID(route['synapseId']))
+        self.seen=set()
+        self.pending={}
+        self.received=[]
+        self.enqueued=0
+        self.progress={}
+
+    def publish(self,source,events,frame,checked):
+        packets=unique(frame['Packets'],'TargetInstance')
+        assert packets.keys()==self.projections[source].keys()
+        seq,tick=self.progress.get(source,(0,0))
+        assert frame['Sequence']==seq+1 and frame['CompletedTick']>=tick
+        self.progress[source]=frame['Sequence'],frame['CompletedTick']
+        for target,packet in packets.items():
+            payload=checked(packet)
+            assert payload['SourceInstance']==source and payload['TargetInstance']==target
+            assert payload['SourceFrameSha256']==packet['SourceFrameSha256']==frame['SourceFrameSha256']
+            assert payload['SourceSequence']==packet['SourceSequence']==frame['Sequence']
+            assert payload['StartingTick']==tick and payload['CompletedTick']==frame['CompletedTick']
+            assert payload['CompletedThroughMs']==frame['CompletedThroughMs']
+            assert packet['EventCount']==len(events)
+            for key,raw in projection_events(events,payload,self.projections[source][target]):
+                assert key not in self.seen
+                self.seen.add(key)
+                if target!=self.pool:
+                    self.pending[target,key]=(raw,packet['Sha256'])
+                    self.enqueued+=1
+
+    def receive(self,record):
+        target=record['SourceInstance']
+        for row in record['ActualDeliveries']:
+            event=text.loads(row['OriginalJson'])
+            if event['ProjectionId']==skin.PROJECTION:
+                assert target==self.spinal
+                continue  # Checked separately at the original plantar synapse.
+            key=row['OriginalMessageId']
+            assert event['MessageId']==key and row['OriginalJson']==self.pending.pop((target,key))[0]
+            assert event['TimestampMs']<=row['ArrivalAtMs']==row['AppliedAtMs']<=record['CompletedThroughMs']
+            assert row['ActualTargetIndex']>=0 and uuid.UUID(row['ReceivingContactId']).int
+            self.received.append((target,spike_signature(event),row['ArrivalAtMs'],
+                                  row['ActualTargetIndex'],row['ReceivingContactId']))
+
+    def finish(self,status):
+        waiting=[]
+        for role,target in (('Reticular',self.reticular),('Spinal',self.spinal)):
+            receiver=status[role]
+            retained=text.loads(receiver['RetainedEvidenceJson'])
+            assert retained['SourceInstance']==target and not retained['DispatchingEvents']
+            assert not receiver['Failure'] and not receiver['Pending']
+            assert receiver['CompletedThroughMs']==retained['CompletedThroughMs']
+            for item in retained['WaitingEvents']:
+                event=text.loads(item['MessageJson'])
+                assert self.pending.pop((target,event['MessageId']))==(item['MessageJson'],item['PacketSha256'])
+                assert item['Arrival']>receiver['CompletedThroughMs']
+                waiting.append((target,spike_signature(event),item['Arrival']))
+        assert not self.pending and len(waiting)+len(self.received)==self.enqueued
+        return dict(nonMotorRouted=self.enqueued,received=self.received,waiting=waiting)
+
+
 class Pathway:
-    def __init__(self,touch,owners):
+    def __init__(self,touch,owners,catalog):
+        self.central=CentralRoutes(catalog)
         self.touch=touch
         self.owners=owners
         self.ticks=Counter()
@@ -327,7 +426,7 @@ class Pathway:
                 self.outgoing[name].append(spike_signature(event))
         return events
 
-    def vestibular(self,frame,projection):
+    def vestibular(self,frame,projection,checked):
         assert len(frame['Packets'])==len(frame['Admissions'])==4
         for packet,ack in zip(frame['Packets'],frame['Admissions'],strict=True):
             source=packet['Source']
@@ -352,7 +451,7 @@ class Pathway:
             assert actual['ActualTargetIndex']==d['TargetCell']
             self.vestibular_received.append((src['CellId'],actual['AppliedAtMs'],d['TargetCell']))
         assert all(d['ScheduledArrivalMs']>frame['ReceiverThroughMs'] for d,_ in self.nucleus_pending.values())
-        self.activity('nucleus',frame)
+        self.central.publish(NUCLEUS,self.activity('nucleus',frame),projection,checked)
         assert frame['ReceiverTicks']==self.ticks['nucleus']
         assert projection['CompletedTick']==frame['ReceiverTicks']
 
@@ -361,12 +460,15 @@ class Pathway:
         name='spinal' if spinal else 'reticular'
         assert record['Failure'] is None
         events=self.activity(name,record)
+        assert record['SourceInstance']==(SPINAL if spinal else RETICULAR)
+        self.central.receive(record)
         if spinal:self.touch.receive(record)
         source=transfer['Original']
         sent=transfer['Projection']
         assert self.ticks[name]==record['CompletedTicks']==source['CompletedTicks']==sent['CompletedTick']
         assert sent['CompletedThroughMs']==record['CompletedThroughMs']==source['CompletedThroughMs']
         assert sent['SourceFrameSha256']==source['Sha256']
+        self.central.publish(record['SourceInstance'],events,sent,checked)
         receipts=unique(transfer['Receipts'],'TargetInstance')
         assert len(receipts)==len(sent['Packets'])==(1 if spinal else 2)
         for packet in sent['Packets']:
@@ -378,17 +480,7 @@ class Pathway:
             assert ack['PacketSha256']==packet['Sha256'] and payload['TargetInstance']==target
             assert packet['EventCount']==ack['AcceptedEvents']==len(payload['Events'])
             assert payload['SourceInstance']==record['SourceInstance']
-            motor=target=='isolated-native-feedback-motor-pool'
-            for pair in payload['Events']:
-                actual=text.loads(pair['OriginalEventJson'])
-                routed=text.loads(pair['RoutedEventJson'])
-                assert actual==events[actual['MessageId']]
-                assert actual['TimestampMs']==routed['TimestampMs']
-                assert actual['SourceNeuronId']==routed['SourceNeuronId']
-                if motor:
-                    assert actual['TargetNeuronId']==routed['TargetNeuronId']
-                    assert not actual['IsSyntheticBackground']
-            if motor:
+            if target==POOL:
                 assert not spinal and packet['Sha256'] not in self.routes
                 self.routes[packet['Sha256']]=packet
 
@@ -441,7 +533,7 @@ class Pathway:
                 assert unit['Arrivals']==self.axons[key]
                 if unit['Arrivals']:assert unit['LastMessageId']==self.latest[key]
 
-    def finish(self,final):
+    def finish(self,final,status):
         assert self.admitted==self.routes.keys() and self.admitted
         assert set(self.cells)==self.owners.keys() and len(set(self.cells.values()))==1
         assert all(row.keys()==self.owners.keys() for row in self.membranes.values())
@@ -461,7 +553,8 @@ class Pathway:
             assert 0<=lane['deliveredEvents']<=lane['admittedEvents']
             received+=lane['deliveredEvents']
         assert seen==contacts.keys()
-        return dict(outgoing=self.outgoing,motorMembranes=[(EPOCH+DT+.125*k,identity(self.membranes[k]))
+        return dict(outgoing=self.outgoing,central=self.central.finish(status),
+                    motorMembranes=[(EPOCH+DT+.125*k,identity(self.membranes[k]))
                     for k in sorted(self.membranes)],vestibularEvents=self.vestibular_events,
                     vestibularReceived=self.vestibular_received,vestibularPending=len(self.nucleus_pending),
                     descendingAdmitted=sum(self.motor_targets.values()),descendingDelivered=received,

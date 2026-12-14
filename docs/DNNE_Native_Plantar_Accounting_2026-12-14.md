@@ -21,6 +21,6 @@ Trace each original spike through its packet, scheduled 2.5 ms delay and actual 
 
 ## Execution status
 
-This is an analysis candidate. Its [20 controls](../tools/test_native_plantar_receipts.py) have been inventoried by import and source inspection only. The next frozen PowerShell runner should execute them with assertions enabled using `python -I -B source/tools/test_native_plantar_receipts.py` before a new capture. Run the analysis once the separate session directories are complete and retain the output in a new directory. Review the timing and [storage](DNNE_Native_Feedback_Storage_2026-12-14.md) results and budget space for both full copies before launching Unity.
+This is an analysis candidate. Its [26 controls](../tools/test_native_plantar_receipts.py) have been inventoried by import and source inspection only. The next frozen PowerShell runner should execute them with assertions enabled using `python -I -B source/tools/test_native_plantar_receipts.py` before a new capture. Run the analysis once the separate session directories are complete and retain the output in a new directory. Review the timing and [storage](DNNE_Native_Feedback_Storage_2026-12-14.md) results and budget space for both full copies before launching Unity.
 
 No new native result is claimed here. These checks cannot establish independent trajectory accuracy, human sole calibration, native whole-brain authority, standing or fall recovery.

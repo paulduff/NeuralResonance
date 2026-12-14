@@ -1,6 +1,14 @@
+NATIVE PLANTAR RUNNER — 14 December 2026
+See docs/DNNE_Native_Plantar_Run_2026-12-14.md. The standalone reader
+uses only the completed shared spinal 5201af data and 26 synthetic
+controls. It does not depend on the two outstanding review reports.
+The full Unity study is separate and still needs both reviews. It uses
+the same PowerShell launcher as the earlier plantar point experiment.
+No live monitoring. Do not read a run until Paul reports its footer.
+
 NATIVE PLANTAR ANALYSIS PREPARED — 14 December 2026
 See docs/DNNE_Native_Plantar_Accounting_2026-12-14.md. The new reader
-and 20 controls are prepared, imported and inventoried only. Include
+and original 20 controls were prepared. Six routing checks were added. Include
 the controls before capture in the next independent PowerShell study.
 Check first usable contact and time remaining after spinal delivery.
 No new launch. Only the two studies listed below await reports.

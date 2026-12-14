@@ -67,7 +67,7 @@ def case(package,root,condition,paths,limits):
     assert {s['mount']['sensorId'] for s in otolith['cells']}=={'left','right'}
     assert len(initial['sources'])==2 and all(s['cell']['completedSteps']==0 for s in initial['sources'])
     owners={b['Motor']['Instance']:b for b in plan['Bindings']};assert len(owners)==294
-    pathway=Pathway(touch,owners)
+    pathway=Pathway(touch,owners,read(package/'inputs/connectivity.json'))
     assert len({b['Contact']['MotorUnitId'] for b in owners.values()})==294
     assert Counter(b['MuscleId'] for b in owners.values())==dict(tibant_l=147,tibant_r=147)
     assert all(b['Contact']['ConductionDelayMs']==2.0625 for b in owners.values())
@@ -112,7 +112,7 @@ def case(package,root,condition,paths,limits):
             assert nucleus['ReceiverTimePolicy']=='ObservedHeadEndpoint' and nucleus['Failure'] is None
             assert nucleus['ReceiverThroughMs']<=nucleus['ObservedHeadThroughMs']==head['NeuralMs']
             assert active_input['SourceFrameSha256']==f['OriginalNucleus']['Sha256'] and active_input['CompletedThroughMs']==nucleus['ReceiverThroughMs']
-            pathway.vestibular(nucleus,active_input)
+            pathway.vestibular(nucleus,active_input,checked)
             assert {p['Source']['CellId'] for p in nucleus['Packets']}==sensory_ids
             for packet in nucleus['Packets']:
                 cell=packet['Source']['CellId'];assert packet['StartingStep']==packet_steps[cell] and packet['CompletedStep']==steps[cell]
@@ -189,7 +189,7 @@ def case(package,root,condition,paths,limits):
     assert len(final['motor']['cells'])==294 and len(final['sources'])==4
     assert all(s['completedSteps']==steps[s['cellId']] for s in final['sources'])
     assert all(not s['faulted'] and not s['cell']['faulted'] for s in final['motor']['cells'])
-    evidence=pathway.finish(final)
+    evidence=pathway.finish(final,m['CircuitState'])
     evidence['sole']=touch.finish()
     evidence['motorEmissions']=sorted((e['FiredAtNeuralMs'],e['SourceInstanceKey'],e['Ordinal']) for e in published.values())
     evidence['motorArrivals']=sorted((e['ArrivalAtBodyMs'],e['MotorUnitId'],e['Ordinal']) for e in delivered.values())

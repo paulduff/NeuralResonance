@@ -8,6 +8,7 @@ import unittest
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 from native_plantar_analysis import effect,first_difference
 from native_plantar_receipts import DT,EPOCH,INTERVALS,actual_contact,packet_events,skin,unique
+from native_plantar_receipts import CentralRoutes,projection_events,SPINAL,RETICULAR
 
 
 def trial():
@@ -170,9 +171,68 @@ class Contacts(unittest.TestCase):
         with self.assertRaises(AssertionError):self.packet()
 
 
+class Projection(unittest.TestCase):
+    def setUp(self):
+        self.route='7d6ddce9-0bfb-40bd-b5ca-cf8662fe44dd'
+        self.event=dict(MessageId='03fb1d69-85ca-4ce2-bb23-85066c47dd71',TimestampMs=1006.,
+            ProjectionId='source',SourceInstanceKey=SPINAL,TargetStructure=1,IsSyntheticBackground=False,
+            SourceNeuronId='spinal-8',TargetNeuronId='reticular-17',VesicleQuanta=2.)
+        self.delivery=dict(self.event,ProjectionId=self.route,TargetStructure=2,
+                           MessageId='b04d6b0d-6042-4a35-8653-c2702d57f131')
+        self.events={self.event['MessageId']:self.event}
+        self.message=json.dumps(self.delivery)
+        self.row=dict(OriginalEventJson=json.dumps(self.event),ProjectionId=self.route,RoutedEventJson=self.message)
+        self.payload=dict(SourceInstance=SPINAL,Events=[self.row])
+
+    def packet(self):
+        return projection_events(self.events,self.payload,self.route)
+
+    def test_original_and_routed_identity(self):
+        self.assertEqual(self.packet(),[(self.delivery['MessageId'],self.message)])
+
+    def test_branch_omits_original(self):
+        self.payload['Events']=[]
+        with self.assertRaises(AssertionError):self.packet()
+
+    def test_matching_total_with_duplicate_rejected(self):
+        second=dict(self.event,MessageId='d1380d9d-9c48-472b-af29-25d1039beaa9')
+        self.events[second['MessageId']]=second
+        self.payload['Events'].append(self.row)
+        with self.assertRaises(AssertionError):self.packet()
+
+    def test_changed_quanta_rejected(self):
+        self.row['RoutedEventJson']=json.dumps(dict(self.delivery,VesicleQuanta=3.))
+        with self.assertRaises(AssertionError):self.packet()
+
+    def retained(self,arrival=None):
+        def entry(name,destinations):
+            return dict(source=name,connections=[dict(target=t,synapseId=self.route) for t in destinations])
+        ledger=CentralRoutes([entry('VestibularNuclei',['SpinalCordMotor','ReticularFormation']),
+            entry('ReticularFormation',['SpinalCordMotor']),entry('SpinalCordMotor',['ReticularFormation'])])
+        packet=dict(self.payload,TargetInstance=RETICULAR,SourceSequence=1,SourceFrameSha256='frame',
+                    Sha256='packet',StartingTick=0,CompletedTick=8,CompletedThroughMs=1006.,EventCount=1)
+        ledger.publish(SPINAL,self.events,dict(Packets=[packet],SourceFrameSha256='frame',
+                       Sequence=1,CompletedTick=8,CompletedThroughMs=1006.),lambda p:p)
+        def status(name,waiting):
+            record=dict(SourceInstance=name,WaitingEvents=waiting,DispatchingEvents=[],CompletedThroughMs=1007.)
+            return dict(RetainedEvidenceJson=json.dumps(record),Failure=None,Pending=None,CompletedThroughMs=1007.)
+        tail=[] if arrival is None else [dict(MessageJson=self.message,PacketSha256='packet',Arrival=arrival)]
+        return ledger.finish(dict(Reticular=status(RETICULAR,tail),Spinal=status(SPINAL,[])))
+
+    def test_retained_in_transit(self):
+        result=self.retained(1008.)
+        self.assertEqual(result['nonMotorRouted'],1)
+        self.assertEqual(result['received'],[])
+        self.assertEqual(result['waiting'][0][-1],1008.)
+
+    def test_lost_or_overdue_in_transit_rejected(self):
+        for when in (None,1007.):
+            with self.assertRaises(AssertionError):self.retained(when)
+
+
 if __name__=='__main__':
     if not __debug__:raise RuntimeError('Assertions required')
     suite=unittest.defaultTestLoader.loadTestsFromModule(sys.modules[__name__])
-    assert suite.countTestCases()==20
+    assert suite.countTestCases()==26
     result=unittest.TextTestRunner(stream=sys.stdout,verbosity=2).run(suite)
-    if not result.wasSuccessful() or result.testsRun!=20 or result.skipped:raise SystemExit(1)
+    if not result.wasSuccessful() or result.testsRun!=26 or result.skipped:raise SystemExit(1)

@@ -27,4 +27,10 @@ Even a pass leaves human calibration, pressure transfer, the remaining fibre typ
 
 The candidate and test assemblies compiled without warnings or errors. Source `cdd889780b67fe6440a7f5e61febce2fc21e434c` was pushed. The package `merkel-fibre-20261214-7e9b5f` preserved both the reviewed load summary and the numerical environment. The initial D drive backup verified 2,467 files plus manifest. An independent visible PowerShell task was started. No live monitoring.
 
-After the operator reports the final footer, verify the source, binaries, runtime and both inventories. Check the case count, merkel-analysis.json, the seven individual results and raw event order. Keep the independent head-motion study separate. The vestibular route currently fixes its source and target structures to vestibular afferents and vestibular nuclei. Do not send a somatic fibre through that route.
+## Completed result
+
+Paul reported the final footer for `7e9b5f`. The [saved evidence review](../tools/review-merkel-fibre-20261214.py) verified 3,096 files in each copy, 2,458 archived Git files, the managed runtime and both binary inventories. The five review files are also backed up on D. Manifest prefixes are E5C2B54A and A98D4955 respectively.
+
+All 252 cases and all seven numerical comparisons passed. At both temporal resolutions the seven input histories produced the same 64 event identities in total. Quiet and weak input produced zero spikes. The sustained stress produced 31 spikes, with the first interval 10.45 ms and the last 103.85 ms. Partial release yielded six spikes, the refractory challenge 13, the separate-site trial ten and the staggered trial four. All four cluster sizes initiated events in the separate-site trial. The largest timing discrepancy across both candidate resolutions against the tighter reference was below 1.24e-10 ms for these stimuli.
+
+These are numerical results from prescribed internal stress. Preserve the exact events when checking the somatic route. A vestibular message or a withdrawal stimulus would be the wrong input.

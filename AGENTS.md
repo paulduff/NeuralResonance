@@ -1,3 +1,13 @@
+SAVED IMPACT SENSORY REPLAY LAUNCHED — 14 December 2026
+This supersedes the two outstanding reports below. Paul reported 6f5d22
+and 15951b complete. Both sets of source and backup files verified. Passive
+first foot load was sampled at 70 ms. Original active histories ended at
+45 ms with no load and no sensory spike.
+Only vestibular-load-20261214-9e7771 (f6fb7f7) awaits its final footer.
+Leave it unmonitored. A visible PowerShell task has the frozen four-history
+study. No live world or live brain. Keep the goal active.
+See docs/DNNE_Loaded_Vestibular_Replay_2026-12-14.md for scope and review.
+
 PASSIVE FOOT LOAD LAUNCHED — 14 December 2026
 Two outstanding operator reports at this checkpoint. Leave both unmonitored.
 - native-feedback-signal-20261214-15951b at 12c1f8b. Paul reports still running.

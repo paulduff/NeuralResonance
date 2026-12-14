@@ -1,3 +1,12 @@
+VESTIBULAR LOAD REPLAY REVIEWED — 14 December 2026
+Paul reported 9e7771 complete. Verified both 3,132-file copies and 319
+tests. Across all four histories, no source crossing, arrival or outgoing
+message. Real head input moved voltages but the largest sampled swing
+was 0.171 mV. See docs/DNNE_Loaded_Vestibular_Replay_2026-12-14.md.
+Next isolate the existing nerve's electrical excitability. Do not lower
+the observation threshold or introduce synthetic spikes. Only sole-start
+0292ae awaits Paul's final report. Do not monitor it.
+
 PAUSED FLOOR PLACEMENT LAUNCHED — 14 December 2026
 Two outstanding final footers. Do not access either study until Paul
 reports the relevant window complete.

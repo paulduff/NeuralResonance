@@ -41,3 +41,19 @@ Use an isolated replay of recorded head measurements through active sensory cell
 Source f6fb7f79f93fc1a23ea73055250e58edcab3e8fe was pushed. The frozen package vestibular-load-20261214-9e7771 passed preflight. Its initial D drive copy verified 2,496 files plus manifest. The independent visible PowerShell task was started. No current result or live progress was inspected.
 
 When Paul reports the final footer, verify both copies and source and binary inventories. Read window-status.json and check the saved replay accounting flag. Inspect analysis.json, the per-case summaries and load-analysis.json separately. If a stage failed, preserve the completed prefix and the status. Use the saved evidence for any possible analysis repair. No full physiological, CUDA speed, standing or recovery claim.
+
+## Reviewed result
+
+Paul reported completion of `9e7771`. [Evidence review](../tools/review-vestibular-load-20261214.py) verified 3,132 files in each copy, 2,445 archived Git files, the managed runtime and executable inventories. All 319 controls passed. The four summaries account for 1,851,392 sensory steps and 393,216 exact original canal rows. Review manifest SHA-256 `1E4CD2F03A49CB87CFCD9D429A63A0B2E03F0BEBA28ACE88E21595E8EB1BB695`.
+
+| Replay | Largest hair-cell swing | Largest calyx swing | Largest observed axon swing | Most positive observed axon voltage |
+| --- | ---: | ---: | ---: | ---: |
+| Unloaded through 45 ms, both subdivisions | 0.00104 mV | 0.000426 mV | 0.000416 mV | −63.6979 mV |
+| Drop through 85 ms, 5 ms steps | 0.2241 mV | 0.0797 mV | 0.0800 mV | −63.6206 mV |
+| Drop through 85 ms, 2.5 ms steps | 0.4477 mV | 0.1709 mV | 0.1709 mV | −63.5729 mV |
+
+Each swing is the largest single-source maximum minus minimum across the recorded interval. Both impact histories first loaded a foot at 70 ms. They stop only 15 ms later. The two recordings differ in physical input and passive interval. Their amplitudes do not demonstrate convergence.
+
+The two canal and two otolith sources produced zero observed source events, arrivals, queued future arrivals and outgoing messages in all four runs. All three receiving targets had zero peak AMPA and NMDA. No evidence here points to a lost packet or failed synaptic learning. There was no spike to deliver. The 0 mV crossing criterion detects an action potential at the observed cable node. It is not an estimate of a biological initiation threshold.
+
+The [equation audit](DNNE_Vestibular_Equation_Audit_2026-11-17.md) describes the nonquantal reference. The projection for the two gravity-sensitive cells is an experimental assumption. Test the excitability of the existing loaded nerve directly with an isolated electrical control, retaining the original membrane gates, integrity checks and observer. Keep that stimulus out of the live path. An evoked response would still leave spontaneous discharge, synaptic release, directional encoding under head motion and motor effects unresolved.

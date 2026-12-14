@@ -12,16 +12,18 @@ $merkel=($configuration.PSObject.Properties.Name -contains 'MerkelFibreStudy') -
 $plantarIngress=($configuration.PSObject.Properties.Name -contains 'PlantarIngressStudy') -and [bool]$configuration.PlantarIngressStudy
 $currentStudy=($configuration.PSObject.Properties.Name -contains 'AfferentCurrentStudy') -and [bool]$configuration.AfferentCurrentStudy
 $transferStudy=($configuration.PSObject.Properties.Name -contains 'VestibularTransferStudy') -and [bool]$configuration.VestibularTransferStudy
+$tissue=($configuration.PSObject.Properties.Name -contains 'PlantarTransferStudy') -and [bool]$configuration.PlantarTransferStudy
+if($tissue -and ($transferStudy -or $currentStudy -or $plantarIngress -or $merkel -or $plantar -or $loadReplay -or $active -or $feedback -or $footLoad -or $configuration.ExpectedHistories -ne 15 -or $configuration.ExpectedEndpoints -ne 203)){throw 'Unexpected plantar transfer study.'}
 if($transferStudy -and ($currentStudy -or $plantarIngress -or $merkel -or $plantar -or $loadReplay -or $active -or $feedback -or $footLoad -or $configuration.ExpectedCases -ne 4 -or $configuration.ExpectedSensorySteps -ne 540672)){throw 'Unexpected vestibular transfer study.'}
 if($currentStudy -and ($plantarIngress -or $merkel -or $plantar -or $loadReplay -or $active -or $feedback -or $footLoad -or $configuration.ExpectedCases -ne 16)){throw 'Unexpected afferent current study.'}
 if($plantarIngress -and ($merkel -or $plantar -or $loadReplay -or $active -or $feedback -or $footLoad -or $configuration.ExpectedOriginalSpikes -ne 64)){throw 'Unexpected plantar ingress study.'}
 if($merkel -and ($plantar -or $loadReplay -or $active -or $feedback -or $footLoad -or $configuration.ExpectedStressHistories -ne 7)){throw 'Unexpected Merkel study.'}
 if($plantar -and ($loadReplay -or $active -or $feedback -or $footLoad -or $configuration.ExpectedEndpoints -ne 223)){throw 'Unexpected plantar protocol.'}
 if($loadReplay -and ($footLoad -or -not $active -or -not $feedback -or $configuration.ExpectedSensorySteps -ne 1851392)){throw 'Unexpected impact replay protocol.'}
-$studyScript=if($transferStudy){'source/tools/vestibular_transfer_study.py'}elseif($currentStudy){'source/tools/afferent_current_study.py'}elseif($plantarIngress){'source/tools/plantar_ingress_study.py'}elseif($merkel){'source/tools/merkel_fibre_study.py'}elseif($plantar){'source/tools/plantar_observation_study.py'}elseif($loadReplay){'source/tools/vestibular_load_replay.py'}elseif($footLoad){'source/tools/native_foot_load_study.py'}else{'source/tools/vestibular_convergence_study.py'}
-$total=if($transferStudy){139}elseif($currentStudy){134}elseif($plantarIngress){332}elseif($merkel){252}elseif($plantar){234}elseif($loadReplay){319}elseif($footLoad){317}elseif($active){293}elseif($feedback){275}else{261}
+$studyScript=if($tissue){'source/tools/plantar_transfer_study.py'}elseif($transferStudy){'source/tools/vestibular_transfer_study.py'}elseif($currentStudy){'source/tools/afferent_current_study.py'}elseif($plantarIngress){'source/tools/plantar_ingress_study.py'}elseif($merkel){'source/tools/merkel_fibre_study.py'}elseif($plantar){'source/tools/plantar_observation_study.py'}elseif($loadReplay){'source/tools/vestibular_load_replay.py'}elseif($footLoad){'source/tools/native_foot_load_study.py'}else{'source/tools/vestibular_convergence_study.py'}
+$total=if($tissue){364}elseif($transferStudy){139}elseif($currentStudy){134}elseif($plantarIngress){332}elseif($merkel){252}elseif($plantar){234}elseif($loadReplay){319}elseif($footLoad){317}elseif($active){293}elseif($feedback){275}else{261}
 if($footLoad -and (-not $active -or -not $feedback -or $configuration.ExpectedPhysicalSteps -ne 200 -or -not $configuration.ZeroTension)){throw 'Unexpected passive foot-load study.'}
-if((-not $transferStudy -and -not $currentStudy -and -not $plantarIngress -and -not $merkel -and -not $plantar -and -not $loadReplay -and -not $footLoad -and -not $configuration.VestibularConvergenceStudy) -or -not $configuration.NoLiveMonitoring -or $configuration.ExpectedTestCases -ne $total){throw 'Unexpected mixed vestibular protocol.'}
+if((-not $tissue -and -not $transferStudy -and -not $currentStudy -and -not $plantarIngress -and -not $merkel -and -not $plantar -and -not $loadReplay -and -not $footLoad -and -not $configuration.VestibularConvergenceStudy) -or -not $configuration.NoLiveMonitoring -or $configuration.ExpectedTestCases -ne $total){throw 'Unexpected mixed vestibular protocol.'}
 function Sha([string]$Path){(Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash}
 function Assert-Package {
  foreach($entry in $configuration.PackageFiles){if((Sha (Join-Path $package $entry.Path)) -ne $entry.Sha256){throw ('Frozen input changed: '+$entry.Path)}}
@@ -70,9 +72,11 @@ if(Test-Path -LiteralPath $statusPath){throw 'Refusing to overwrite an earlier r
 function Save-Status([string]$Name){$status['Stage']=$Name;$status | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath $statusPath -Encoding UTF8}
 try{
  Start-Transcript -Path (Join-Path $package 'powershell.log') | Out-Null;$transcribing=$true
- $Host.UI.RawUI.WindowTitle=if($transferStudy){'Avatar | hair cell to vestibular nerve'}elseif($currentStudy){'Avatar | isolated vestibular nerve excitability'}elseif($plantarIngress){'DNNE touch nerves to spinal contacts'}elseif($merkel){'Avatar touch nerve - internal stress controls'}elseif($plantar){'DNNE saved foot load and impulse'}elseif($loadReplay){'DNNE saved contact to active balance nerves'}elseif($footLoad){'DNNE passive foot load and head motion'}elseif($active){'DNNE active vestibular cells - 293 controls'}elseif($feedback){'DNNE mixed vestibular feedback - 275 controls'}else{'DNNE mixed vestibular sources - 261 controls'}
+ $Host.UI.RawUI.WindowTitle=if($tissue){'Avatar | original foot contacts to spinal cells'}elseif($transferStudy){'Avatar | hair cell to vestibular nerve'}elseif($currentStudy){'Avatar | isolated vestibular nerve excitability'}elseif($plantarIngress){'DNNE touch nerves to spinal contacts'}elseif($merkel){'Avatar touch nerve - internal stress controls'}elseif($plantar){'DNNE saved foot load and impulse'}elseif($loadReplay){'DNNE saved contact to active balance nerves'}elseif($footLoad){'DNNE passive foot load and head motion'}elseif($active){'DNNE active vestibular cells - 293 controls'}elseif($feedback){'DNNE mixed vestibular feedback - 275 controls'}else{'DNNE mixed vestibular sources - 261 controls'}
  Write-Host ('Results: '+$package) -ForegroundColor Cyan
- if($transferStudy){
+ if($tissue){
+  Write-Host '364 controls, 203 saved Unity endpoints and 15 tissue-to-spinal histories. No live body, brain or commands.'
+ }elseif($transferStudy){
   Write-Host '139 controls, then 540,672 original sensory steps through four identified cells. No electrode, live world, motor command or release model.'
  }elseif($currentStudy){
   Write-Host '134 controls and 16 isolated nerve histories. Test current at the heminode. Remote voltage at node 2. No live brain, body or motor output.'
@@ -120,7 +124,14 @@ try{
  Invoke-Logged $configuration.DotnetExecutable @('vstest',$assembly,('/TestCaseFilter:'+$configuration.TestFilter),('/ResultsDirectory:'+$testOutput),'/Logger:trx;LogFileName=focused.trx') 'focused-tests.log'
  Save-Status 'saved-accounting';Stage 'check-tests'
  $status.ComponentChecksPassed=$true;$status['PassedTests']=$total
- if($transferStudy){
+ if($tissue){
+  $status['PlantarTransferAttempted']=$true;Save-Status 'plantar-transfer'
+  Invoke-Logged $configuration.DotnetExecutable @($probe,'--plantar-transfer',(Join-Path $package 'input'),(Join-Path $package 'transfer')) 'transfer.log'
+  Save-Status 'plantar-transfer-accounting';Stage 'analyse'
+  $summary=Get-Content (Join-Path $package 'transfer-analysis.json') -Raw | ConvertFrom-Json
+  if(-not $summary.accountingPassed -or @($summary.cases.PSObject.Properties.Name).Count -ne $configuration.ExpectedHistories){throw 'Incomplete tissue relay accounting.'}
+  $status['PlantarTransferAccountingPassed']=$true
+ }elseif($transferStudy){
   $status['TransferAttempted']=$true;Save-Status 'sensory-transfer'
   Invoke-Logged $configuration.DotnetExecutable @($probe,'--vestibular-transfer',(Join-Path $package 'input'),(Join-Path $package 'transfer')) 'transfer.log'
   Save-Status 'transfer-accounting';Stage 'analyse'
@@ -198,7 +209,9 @@ try{
  if($LaunchTaskName){Unregister-ScheduledTask -TaskName $LaunchTaskName -Confirm:$false -ErrorAction SilentlyContinue}
  Write-Host ('========== '+$status.Status+' ==========') -ForegroundColor Cyan
  Write-Host ('Results: '+$package)
- if($transferStudy){
+ if($tissue){
+  Write-Host 'Tell Orion the saved foot-to-spinal result. Stress sensitivity, nerve firing, physiological calibration and standing are separate.'
+ }elseif($transferStudy){
   Write-Host 'Tell Orion the hair cell and nerve current result. Recorded transfer, transmitter release, physiological firing and standing are separate.'
  }elseif($currentStudy){
   Write-Host 'Tell Orion the vestibular nerve current result. Electrical excitability, natural sensory firing and standing are separate.'

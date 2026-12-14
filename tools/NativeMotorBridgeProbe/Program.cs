@@ -10,6 +10,11 @@ using Path=System.IO.Path;
 CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
 try
 {
+if (args.Length == 3 && args[0] == "--pack-saved-feedback")
+{
+    NativeFeedbackArchiveStudy.Run(args[1],args[2]);
+    return;
+}
 if (args.Length == 3 && args[0] == "--plantar-transfer")
 {
     PlantarTransferStudy.Run(args[1],args[2]);

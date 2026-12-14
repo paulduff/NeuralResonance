@@ -8,18 +8,19 @@ using System.Text.Json.Serialization;
 // Observation storage only. Original canonical strings, SHA identities and
 // owner acknowledgements are unchanged. Large strings are exact UTF-8 blobs,
 // never clipped or interpreted as replacement neuronal state.
-internal sealed class NativeEvidenceTextArchive
+internal sealed class NativeEvidenceTextArchive : IDisposable
 {
     internal const string DirectoryName="text-evidence";
     internal const int InlineCharacterLimit=1_048_576;
     private static readonly UTF8Encoding Utf8=new(false,true);
     private readonly string _folder;
+    private readonly NativeFeedbackBlockStore? _blocks;
     private readonly int _owner=Environment.CurrentManagedThreadId;
     private readonly Dictionary<string,Entry> _entries=new();
     private sealed record Entry(string Sha256,long Utf8Bytes,long Utf16CodeUnits,string Path);
     internal JsonSerializerOptions Options {get;}
 
-    internal NativeEvidenceTextArchive(string caseDirectory,JsonSerializerOptions original)
+    internal NativeEvidenceTextArchive(string caseDirectory,JsonSerializerOptions original,bool useBlocks=false)
     {
         if(!Path.IsPathFullyQualified(caseDirectory)||!Directory.Exists(caseDirectory))
             throw new ArgumentException("Use an existing absolute case directory.");
@@ -28,7 +29,9 @@ internal sealed class NativeEvidenceTextArchive
         Directory.CreateDirectory(_folder);
         using(var index=new FileStream(Path.Combine(_folder,"index.jsonl"),FileMode.CreateNew)){}
         Options=new(original);Options.Converters.Insert(0,new TextConverter(this));
+        if(useBlocks)_blocks=new(_folder);
     }
+    public void Dispose()=>_blocks?.Dispose();
     internal static string HashText(string value)
     {
         using var hash=SHA256.Create();
@@ -47,15 +50,20 @@ internal sealed class NativeEvidenceTextArchive
             if(saved.Utf8Bytes!=bytes||saved.Utf16CodeUnits!=value.Length)throw new InvalidDataException("Conflicting text identity.");
             return saved;
         }
+        string name=_blocks is null?StoreGzip(sha,value):_blocks.Store(sha,value);
+        var entry=new Entry(sha,bytes,value.Length,DirectoryName+"/"+name);
+        using(var index=new StreamWriter(new FileStream(Path.Combine(_folder,"index.jsonl"),FileMode.Append,FileAccess.Write,FileShare.Read),Utf8))
+            index.WriteLine(JsonSerializer.Serialize(entry,new JsonSerializerOptions(JsonSerializerDefaults.Web)));
+        _entries.Add(sha,entry);return entry;
+    }
+    private string StoreGzip(string sha,string value)
+    {
         string name=sha+".utf8.gz",path=Path.Combine(_folder,name),temporary=path+".partial";
         // A failed partial write stays as evidence; no overwrite or retry.
         using(var file=new FileStream(temporary,FileMode.CreateNew,FileAccess.Write,FileShare.Read))
         using(var zip=new GZipStream(file,CompressionLevel.Fastest))WriteUtf8(zip,value);
         File.Move(temporary,path,overwrite:false);
-        var entry=new Entry(sha,bytes,value.Length,DirectoryName+"/"+name);
-        using(var index=new StreamWriter(new FileStream(Path.Combine(_folder,"index.jsonl"),FileMode.Append,FileAccess.Write,FileShare.Read),Utf8))
-            index.WriteLine(JsonSerializer.Serialize(entry,new JsonSerializerOptions(JsonSerializerDefaults.Web)));
-        _entries.Add(sha,entry);return entry;
+        return name;
     }
     private sealed class TextConverter(NativeEvidenceTextArchive archive):JsonConverter<string>
     {

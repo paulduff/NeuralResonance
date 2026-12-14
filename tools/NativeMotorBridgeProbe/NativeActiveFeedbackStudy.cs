@@ -59,7 +59,8 @@ internal static class NativeActiveFeedbackStudy
             .OrderBy(p=>p.GetProperty("MuscleId").GetString(),StringComparer.Ordinal).ToArray();
         Require(paths.Length==2&&paths.Sum(p=>p.GetProperty("Anchors").GetArrayLength())==8,"Retain both complete named TA paths.");
         Directory.CreateDirectory(output);Write(Path.Combine(output,"protocol.json"),new{Protocol=protocol,Visible=visible,
-            MechanicalTicksPerBodyInterval=262144,SourcePacketSteps=512,KeepaliveWallSeconds=30,ReceiverStepMs=.125,
+            MechanicalTicksPerBodyInterval=262144,SourcePacketSteps=Math.Min(512,NativeCanalMotorLoop.MaximumSensoryStepsPerFrame/(2+(selection?.Otoliths.Length??0))),
+            KeepaliveWallSeconds=30,ReceiverStepMs=.125,
             SourceGeometry=plantar?"Two right canal cells, declared mounted otoliths and eight uncalibrated sole fibres at 2 mm depth and 15 mm inset.":
                 mixed?"Original two right canal cells plus the explicit mounted otoliths in otoliths.json. Diagnostic parameters only.":
                 "two separately owned reference cells at the same right-canal attachment; not bilateral calibration",
@@ -88,7 +89,7 @@ internal static class NativeActiveFeedbackStudy
     {
         Console.WriteLine("NATIVE ACTIVE FULL-POPULATION FEEDBACK "+condition.Name);
         string folder=Path.Combine(output,condition.Name);Directory.CreateDirectory(folder);Guid session=Guid.NewGuid();
-        var textArchive=new NativeEvidenceTextArchive(folder,Json);
+        using var textArchive=new NativeEvidenceTextArchive(folder,Json,useBlocks:plantar);
         var config=new Wire.Configuration{protocol=Wire.NamedMuscleProtocol,sessionId=session.ToString("N"),
             stepSeconds=(double)originalGeometry.GetProperty("stepSeconds").GetSingle(),passivePreludeSteps=1,mechanicsMode="no-joint-friction",
             declarations=paths.Select(p=>new Wire.Declaration{muscleId=p.GetProperty("MuscleId").GetString()!,provenance=p.GetProperty("Provenance").GetString()!,
